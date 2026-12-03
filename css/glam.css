@@ -1,0 +1,671 @@
+/* ========================================
+   AERO OS - GLAM LAYER (v2.2)
+   ======================================== */
+
+/* ---------- Spring physics ---------- */
+
+:root {
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --spring-soft: cubic-bezier(0.22, 1.32, 0.5, 1);
+}
+
+.app-window.opening,
+.app-window.is-opening {
+    animation-timing-function: var(--spring) !important;
+}
+
+#start-menu {
+    transform-origin: 40px 100%;
+    animation: smSpring 0.42s var(--spring) both;
+}
+
+@keyframes smSpring {
+    from { opacity: 0; transform: translateY(28px) scale(0.9); }
+    to { opacity: 1; transform: none; }
+}
+
+.flyout-pop,
+.toast,
+#desktop-menu {
+    animation-timing-function: var(--spring);
+}
+
+/* ---------- Wallpaper stage (slow drift) ---------- */
+
+#desktop {
+    background-image: none !important;
+}
+
+#wallpaper-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+}
+
+#wallpaper-layer {
+    position: absolute;
+    inset: -3%;
+    background-size: cover;
+    background-position: center;
+    transition: opacity 0.8s ease;
+}
+
+html:not([data-zoom="off"]) #wallpaper-layer {
+    animation: wallDrift 60s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+@keyframes wallDrift {
+    from { transform: scale(1) translate3d(0, 0, 0); }
+    to { transform: scale(1.07) translate3d(-1.2%, -0.8%, 0); }
+}
+
+#wallpaper-stage #wallpaper-fade {
+    position: absolute;
+    inset: 0;
+}
+
+/* ---------- Live clouds + caustics ---------- */
+
+#live-clouds {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 42%;
+    pointer-events: none;
+    opacity: 0.8;
+    z-index: 1;
+    mask-image: linear-gradient(#000 60%, transparent);
+    -webkit-mask-image: linear-gradient(#000 60%, transparent);
+}
+
+#caustics {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 220px;
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: screen;
+    opacity: 0.55;
+    image-rendering: auto;
+    mask-image: linear-gradient(transparent, #000 70%);
+    -webkit-mask-image: linear-gradient(transparent, #000 70%);
+}
+
+#live-clouds[hidden],
+#caustics[hidden],
+#desktop-menu[hidden] {
+    display: none;
+}
+
+html[data-quality="low"] #caustics {
+    display: none;
+}
+
+/* ---------- Window sheen while dragging + glow ---------- */
+
+.app-window {
+    --sheen: 0.5;
+}
+
+.app-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+        105deg,
+        transparent calc(var(--sheen) * 70% - 18%),
+        rgba(255, 255, 255, 0.28) calc(var(--sheen) * 70%),
+        transparent calc(var(--sheen) * 70% + 18%)
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    z-index: 5;
+}
+
+.app-window.is-dragging::after {
+    opacity: 1;
+}
+
+/* Reflection of the taskbar on the desktop floor */
+
+#desktop::before {
+    /* rays stay from v2.css; floor reflection is separate */
+}
+
+#taskbar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -36px;
+    height: 36px;
+    pointer-events: none;
+    background: linear-gradient(0deg, rgba(190, 235, 255, 0.28), transparent);
+    mask-image: linear-gradient(0deg, #000, transparent);
+    -webkit-mask-image: linear-gradient(0deg, #000, transparent);
+}
+
+/* Bloom */
+
+#start-button {
+    filter: drop-shadow(0 0 10px rgba(130, 220, 255, 0.55));
+}
+
+#start-button:hover {
+    filter: drop-shadow(0 0 18px rgba(170, 240, 255, 0.95));
+}
+
+.pinned-app {
+    position: relative;
+}
+
+.pinned-app.is-open::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 1px;
+    width: 22px;
+    height: 4px;
+    transform: translateX(-50%);
+    border-radius: 4px;
+    background: radial-gradient(ellipse at center, #fff, #7fe3ff 55%, transparent 80%);
+    box-shadow: 0 0 10px 2px rgba(120, 225, 255, 0.85);
+}
+
+.pinned-app.is-open img {
+    filter: drop-shadow(0 0 7px rgba(150, 230, 255, 0.9));
+}
+
+/* ---------- Launch bounce ---------- */
+
+.launching {
+    animation: launchBounce 0.7s var(--spring);
+}
+
+@keyframes launchBounce {
+    0% { transform: translateY(0) scale(1); }
+    25% { transform: translateY(-16px) scale(1.12); filter: drop-shadow(0 0 14px #bff); }
+    55% { transform: translateY(0) scale(0.94); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+/* ---------- 3D tilt + gloss ---------- */
+
+.aero-gadget,
+.desktop-icon {
+    transform-style: preserve-3d;
+}
+
+.aero-gadget.is-tilting,
+.desktop-icon.is-tilting {
+    transform: perspective(600px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) translateY(-2px);
+    transition: transform 0.08s linear;
+}
+
+.tilt-gloss {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+    background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.5),
+        transparent 55%
+    );
+    mix-blend-mode: soft-light;
+}
+
+.is-tilting > .tilt-gloss {
+    opacity: 1;
+}
+
+/* ---------- Glass cursor flash ---------- */
+
+.click-flash {
+    position: fixed;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 100000;
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    background: radial-gradient(circle, rgba(190, 240, 255, 0.7), transparent 70%);
+    box-shadow: 0 0 14px 3px rgba(120, 220, 255, 0.7);
+    animation: clickFlash 0.55s ease-out forwards;
+}
+
+@keyframes clickFlash {
+    to { transform: scale(4.2); opacity: 0; }
+}
+
+html:not([data-cursor="off"]) .aero-cursor-light {
+    opacity: 1;
+}
+
+html[data-cursor="off"] .aero-cursor-light {
+    display: none;
+}
+
+/* ---------- Rain on the glass ---------- */
+
+.rain-glass {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    display: none;
+    z-index: 4;
+}
+
+html[data-rain="on"] .rain-glass {
+    display: block;
+}
+
+.rain-glass i {
+    position: absolute;
+    top: -10%;
+    width: var(--s);
+    height: calc(var(--s) * 1.3);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 35% 30%, #fff, rgba(190, 230, 255, 0.45) 55%, rgba(120, 190, 240, 0.2));
+    box-shadow: 0 0 3px rgba(255, 255, 255, 0.7), inset 0 -1px 2px rgba(60, 120, 180, 0.35);
+    animation: dropRun var(--d) linear var(--delay) infinite;
+}
+
+.rain-glass i::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 1px;
+    height: var(--len);
+    transform: translateX(-50%);
+    background: linear-gradient(transparent, rgba(220, 245, 255, 0.55));
+}
+
+@keyframes dropRun {
+    0% { transform: translateY(0); opacity: 0; }
+    8% { opacity: 1; }
+    40% { transform: translateY(40vh); }
+    48% { transform: translateY(42vh); }
+    100% { transform: translateY(110vh); opacity: 0.6; }
+}
+
+#taskbar .rain-glass i {
+    animation-name: dropRunShort;
+}
+
+@keyframes dropRunShort {
+    0% { transform: translateY(0); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translateY(54px); opacity: 0; }
+}
+
+/* ---------- Aurora behind system screens ---------- */
+
+.aurora {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.aurora i {
+    position: absolute;
+    width: 60vmax;
+    height: 60vmax;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.55;
+    will-change: transform;
+}
+
+.aurora i:nth-child(1) { left: -15%; top: -20%; background: #3fd0ff; animation: auroraA 16s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { right: -20%; top: 5%; background: #6dffb8; animation: auroraB 19s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { left: 10%; bottom: -35%; background: #a98bff; animation: auroraA 22s ease-in-out infinite alternate-reverse; }
+.aurora i:nth-child(4) { right: 5%; bottom: -30%; background: #4aa6ff; animation: auroraB 14s ease-in-out infinite alternate-reverse; }
+
+@keyframes auroraA {
+    to { transform: translate3d(18vw, 12vh, 0) scale(1.2); }
+}
+
+@keyframes auroraB {
+    to { transform: translate3d(-16vw, 14vh, 0) scale(0.9); }
+}
+
+#boot-screen > :not(.aurora),
+#login-screen > :not(.aurora),
+#shutdown-screen > :not(.aurora),
+#welcome-screen > :not(.aurora) {
+    position: relative;
+    z-index: 1;
+}
+
+/* ---------- Desktop context menu ---------- */
+
+#desktop-menu {
+    position: absolute;
+    z-index: 9000;
+    min-width: 210px;
+    padding: 5px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(210, 235, 252, 0.72));
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 30px rgba(0, 40, 90, 0.4), inset 0 1px 0 #fff;
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    transform-origin: top left;
+    animation: menuPop 0.28s var(--spring) both;
+}
+
+@keyframes menuPop {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: none; }
+}
+
+#desktop-menu button {
+    display: block;
+    width: 100%;
+    padding: 7px 12px;
+    text-align: left;
+    font: 13px "Segoe UI", sans-serif;
+    color: #12304a;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+#desktop-menu button:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(160, 215, 250, 0.7));
+    border-color: rgba(90, 160, 220, 0.6);
+}
+
+#desktop-menu button:active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.9), transparent 60%);
+    animation: clickFlash 0.4s ease-out forwards;
+}
+
+#desktop-menu hr {
+    border: 0;
+    height: 1px;
+    margin: 4px 6px;
+    background: linear-gradient(90deg, transparent, rgba(60, 120, 180, 0.4), transparent);
+}
+
+/* ---------- Skeuomorphic Start menu ---------- */
+
+#start-menu {
+    width: 580px;
+    max-width: calc(100vw - 16px);
+    padding: 0;
+    display: none;
+    overflow: hidden;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(170, 215, 245, 0.55));
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 18px 50px rgba(0, 40, 100, 0.5), inset 0 1px 0 #fff, inset 0 0 40px rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(18px) saturate(1.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+}
+
+#start-menu .sm-body {
+    display: grid;
+    grid-template-columns: 1fr 210px;
+    min-height: 380px;
+}
+
+#start-menu .sm-left h3 {
+    margin: 4px 6px 8px;
+    color: #2a5d85;
+    letter-spacing: 6px;
+    font: 600 15px "Segoe UI", sans-serif;
+}
+
+#start-menu .sm-left > button,
+#start-menu .sm-link,
+#start-menu .start-power-controls button {
+    min-height: 0;
+    margin: 0;
+    transform: none;
+}
+
+#start-menu .sm-left > button {
+    min-height: 46px;
+}
+
+#start-menu .sm-link::before,
+#start-menu .start-power-controls button::before {
+    display: none;
+}
+
+#start-menu .sm-left > button:hover {
+    transform: translateX(3px);
+}
+
+#start-menu::after {
+    content: none !important;
+}
+
+#start-menu .sm-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.72);
+    min-height: 330px;
+}
+
+#start-menu .sm-left > button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    color: #0e2f4f;
+    font: 14px "Segoe UI", sans-serif;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+#start-menu .sm-left > button[hidden] {
+    display: none;
+}
+
+#start-menu .sm-left > button img {
+    width: 30px;
+    height: 30px;
+    flex: none;
+}
+
+#start-menu .sm-left > button:hover,
+#start-menu .sm-left > button:focus-visible {
+    background: linear-gradient(180deg, rgba(235, 248, 255, 0.95), rgba(160, 212, 248, 0.8));
+    border-color: rgba(100, 170, 225, 0.8);
+    box-shadow: inset 0 1px 0 #fff;
+    outline: none;
+}
+
+#start-empty {
+    padding: 14px;
+    color: #476b88;
+    font: italic 13px "Segoe UI", sans-serif;
+}
+
+.sm-search {
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+#start-search {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(80, 150, 210, 0.7);
+    background: linear-gradient(180deg, #fff, #e9f6ff);
+    font: 13px "Segoe UI", sans-serif;
+    color: #12304a;
+    box-shadow: inset 0 2px 4px rgba(0, 60, 120, 0.2);
+}
+
+#start-search:focus {
+    outline: none;
+    box-shadow: inset 0 2px 4px rgba(0, 60, 120, 0.2), 0 0 0 3px rgba(110, 200, 255, 0.55);
+}
+
+#start-menu .sm-right {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 8px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 50, 100, 0.55);
+}
+
+.sm-user {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 12px;
+    font: 600 15px "Segoe UI", sans-serif;
+}
+
+.sm-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 34px;
+    background: radial-gradient(circle at 30% 25%, #e9fbff, #5cc5f5 60%, #1b88c8);
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 18px 4px rgba(140, 230, 255, 0.85), inset 0 -6px 10px rgba(0, 80, 150, 0.35);
+    animation: avatarGlow 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes avatarGlow {
+    to { box-shadow: 0 0 26px 8px rgba(170, 245, 255, 0.95), inset 0 -6px 10px rgba(0, 80, 150, 0.35); }
+}
+
+#start-menu .sm-link {
+    width: 100%;
+    height: auto;
+    padding: 7px 10px;
+    text-align: left;
+    color: #fff;
+    font: 13px "Segoe UI", sans-serif;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    box-shadow: none;
+    cursor: pointer;
+    display: block;
+}
+
+#start-menu .sm-link:hover {
+    background: rgba(255, 255, 255, 0.28);
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+#start-menu .start-power-controls {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.5);
+    position: static;
+    background: none;
+}
+
+#start-menu .start-power-controls button {
+    flex: 1 1 auto;
+    width: auto;
+    height: auto;
+    padding: 6px 14px;
+    color: #fff;
+    font: 13px "Segoe UI", sans-serif;
+    text-shadow: 0 1px 2px rgba(0, 40, 90, 0.5);
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.08) 50%, rgba(0, 60, 130, 0.2) 51%, rgba(130, 220, 255, 0.4));
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+}
+
+#start-menu .start-power-controls button#shutdown-button {
+    background: linear-gradient(180deg, #ff9a8a, #e0452f 52%, #c02c1a 53%, #ff8d6b);
+    box-shadow: 0 0 10px rgba(255, 110, 80, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+#start-menu .start-power-controls button:hover {
+    filter: brightness(1.12) drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+}
+
+/* ---------- Reduced motion / low quality ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .aurora i,
+    #wallpaper-layer,
+    .rain-glass i,
+    .sm-avatar {
+        animation: none !important;
+    }
+}
+
+html[data-quality="low"] .aurora i {
+    filter: none;
+    animation: none;
+}
+
+html[data-quality="low"] #wallpaper-layer {
+    animation: none !important;
+}
+
+/* ---------- Sakura theme ---------- */
+
+html[data-theme="sakura"] {
+    --theme-overlay: linear-gradient(180deg, rgba(255, 190, 215, 0.3), rgba(255, 150, 190, 0.18));
+    --accent: #ff9bc2;
+}
+
+html[data-theme="sakura"] .app-window {
+    border-color: rgba(255, 220, 235, 0.9);
+}
+
+html[data-theme="sakura"] #taskbar {
+    background-image: linear-gradient(180deg, rgba(255, 210, 230, 0.6), rgba(255, 140, 185, 0.45));
+}
+
+html[data-theme="sakura"] .aurora i:nth-child(1) { background: #ff9fc9; }
+html[data-theme="sakura"] .aurora i:nth-child(2) { background: #ffd3a6; }
+
+/* Start menu right column: readable on light glass */
+#start-menu .sm-right {
+    background: linear-gradient(180deg, rgba(60, 140, 205, 0.55), rgba(30, 100, 170, 0.62));
+}

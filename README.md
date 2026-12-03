@@ -53,3 +53,16 @@ Then open http://localhost:8000
 `Alt+1` to `Alt+5` launch apps, `Alt+Q` Flip 3D, `Alt+D` show desktop, `Alt+S` screensaver.
 
 Designed and developed by Mikey0000.
+
+## v2.2 - Visual glam
+
+- Glossy jelly controls (scrollbars, checkboxes, sliders, tabs, text fields) in every app
+- Moving glass sheen on dragged windows, taskbar floor reflection, bloom and running-app glow
+- Aurora gradients behind boot, login, shutdown and welcome screens
+- Spring physics for windows and menus, launch bounce with bubble burst, bubble trail while dragging
+- 3D tilt with moving gloss on gadgets and desktop icons, click flash, glass cursor glow
+- Rain on the glass, fireflies at night, a fifth Sakura theme with falling petals, water caustics
+- Slow wallpaper drift and optional live drifting clouds
+- Two-column glass Start menu with search and glowing avatar, plus a glass desktop right-click menu
+
+All of the new effects can be toggled in Settings > Themes & Effects.

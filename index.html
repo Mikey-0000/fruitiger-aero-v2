@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="css/gadgets.css">
     <link rel="stylesheet" href="css/flip3d.css">
     <link rel="stylesheet" href="css/v2.css">
+    <link rel="stylesheet" href="css/glam.css">
 
 </head>
 
@@ -592,56 +593,92 @@
 
         <div id="start-menu">
 
-            <h3>AERO OS</h3>
+            <div class="sm-body">
 
-            <button id="aero-net-launch">
-                Aero Net
-            </button>
+                <div class="sm-left">
 
-            <button id="explorer-launch">
-                File Explorer
-            </button>
+                    <h3>AERO OS</h3>
 
-            <button id="media-player-launch">
-                Media Player
-            </button>
+                    <input
+                        type="search"
+                        id="start-search"
+                        placeholder="Search programs"
+                        aria-label="Search programs"
+                        autocomplete="off">
 
-            <button id="notepad-launch">
-                Notepad
-            </button>
+                    <button id="aero-net-launch">
+                        Aero Net
+                    </button>
 
-            <button id="settings-launch">
-                Settings
-            </button>
+                    <button id="explorer-launch">
+                        File Explorer
+                    </button>
 
+                    <button id="media-player-launch">
+                        Media Player
+                    </button>
 
-            <!-- SYSTEM POWER CONTROLS -->
+                    <button id="notepad-launch">
+                        Notepad
+                    </button>
 
-            <div class="start-power-controls">
+                    <button id="settings-launch">
+                        Settings
+                    </button>
 
-                <button
-                    id="lock-button"
-                    title="Lock computer">
+                    <p id="start-empty" hidden>No programs match.</p>
 
-                    🔒 Lock
+                </div>
 
-                </button>
+                <div class="sm-right">
 
-                <button
-                    id="restart-button"
-                    title="Restart computer">
+                    <div class="sm-user">
 
-                    ↻ Restart
+                        <div class="sm-avatar"><span>👤</span></div>
 
-                </button>
+                        <strong>Mikey0000</strong>
 
-                <button
-                    id="shutdown-button"
-                    title="Shut down">
+                    </div>
 
-                    ⏻ Shut down
+                    <button class="sm-link" data-launch="explorer-launch">Documents</button>
 
-                </button>
+                    <button class="sm-link" data-launch="media-player-launch">Music</button>
+
+                    <button class="sm-link" data-launch="aero-net-launch">Aero Net</button>
+
+                    <button class="sm-link" data-launch="settings-launch">Control Panel</button>
+
+                    <!-- SYSTEM POWER CONTROLS -->
+
+                    <div class="start-power-controls">
+
+                        <button
+                            id="shutdown-button"
+                            title="Shut down">
+
+                            ⏻ Shut down
+
+                        </button>
+
+                        <button
+                            id="restart-button"
+                            title="Restart computer">
+
+                            ↻ Restart
+
+                        </button>
+
+                        <button
+                            id="lock-button"
+                            title="Lock computer">
+
+                            🔒 Lock
+
+                        </button>
+
+                    </div>
+
+                </div>
 
             </div>
 
@@ -897,6 +934,8 @@
     <script defer src="js/aero-atmosphere.js"></script>
 
     <script defer src="js/aero-screensaver.js"></script>
+
+    <script defer src="js/aero-glam.js"></script>
 
 </body>
 

@@ -30,7 +30,12 @@ const defaults = {
     nature: true,
     flare: true,
     screensaver: true,
-    screensaverMinutes: 1
+    screensaverMinutes: 1,
+    rain: false,
+    caustics: true,
+    liveClouds: false,
+    wallpaperZoom: true,
+    glassCursor: true
 
 };
 
@@ -679,7 +684,8 @@ const THEME_COLOURS = {
     aqua: "#83c8eb",
     meadow: "#7fd98a",
     sunset: "#f0a07a",
-    night: "#3d6fb5"
+    night: "#3d6fb5",
+    sakura: "#f5a3c4"
 };
 
 function minutesLabel(value) {
@@ -702,6 +708,11 @@ function updateEffectControls() {
     document.getElementById("fx-sky").checked = settings.skyByTime !== false;
     document.getElementById("fx-nature").checked = settings.nature !== false;
     document.getElementById("fx-flare").checked = settings.flare !== false;
+    document.getElementById("fx-rain").checked = settings.rain === true;
+    document.getElementById("fx-caustics").checked = settings.caustics !== false;
+    document.getElementById("fx-clouds").checked = settings.liveClouds === true;
+    document.getElementById("fx-zoom").checked = settings.wallpaperZoom !== false;
+    document.getElementById("fx-cursor").checked = settings.glassCursor !== false;
     document.getElementById("fx-slideshow").checked = !!settings.slideshow;
     document.getElementById("fx-screensaver").checked = settings.screensaver !== false;
 
@@ -738,6 +749,11 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
     ["fx-sky", "skyByTime"],
     ["fx-nature", "nature"],
     ["fx-flare", "flare"],
+    ["fx-rain", "rain"],
+    ["fx-caustics", "caustics"],
+    ["fx-clouds", "liveClouds"],
+    ["fx-zoom", "wallpaperZoom"],
+    ["fx-cursor", "glassCursor"],
     ["fx-slideshow", "slideshow"],
     ["fx-screensaver", "screensaver"]
 ].forEach(([id, key]) => {

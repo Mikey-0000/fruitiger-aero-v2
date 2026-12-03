@@ -421,16 +421,16 @@ body {
     to { opacity: 1; transform: none; }
 }
 
-#start-menu > button {
+#start-menu .sm-left > button {
     border-radius: 9px;
     animation: startItemIn 380ms var(--aero-ease) both;
 }
 
-#start-menu > button:nth-of-type(1) { animation-delay: 40ms; }
-#start-menu > button:nth-of-type(2) { animation-delay: 80ms; }
-#start-menu > button:nth-of-type(3) { animation-delay: 120ms; }
-#start-menu > button:nth-of-type(4) { animation-delay: 160ms; }
-#start-menu > button:nth-of-type(5) { animation-delay: 200ms; }
+#start-menu .sm-left > button:nth-of-type(1) { animation-delay: 40ms; }
+#start-menu .sm-left > button:nth-of-type(2) { animation-delay: 80ms; }
+#start-menu .sm-left > button:nth-of-type(3) { animation-delay: 120ms; }
+#start-menu .sm-left > button:nth-of-type(4) { animation-delay: 160ms; }
+#start-menu .sm-left > button:nth-of-type(5) { animation-delay: 200ms; }
 
 @keyframes startItemIn {
     from { opacity: 0; transform: translateX(-16px); }

@@ -268,6 +268,114 @@
 
     }
 
+    // Firefly glow + cherry-blossom petal sprites
+
+    function makeGlow() {
+
+        const c = document.createElement("canvas");
+
+        c.width = 64;
+        c.height = 64;
+
+        const g = c.getContext("2d");
+
+        const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+
+        grad.addColorStop(0, "rgba(255,255,200,1)");
+        grad.addColorStop(0.18, "rgba(220,255,120,0.85)");
+        grad.addColorStop(0.5, "rgba(170,255,100,0.25)");
+        grad.addColorStop(1, "rgba(170,255,100,0)");
+
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+
+        return c;
+
+    }
+
+    function makePetal() {
+
+        const c = document.createElement("canvas");
+
+        c.width = 32;
+        c.height = 32;
+
+        const g = c.getContext("2d");
+
+        const grad = g.createLinearGradient(4, 4, 28, 28);
+
+        grad.addColorStop(0, "rgba(255,236,244,0.98)");
+        grad.addColorStop(1, "rgba(255,160,198,0.9)");
+
+        g.fillStyle = grad;
+
+        g.beginPath();
+        g.moveTo(16, 2);
+        g.bezierCurveTo(30, 6, 30, 24, 16, 30);
+        g.bezierCurveTo(2, 24, 2, 6, 16, 2);
+        g.fill();
+
+        g.strokeStyle = "rgba(255,120,170,0.55)";
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(16, 6);
+        g.lineTo(16, 26);
+        g.stroke();
+
+        return c;
+
+    }
+
+    const glowSprite = makeGlow();
+    const petalSprite = makePetal();
+
+    const fireflies = [];
+    const petals = [];
+
+    let mood = { night: false, sakura: false };
+
+    function syncMood() {
+
+        const d = document.documentElement.dataset;
+
+        mood.night = d.tod === "night" || d.theme === "night";
+        mood.sakura = d.theme === "sakura";
+
+        while (mood.night && fireflies.length < 22) {
+
+            fireflies.push({
+                x: Math.random() * width,
+                y: height * (0.3 + Math.random() * 0.65),
+                p: Math.random() * 6.28,
+                s: 8 + Math.random() * 18,
+                r: 10 + Math.random() * 14
+            });
+
+        }
+
+        if (!mood.night) fireflies.length = 0;
+
+        while (mood.sakura && petals.length < 34) {
+
+            petals.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                v: 28 + Math.random() * 40,
+                sway: 20 + Math.random() * 40,
+                p: Math.random() * 6.28,
+                a: Math.random() * 6.28,
+                spin: (Math.random() - 0.5) * 2.4,
+                size: 10 + Math.random() * 12
+            });
+
+        }
+
+        if (!mood.sakura) petals.length = 0;
+
+    }
+
+    setInterval(syncMood, 1000);
+
     const seedSprite = makeSeed(40);
 
     const wingSprites = [makeWing(150), makeWing(190)];
@@ -562,6 +670,29 @@
 
         }
 
+        for (const ff of fireflies) {
+
+            ff.x += Math.sin(time * 0.0004 + ff.p) * ff.s * dt;
+            ff.y += Math.cos(time * 0.0003 + ff.p * 2) * ff.s * 0.6 * dt;
+
+            if (ff.x < -20) ff.x = width + 20;
+            if (ff.x > width + 20) ff.x = -20;
+
+            ff.y = Math.max(40, Math.min(height - 60, ff.y));
+
+        }
+
+        for (const pt of petals) {
+
+            pt.y += pt.v * dt;
+            pt.x += (Math.sin(time * 0.0008 + pt.p) * pt.sway + 14) * dt;
+            pt.a += pt.spin * dt;
+
+            if (pt.y > height + 20) { pt.y = -20; pt.x = Math.random() * width; }
+            if (pt.x > width + 20) pt.x = -20;
+
+        }
+
         for (let i = ripples.length - 1; i >= 0; i--) {
 
             ripples[i].age += dt;
@@ -668,6 +799,37 @@
                 ctx.restore();
 
             }
+
+        }
+
+        for (const pt of petals) {
+
+            ctx.globalAlpha = 0.85;
+
+            ctx.save();
+            ctx.translate(pt.x, pt.y);
+            ctx.rotate(pt.a);
+            ctx.scale(1, 0.55 + Math.abs(Math.sin(pt.a * 1.3)) * 0.45);
+            ctx.drawImage(petalSprite, -pt.size / 2, -pt.size / 2, pt.size, pt.size);
+            ctx.restore();
+
+        }
+
+        if (fireflies.length) {
+
+            const clock = performance.now() / 1000;
+
+            ctx.globalCompositeOperation = "lighter";
+
+            for (const ff of fireflies) {
+
+                ctx.globalAlpha = 0.25 + Math.max(0, Math.sin(clock * 1.6 + ff.p)) * 0.75;
+
+                ctx.drawImage(glowSprite, ff.x - ff.r, ff.y - ff.r, ff.r * 2, ff.r * 2);
+
+            }
+
+            ctx.globalCompositeOperation = "source-over";
 
         }
 
@@ -911,6 +1073,72 @@
 
     setNature(true);
 
-    window.aeroFX = { state: { bubbles, ripples, seeds, flies }, setQuality, setNature, pop: () => bubbles[0] && pop(bubbles[0]) };
+    // A pop of bubbles + droplets from a screen point (icon launches)
+
+    function burst(clientX, clientY, count = 9) {
+
+        const rect = desktop.getBoundingClientRect();
+
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        for (let i = 0; i < count; i++) {
+
+            const a = Math.random() * Math.PI * 2;
+
+            bubbles.push({
+                x: x + Math.cos(a) * 8,
+                y: y + Math.sin(a) * 8,
+                r: 4 + Math.random() * 9,
+                vy: -(60 + Math.random() * 90),
+                vx: Math.cos(a) * (40 + Math.random() * 80),
+                phase: Math.random() * 6.28,
+                sway: 6 + Math.random() * 14,
+                alpha: 0.9,
+                life: 1.1 + Math.random() * 0.5
+            });
+
+            droplets.push({
+                x, y,
+                vx: Math.cos(a) * (60 + Math.random() * 110),
+                vy: Math.sin(a) * (60 + Math.random() * 110) - 40,
+                r: 1 + Math.random() * 2,
+                life: 0.5 + Math.random() * 0.3,
+                max: 0.8
+            });
+
+        }
+
+    }
+
+    // Tiny bubbles shed behind a dragged window
+
+    let lastShed = 0;
+
+    function trail(clientX, clientY) {
+
+        const now = performance.now();
+
+        if (now - lastShed < 45 || bubbles.length > 90) return;
+
+        lastShed = now;
+
+        const rect = desktop.getBoundingClientRect();
+
+        spawnBubble(false, true);
+
+        const b = bubbles[bubbles.length - 1];
+
+        b.x = clientX - rect.left + (Math.random() - 0.5) * 26;
+        b.y = clientY - rect.top + (Math.random() - 0.5) * 26;
+        b.r = 3 + Math.random() * 6;
+        b.vy = -(20 + Math.random() * 30);
+        b.life = 1.2;
+
+    }
+
+    syncMood();
+
+    window.aeroFX = { state: { bubbles, ripples, seeds, flies, fireflies, petals }, burst, trail, syncMood, setQuality, setNature, pop: () => bubbles[0] && pop(bubbles[0]) };
 
 })();

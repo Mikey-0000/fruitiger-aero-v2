@@ -547,6 +547,18 @@ function applyDrag() {
 
     activeDrag.app.window.style.top = `${dragY}px`;
 
+    // Drives the moving glass reflection and the bubble trail
+
+    activeDrag.app.window.style.setProperty(
+        "--sheen",
+        (dragX / Math.max(1, window.innerWidth)).toFixed(3)
+    );
+
+    window.aeroFX?.trail?.(
+        dragX + activeDrag.offsetX,
+        dragY + activeDrag.offsetY
+    );
+
 }
 
 document.addEventListener("mousemove", event => {

@@ -38,7 +38,7 @@
        THEMES
        ==================================== */
 
-    const THEMES = ["aqua", "meadow", "sunset", "night"];
+    const THEMES = ["aqua", "meadow", "sunset", "night", "sakura"];
 
     function applyTheme() {
 
@@ -130,7 +130,8 @@
 
     function currentWallpaperURL() {
 
-        const image = getComputedStyle(desktop).backgroundImage;
+        const image = desktop.style.backgroundImage ||
+            getComputedStyle(desktop).backgroundImage;
 
         const match = /url\(["']?(.*?)["']?\)/.exec(image);
 
@@ -347,6 +348,8 @@
         // Nature layer (seeds + butterflies) is optional
 
         window.aeroFX?.setNature?.(s.nature !== false);
+
+        window.aeroFX?.syncMood?.();
 
         document.body.classList.toggle("no-flare", s.flare === false);
 

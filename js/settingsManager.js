@@ -32,7 +32,12 @@
         nature: true,
         flare: true,
         screensaver: true,
-        screensaverMinutes: 1
+        screensaverMinutes: 1,
+        rain: false,
+        caustics: true,
+        liveClouds: false,
+        wallpaperZoom: true,
+        glassCursor: true
 
     };
 
