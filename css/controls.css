@@ -186,3 +186,9 @@ progress::-webkit-progress-value { background: linear-gradient(#e7ffb8, #8fe05a 
 @media (prefers-reduced-motion: reduce) {
     input, select, textarea { transition: none !important; }
 }
+
+
+/* ---- Accessibility modes (set by js/app-base.js) ---- */
+html[data-a11y~="contrast"] body { filter: contrast(1.35); }
+html[data-a11y~="large"] { zoom: 1.15; }
+html[data-a11y~="flat"] * { backdrop-filter: none !important; animation-duration: 0.001s !important; }

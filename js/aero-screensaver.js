@@ -211,6 +211,89 @@
 
     }
 
+    // Ribbons and Bubbles variants
+
+    const altBubbles = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: 8 + Math.random() * 46, v: 0.02 + Math.random() * 0.06, p: Math.random() * 6.28 }));
+
+    function drawAlt(style, t, dt) {
+
+        if (style === "ribbons") {
+
+            ctx.fillStyle = "rgba(4, 18, 46, 0.22)";
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.globalCompositeOperation = "lighter";
+            ctx.lineWidth = 3;
+
+            for (let i = 0; i < 6; i++) {
+
+                const hue = 170 + i * 22 + Math.sin(t * 0.3) * 20;
+
+                ctx.strokeStyle = `hsla(${hue}, 90%, 62%, 0.5)`;
+                ctx.shadowColor = `hsla(${hue}, 100%, 60%, 0.9)`;
+                ctx.shadowBlur = 18;
+
+                ctx.beginPath();
+
+                for (let x = -20; x <= width + 20; x += 14) {
+
+                    const y = height / 2
+                        + Math.sin(x * 0.004 + t * (0.5 + i * 0.12) + i) * height * 0.22
+                        + Math.sin(x * 0.011 - t * 0.7 + i * 2) * 30;
+
+                    x === -20 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+
+                }
+
+                ctx.stroke();
+
+            }
+
+            ctx.shadowBlur = 0;
+            ctx.globalCompositeOperation = "source-over";
+
+            return;
+
+        }
+
+        // Bubbles: a deep sea gradient with big rising glass spheres
+
+        const sea = ctx.createLinearGradient(0, 0, 0, height);
+
+        sea.addColorStop(0, "#0b4f9c");
+        sea.addColorStop(1, "#021a3d");
+
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, 0, width, height);
+
+        for (const b of altBubbles) {
+
+            b.y -= b.v * dt;
+
+            if (b.y < -0.1) { b.y = 1.1; b.x = Math.random(); }
+
+            const x = b.x * width + Math.sin(t + b.p) * 18;
+            const y = b.y * height;
+
+            const glass = ctx.createRadialGradient(x - b.r * 0.35, y - b.r * 0.35, b.r * 0.1, x, y, b.r);
+
+            glass.addColorStop(0, "rgba(255,255,255,0.55)");
+            glass.addColorStop(0.6, "rgba(160,225,255,0.12)");
+            glass.addColorStop(1, "rgba(190,240,255,0.35)");
+
+            ctx.fillStyle = glass;
+            ctx.strokeStyle = "rgba(255,255,255,0.6)";
+            ctx.lineWidth = 1.5;
+
+            ctx.beginPath();
+            ctx.arc(x, y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+        }
+
+    }
+
     let last = 0;
 
     function loop(now) {
@@ -222,6 +305,23 @@
         last = now;
 
         const t = (now - startedAt) / 1000;
+
+        const style = settings().screensaverStyle || "aquarium";
+
+        if (style !== "aquarium") {
+
+            drawAlt(style, t, dt);
+
+            const clockNow = new Date();
+
+            clockTime.textContent = clockNow.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+            clockDate.textContent = clockNow.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+            frame = requestAnimationFrame(loop);
+
+            return;
+
+        }
 
         const water = ctx.createLinearGradient(0, 0, 0, height);
 

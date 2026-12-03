@@ -31,6 +31,13 @@ const defaults = {
     flare: true,
     screensaver: true,
     screensaverMinutes: 1,
+    screensaverStyle: "aquarium",
+    soundPack: "aero",
+    parallax: true,
+    highContrast: false,
+    largeText: false,
+    reduceGlass: false,
+    doNotDisturb: false,
     rain: false,
     caustics: true,
     liveClouds: false,
@@ -820,6 +827,66 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
     });
 
 });
+
+[
+    ["screensaver-style", "screensaverStyle"],
+    ["sound-pack", "soundPack"]
+].forEach(([id, key]) => {
+
+    const select = document.getElementById(id);
+
+    select.value = settings[key] || select.options[0].value;
+
+    select.addEventListener("change", () => {
+
+        settings[key] = select.value;
+
+        saveSettings();
+
+        if (key === "soundPack") setTimeout(() => { try { window.parent.aeroSound?.play("notify"); } catch { /* standalone */ } }, 120);
+
+    });
+
+});
+
+[
+    ["fx-parallax", "parallax", true],
+    ["a11y-contrast", "highContrast", false],
+    ["a11y-large", "largeText", false],
+    ["a11y-flat", "reduceGlass", false]
+].forEach(([id, key, fallback]) => {
+
+    const box = document.getElementById(id);
+
+    box.checked = settings[key] ?? fallback;
+
+    box.addEventListener("change", () => {
+
+        settings[key] = box.checked;
+
+        saveSettings();
+
+        document.documentElement.dataset.a11y = [settings.highContrast && "contrast", settings.largeText && "large", settings.reduceGlass && "flat"].filter(Boolean).join(" ");
+
+    });
+
+});
+
+const shellCall = (name, ...args) => {
+
+    try { return window.parent[name]; } catch { return null; }
+
+};
+
+document.getElementById("backup-export").addEventListener("click", () => window.parent.aeroBackup?.export());
+
+document.getElementById("backup-import").addEventListener("click", () => document.getElementById("backup-file").click());
+
+document.getElementById("backup-file").addEventListener("change", event => window.parent.aeroBackup?.import(event.target.files[0]));
+
+document.getElementById("share-link").addEventListener("click", () => window.parent.aeroShare?.copy());
+
+void shellCall;
 
 document.getElementById("test-screensaver").addEventListener("click", () => {
 

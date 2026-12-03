@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Games</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font: 14px "Segoe UI", sans-serif; color: #123f5c; background: radial-gradient(ellipse at 20% 0%, #fff, transparent 50%), linear-gradient(160deg, #a9e4ff, #e6f8ff 55%, #cfeec8); overflow: auto; }
+    nav { display: flex; gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid #8bbbd7; background: linear-gradient(#e6f6ff, #bfe0f3); position: sticky; top: 0; z-index: 5; }
+    nav button { padding: 7px 16px; color: #1d5b82; font: inherit; background: linear-gradient(#fff, #d6eefb); border: 1px solid #8bbbd7; border-bottom: 0; border-radius: 8px 8px 0 0; cursor: pointer; }
+    nav button.on { background: #fff; font-weight: 600; box-shadow: 0 -2px 8px rgba(90, 200, 255, .5); }
+    section { display: none; padding: 14px; text-align: center; }
+    section.on { display: block; }
+    .bar { display: flex; gap: 10px; justify-content: center; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .btn { padding: 6px 14px; color: #123f5c; font: inherit; border: 1px solid #5d96b8; border-radius: 8px; background: linear-gradient(#fff, #d4eefb 48%, #a9d8ee 50%, #d9f4ff); cursor: pointer; }
+    .btn.on { background: linear-gradient(#ffe9a8, #ffb73d 50%, #f08a00 52%, #ffc866); }
+    .stat { padding: 4px 12px; border-radius: 12px; background: rgba(255,255,255,.65); border: 1px solid #fff; box-shadow: inset 0 1px 3px #fff; }
+    /* Minesweeper */
+    #mines { display: inline-grid; grid-template-columns: repeat(9, 36px); gap: 2px; padding: 8px; border-radius: 12px; background: rgba(255,255,255,.5); border: 1px solid #fff; box-shadow: 0 6px 18px rgba(0,70,120,.25); }
+    .cell { width: 36px; height: 36px; padding: 0; font: 700 16px "Segoe UI"; border-radius: 7px; border: 1px solid #6aa5c9; background: linear-gradient(#fff, #cfe9f8 50%, #9fd0ec 52%, #d5f0ff); cursor: pointer; }
+    .cell:hover { filter: brightness(1.08); }
+    .cell.open { background: #eef7fc; border-color: #c4dcea; box-shadow: inset 0 2px 4px rgba(0,60,110,.2); cursor: default; }
+    .cell.boom { background: radial-gradient(#ff9a8a, #e0452f); }
+    .n1 { color: #1b6fd0; } .n2 { color: #2a8f2a; } .n3 { color: #d03a2a; } .n4 { color: #5a2aa0; } .n5 { color: #a0522a; } .n6 { color: #1a9a9a; } .n7 { color: #222; } .n8 { color: #777; }
+    #msg { min-height: 24px; margin-top: 10px; font-weight: 600; }
+    /* Solitaire */
+    #sol { display: grid; grid-template-columns: repeat(7, 74px); gap: 8px; justify-content: center; text-align: left; }
+    .slot { height: 104px; border-radius: 8px; border: 2px dashed rgba(60,130,180,.45); background: rgba(255,255,255,.25); position: relative; cursor: pointer; color: rgba(60,130,180,.6); display: grid; place-items: center; font-size: 22px; }
+    .col { position: relative; min-height: 104px; cursor: pointer; }
+    .card { position: absolute; left: 0; width: 74px; height: 104px; border-radius: 8px; background: linear-gradient(160deg, #fff, #e6f4fb); border: 1px solid #7fb0cf; box-shadow: 0 2px 6px rgba(0,60,110,.3); padding: 4px 6px; font: 700 15px "Segoe UI"; user-select: none; }
+    .card .big { position: absolute; right: 6px; bottom: 4px; font-size: 30px; }
+    .card.red { color: #d0342c; } .card.blk { color: #123f5c; }
+    .card.down { background: repeating-linear-gradient(45deg, #5fc0ef 0 6px, #3a9fd8 6px 12px); border-color: #fff; color: transparent; }
+    .card.sel { outline: 3px solid #ffb73d; z-index: 50; transform: translateY(-3px); }
+    .slot .card { position: static; margin: -2px; }
+    /* Snake */
+    #snake { border-radius: 12px; border: 2px solid #fff; box-shadow: 0 6px 18px rgba(0,70,120,.35); touch-action: none; max-width: 100%; }
+</style>
+</head>
+<body>
+<nav><button class="on" data-g="mines">💣 Minesweeper</button><button data-g="sol">🃏 Solitaire</button><button data-g="snk">🐍 Snake</button></nav>
+
+<section id="mines-s" class="on">
+    <div class="bar"><span class="stat">💣 <b id="m-left">10</b></span><button class="btn" id="m-new">New game</button><button class="btn" id="m-flag">🚩 Flag mode</button><span class="stat">⏱ <b id="m-time">0</b></span></div>
+    <div id="mines"></div><div id="msg"></div>
+</section>
+
+<section id="sol-s">
+    <div class="bar"><button class="btn" id="s-new">New deal</button><span class="stat">Moves <b id="s-moves">0</b></span></div>
+    <div id="sol"></div><div id="s-msg" style="margin-top:10px;font-weight:600"></div>
+</section>
+
+<section id="snk-s">
+    <div class="bar"><span class="stat">Score <b id="k-score">0</b></span><span class="stat">Best <b id="k-best">0</b></span><button class="btn" id="k-new">Play</button></div>
+    <canvas id="snake" width="440" height="440"></canvas>
+    <div style="margin-top:8px;color:#4a7ea0;font-size:12px">Arrow keys, WASD or swipe. Space pauses.</div>
+</section>
+
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+    // ---------- tabs
+    document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+        document.querySelectorAll("nav button, section").forEach(e => e.classList.remove("on"));
+        b.classList.add("on"); document.getElementById(b.dataset.g + "-s").classList.add("on"); if (b.dataset.g !== "snk") pause(true);
+    });
+
+    // ---------- Minesweeper
+    const N = 9, MINES = 10; let grid, over, started, flagMode = false, timer = 0, secs = 0;
+    const mEl = document.getElementById("mines"), msg = document.getElementById("msg");
+    function mNew() {
+        grid = Array.from({ length: N * N }, () => ({ m: false, o: false, f: false, n: 0 })); over = false; started = false; secs = 0; clearInterval(timer);
+        document.getElementById("m-time").textContent = 0; msg.textContent = ""; mDraw();
+    }
+    const nb = i => { const x = i % N, y = Math.floor(i / N), r = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const a = x + dx, b = y + dy; if (a >= 0 && a < N && b >= 0 && b < N) r.push(b * N + a); } return r; };
+    function place(safe) { let p = 0; while (p < MINES) { const i = Math.floor(Math.random() * N * N); if (i === safe || nb(safe).includes(i) || grid[i].m) continue; grid[i].m = true; p++; } grid.forEach((c, i) => c.n = nb(i).filter(j => grid[j].m).length); }
+    function reveal(i) { const c = grid[i]; if (c.o || c.f) return; c.o = true; if (c.n === 0 && !c.m) nb(i).forEach(reveal); }
+    function mClick(i, flag) {
+        if (over) return; const c = grid[i];
+        if (flag || flagMode) { if (!c.o) c.f = !c.f; mDraw(); return; }
+        if (c.f || c.o) return;
+        if (!started) { started = true; place(i); timer = setInterval(() => { secs++; document.getElementById("m-time").textContent = secs; }, 1000); }
+        if (c.m) { over = true; clearInterval(timer); grid.forEach(x => { if (x.m) x.o = true; }); c.boom = true; msg.textContent = "💥 Boom! Try again."; parent.aeroSound?.play("error"); }
+        else { reveal(i); if (grid.every(x => x.m || x.o)) { over = true; clearInterval(timer); msg.textContent = `🎉 Cleared in ${secs}s!`; parent.aeroSound?.play("chime"); } }
+        mDraw();
+    }
+    function mDraw() {
+        mEl.replaceChildren(); document.getElementById("m-left").textContent = MINES - grid.filter(c => c.f).length;
+        grid.forEach((c, i) => { const b = document.createElement("button"); b.className = "cell" + (c.o ? " open" : "") + (c.boom ? " boom" : ""); b.textContent = c.o ? (c.m ? "💣" : c.n || "") : c.f ? "🚩" : ""; if (c.o && c.n && !c.m) b.classList.add("n" + c.n);
+            b.onclick = () => mClick(i, false); b.oncontextmenu = e => { e.preventDefault(); mClick(i, true); }; mEl.appendChild(b); });
+    }
+    document.getElementById("m-new").onclick = mNew;
+    document.getElementById("m-flag").onclick = e => { flagMode = !flagMode; e.currentTarget.classList.toggle("on", flagMode); };
+    mNew();
+
+    // ---------- Solitaire (click to select, click to place, double-click sends to foundation)
+    const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+    let stock, waste, found, tab, sel, moves;
+    const solEl = document.getElementById("sol");
+    const red = c => c.s === 1 || c.s === 2;
+    function deal() {
+        const d = []; for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) d.push({ s, r, up: false });
+        for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+        tab = Array.from({ length: 7 }, () => []); for (let c = 0; c < 7; c++) for (let k = 0; k <= c; k++) { const x = d.pop(); x.up = k === c; tab[c].push(x); }
+        stock = d; waste = []; found = [[], [], [], []]; sel = null; moves = 0; document.getElementById("s-msg").textContent = ""; sDraw();
+    }
+    function cardEl(c, extra) { const e = document.createElement("div"); e.className = "card " + (c.up ? (red(c) ? "red" : "blk") : "down") + (extra || ""); if (c.up) { e.innerHTML = `<span>${RANKS[c.r]}${SUITS[c.s]}</span><span class="big">${SUITS[c.s]}</span>`; } return e; }
+    function canStack(c, onto) { if (!onto) return c.r === 13; return onto.up && red(c) !== red(onto) && c.r === onto.r - 1; }
+    function canFound(c, i) { const f = found[i]; return f.length ? (f[f.length - 1].s === c.s && c.r === f[f.length - 1].r + 1) : c.r === 1; }
+    function pick() { if (!sel) return null; if (sel.from === "waste") return [waste[waste.length - 1]]; return tab[sel.col].slice(sel.idx); }
+    function take(n) { if (sel.from === "waste") waste.pop(); else { tab[sel.col].splice(sel.idx, n); const t = tab[sel.col]; if (t.length) t[t.length - 1].up = true; } }
+    function toTab(col) { const cards = pick(); if (!cards) return; const top = tab[col][tab[col].length - 1]; if (canStack(cards[0], top)) { take(cards.length); tab[col].push(...cards); moves++; } sel = null; sDraw(); }
+    function toFound(i) { const cards = pick(); if (!cards || cards.length !== 1) { sel = null; return sDraw(); } if (canFound(cards[0], i)) { take(1); found[i].push(cards[0]); moves++; } sel = null; sDraw(); }
+    function autoFound() { const cards = pick(); if (!cards || cards.length !== 1) return; for (let i = 0; i < 4; i++) if (canFound(cards[0], i)) { take(1); found[i].push(cards[0]); moves++; break; } sel = null; sDraw(); }
+    function sDraw() {
+        solEl.replaceChildren(); document.getElementById("s-moves").textContent = moves;
+        const sSlot = document.createElement("div"); sSlot.className = "slot"; sSlot.textContent = stock.length ? "" : "↻"; if (stock.length) sSlot.appendChild(cardEl({ up: false }));
+        sSlot.onclick = () => { sel = null; if (stock.length) { const c = stock.pop(); c.up = true; waste.push(c); } else { stock = waste.reverse().map(c => ({ ...c, up: false })); waste = []; } moves++; sDraw(); }; solEl.appendChild(sSlot);
+        const wSlot = document.createElement("div"); wSlot.className = "slot"; if (waste.length) { const c = waste[waste.length - 1], e = cardEl(c, sel && sel.from === "waste" ? " sel" : ""); e.onclick = ev => { ev.stopPropagation(); sel = sel && sel.from === "waste" ? null : { from: "waste" }; sDraw(); }; e.ondblclick = ev => { ev.stopPropagation(); sel = { from: "waste" }; autoFound(); }; wSlot.appendChild(e); } solEl.appendChild(wSlot);
+        solEl.appendChild(document.createElement("div"));
+        for (let i = 0; i < 4; i++) { const s = document.createElement("div"); s.className = "slot"; const f = found[i]; if (f.length) s.appendChild(cardEl(f[f.length - 1])); else s.textContent = SUITS[i]; s.onclick = () => toFound(i); solEl.appendChild(s); }
+        for (let c = 0; c < 7; c++) {
+            const col = document.createElement("div"); col.className = "col"; col.style.height = Math.max(104, 104 + (tab[c].length - 1) * 24) + "px"; col.onclick = () => toTab(c);
+            tab[c].forEach((card, idx) => { const e = cardEl(card, sel && sel.from === "tab" && sel.col === c && idx >= sel.idx ? " sel" : ""); e.style.top = idx * (card.up ? 24 : 12) + "px";
+                if (card.up) { e.onclick = ev => { ev.stopPropagation(); if (sel && !(sel.from === "tab" && sel.col === c && sel.idx === idx)) return toTab(c); sel = sel && sel.col === c && sel.idx === idx ? null : { from: "tab", col: c, idx }; sDraw(); }; e.ondblclick = ev => { ev.stopPropagation(); sel = { from: "tab", col: c, idx }; if (idx === tab[c].length - 1) autoFound(); }; }
+                col.appendChild(e); });
+            let top = 0; tab[c].forEach((card) => top += card.up ? 24 : 12); col.style.height = Math.max(104, top + 90) + "px"; solEl.appendChild(col);
+        }
+        if (found.every(f => f.length === 13)) { document.getElementById("s-msg").textContent = `🎉 You won in ${moves} moves!`; parent.aeroSound?.play("chime"); }
+    }
+    document.getElementById("s-new").onclick = deal; deal();
+
+    // ---------- Snake
+    const cv = document.getElementById("snake"), g = cv.getContext("2d"), CS = 22, GN = 20;
+    let snake, dir, nextDir, apple, score, best = +localStorage.getItem("aeroSnakeBestV1") || 0, tickT = 0, paused = true, dead = true;
+    document.getElementById("k-best").textContent = best;
+    function kReset() { snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }]; dir = nextDir = { x: 1, y: 0 }; score = 0; dead = false; paused = false; placeApple(); document.getElementById("k-score").textContent = 0; loop(); }
+    function placeApple() { do { apple = { x: Math.floor(Math.random() * GN), y: Math.floor(Math.random() * GN) }; } while (snake.some(s => s.x === apple.x && s.y === apple.y)); }
+    function pause(v) { paused = v; if (!v && !dead) loop(); }
+    function loop() { clearTimeout(tickT); if (paused || dead) { kDraw(); return; } step(); kDraw(); tickT = setTimeout(loop, Math.max(65, 140 - score * 3)); }
+    function step() {
+        dir = nextDir; const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+        if (h.x < 0 || h.y < 0 || h.x >= GN || h.y >= GN || snake.some(s => s.x === h.x && s.y === h.y)) { dead = true; if (score > best) { best = score; localStorage.setItem("aeroSnakeBestV1", best); document.getElementById("k-best").textContent = best; } parent.aeroSound?.play("error"); return; }
+        snake.unshift(h); if (h.x === apple.x && h.y === apple.y) { score++; document.getElementById("k-score").textContent = score; parent.aeroSound?.play("pop"); placeApple(); } else snake.pop();
+    }
+    function kDraw() {
+        const bg = g.createLinearGradient(0, 0, 0, 440); bg.addColorStop(0, "#5fd6ff"); bg.addColorStop(1, "#1c86d6"); g.fillStyle = bg; g.fillRect(0, 0, 440, 440);
+        g.strokeStyle = "rgba(255,255,255,.12)"; for (let i = 1; i < GN; i++) { g.beginPath(); g.moveTo(i * CS, 0); g.lineTo(i * CS, 440); g.moveTo(0, i * CS); g.lineTo(440, i * CS); g.stroke(); }
+        if (apple) { const gr = g.createRadialGradient(apple.x * CS + 8, apple.y * CS + 8, 1, apple.x * CS + 11, apple.y * CS + 11, 11); gr.addColorStop(0, "#fff"); gr.addColorStop(.5, "#ff8a7a"); gr.addColorStop(1, "#d0342c"); g.fillStyle = gr; g.beginPath(); g.arc(apple.x * CS + 11, apple.y * CS + 11, 9, 0, 6.2832); g.fill(); }
+        (snake || []).forEach((s, i) => { const gr = g.createLinearGradient(s.x * CS, s.y * CS, s.x * CS, s.y * CS + CS); gr.addColorStop(0, i ? "#d6ff9b" : "#fff"); gr.addColorStop(1, i ? "#4aa82a" : "#7fd44a"); g.fillStyle = gr; g.beginPath(); g.roundRect(s.x * CS + 1, s.y * CS + 1, CS - 2, CS - 2, 7); g.fill(); });
+        if (dead || paused) { g.fillStyle = "rgba(0,40,80,.45)"; g.fillRect(0, 0, 440, 440); g.fillStyle = "#fff"; g.font = "600 26px Segoe UI"; g.textAlign = "center"; g.fillText(dead ? (score ? `Game over: ${score}` : "Press Play") : "Paused", 220, 225); }
+    }
+    function turn(x, y) { if (x === -dir.x && y === -dir.y) return; nextDir = { x, y }; }
+    addEventListener("keydown", e => {
+        if (!document.getElementById("snk-s").classList.contains("on")) return;
+        const k = e.key.toLowerCase(), m = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] }[k];
+        if (m) { e.preventDefault(); if (dead) return; if (paused) pause(false); turn(...m); } else if (k === " ") { e.preventDefault(); if (dead) kReset(); else pause(!paused); }
+    });
+    let t0 = null; cv.addEventListener("pointerdown", e => { t0 = { x: e.clientX, y: e.clientY }; });
+    cv.addEventListener("pointerup", e => { if (!t0 || dead) return; const dx = e.clientX - t0.x, dy = e.clientY - t0.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; if (paused) pause(false); Math.abs(dx) > Math.abs(dy) ? turn(Math.sign(dx), 0) : turn(0, Math.sign(dy)); });
+    document.getElementById("k-new").onclick = kReset; kDraw();
+})();
+</script>
+</body>
+</html>

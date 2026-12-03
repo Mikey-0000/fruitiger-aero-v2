@@ -1,0 +1,348 @@
+/* ========================================
+   AERO OS - v2.4 STYLES
+   ======================================== */
+
+/* ---------- Shared glass context-menu look ---------- */
+
+.ctx-menu {
+    position: fixed;
+    z-index: 100002;
+    min-width: 170px;
+    padding: 5px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(210, 235, 252, 0.78));
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 30px rgba(0, 40, 90, 0.4), inset 0 1px 0 #fff;
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    animation: menuPop 0.24s var(--spring, ease) both;
+}
+
+.ctx-menu[hidden] { display: none; }
+
+.ctx-menu button,
+#desktop-menu button:focus-visible,
+#jump-list .jl-item:focus-visible {
+    display: block;
+    width: 100%;
+    padding: 7px 12px;
+    text-align: left;
+    color: #12304a;
+    font: 13px "Segoe UI", sans-serif;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.ctx-menu button:hover,
+.ctx-menu button:focus-visible,
+#desktop-menu button:focus-visible,
+#jump-list .jl-item:focus-visible {
+    outline: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(160, 215, 250, 0.75));
+    border-color: rgba(90, 160, 220, 0.6);
+}
+
+/* ---------- Desktop icon grid ---------- */
+
+#desktop-icons.grid-mode {
+    inset: 0;
+    display: block;
+    pointer-events: none;
+}
+
+#desktop-icons.grid-mode .desktop-icon {
+    position: absolute;
+    pointer-events: auto;
+    width: 100px;
+    touch-action: none;
+}
+
+.desktop-icon.icon-dragging {
+    z-index: 20;
+    opacity: 0.85;
+    cursor: grabbing;
+    transition: none !important;
+    filter: drop-shadow(0 12px 14px rgba(0, 30, 70, 0.45));
+}
+
+.desktop-icon img {
+    -webkit-box-reflect: below -4px linear-gradient(transparent 62%, rgba(255, 255, 255, 0.26));
+}
+
+.desktop-icon .di-emoji {
+    display: grid;
+    place-items: center;
+    width: var(--aero-icon-size, 48px);
+    height: var(--aero-icon-size, 48px);
+    font-size: calc(var(--aero-icon-size, 48px) * 0.8);
+    line-height: 1;
+    filter: drop-shadow(0 5px 5px rgba(0, 36, 56, 0.4));
+    -webkit-box-reflect: below -4px linear-gradient(transparent 62%, rgba(255, 255, 255, 0.22));
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.desktop-icon:hover .di-emoji { transform: translateY(-5px) scale(1.1); filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 12px rgba(214, 255, 255, 0.6)); }
+
+.desktop-icon .di-label { max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Sticky notes ---------- */
+
+.sticky {
+    position: absolute;
+    z-index: 4;
+    width: 190px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 6px 6px 14px 6px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.7), transparent 40%), var(--note, #fff3a0);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 22px rgba(0, 30, 70, 0.35), inset 0 1px 0 #fff;
+    transform: rotate(var(--tilt, 0deg));
+    animation: stickyIn 0.4s var(--spring, ease) both;
+}
+
+.sticky.leaving { animation: stickyOut 0.25s ease forwards; }
+
+@keyframes stickyIn { from { opacity: 0; transform: rotate(var(--tilt, 0deg)) scale(0.6) translateY(-20px); } }
+@keyframes stickyOut { to { opacity: 0; transform: rotate(var(--tilt, 0deg)) scale(0.7); } }
+
+.st-head { display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 4px; cursor: grab; background: rgba(0, 0, 0, 0.07); border-radius: 6px 6px 0 0; touch-action: none; }
+.st-head span { flex: 1; }
+.st-head button { width: 20px; height: 20px; padding: 0; font-size: 13px; line-height: 1; color: rgba(0, 40, 80, 0.55); background: transparent; border: 0; cursor: pointer; }
+.st-head button:hover { color: #000; }
+
+.st-body { flex: 1; min-height: 110px; padding: 8px 10px; color: #3a3320; font: 15px/1.4 "Segoe Print", "Comic Sans MS", cursive, sans-serif; outline: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- Virtual desktops ---------- */
+
+.vd-hidden { display: none !important; }
+
+.vd-in-right { animation: vdRight 0.4s var(--spring, ease); }
+.vd-in-left { animation: vdLeft 0.4s var(--spring, ease); }
+
+@keyframes vdRight { from { opacity: 0; transform: translateX(70px); } }
+@keyframes vdLeft { from { opacity: 0; transform: translateX(-70px); } }
+
+#vd-switch { display: flex; gap: 3px; padding: 3px; margin-right: 4px; border-radius: 10px; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.5); }
+
+#vd-switch button {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: #0f3c5a;
+    font: 600 12px "Segoe UI", sans-serif;
+    border-radius: 7px;
+    background: linear-gradient(#fff, #cfe9f8);
+    border: 1px solid rgba(60, 130, 180, 0.6);
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+#vd-switch button.on { opacity: 1; background: linear-gradient(#d3f0ff, #5ec0f0 50%, #2790cc 52%, #79d2ff); color: #fff; box-shadow: 0 0 10px rgba(110, 215, 255, 0.9); }
+#vd-switch button[data-count]:not([data-count=""])::after { content: ""; position: absolute; right: 2px; bottom: 2px; width: 5px; height: 5px; border-radius: 50%; background: #9be65b; box-shadow: 0 0 4px #9be65b; }
+
+/* ---------- Window frames tinted by the wallpaper behind ---------- */
+
+.app-window {
+    --win-tint: var(--wall-tint, rgba(120, 190, 230, 0.25));
+    background:
+        linear-gradient(var(--win-tint), var(--win-tint)),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08) 38px, transparent 90px),
+        linear-gradient(128deg, rgba(255, 255, 255, 0.50) 0 20%, rgba(255, 255, 255, 0) 20.2%),
+        linear-gradient(40deg, transparent 60%, rgba(255, 255, 255, 0.20) 60.2% 64%, transparent 64.2%),
+        var(--aero-glass-colour);
+    transition: background-color 0.6s ease, box-shadow 260ms ease;
+}
+
+/* ---------- Parallax wallpaper ---------- */
+
+#wallpaper-layer { translate: var(--par-x, 0) var(--par-y, 0); }
+
+/* ---------- Orb ripples + breathing Start orb ---------- */
+
+.orb-ripple {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid rgba(190, 245, 255, 0.8);
+    pointer-events: none;
+    animation: orbRipple 2.7s ease-out infinite;
+    opacity: 0;
+}
+
+@keyframes orbRipple { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(2.6); opacity: 0; } }
+
+#start-button { animation: orbBreath 4.5s ease-in-out infinite; }
+
+@keyframes orbBreath {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(130, 220, 255, 0.45)); }
+    50% { filter: drop-shadow(0 0 18px rgba(170, 245, 255, 0.95)); }
+}
+
+/* ---------- Taskbar bell ---------- */
+
+#bell-button {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    font-size: 17px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#bell-button:hover { background: rgba(255, 255, 255, 0.28); border-color: rgba(255, 255, 255, 0.6); }
+#bell-button.quiet { opacity: 0.55; }
+#bell-button .badge { position: absolute; right: 0; top: 0; min-width: 16px; padding: 0 4px; color: #fff; font: 700 10px/16px "Segoe UI", sans-serif; text-align: center; font-style: normal; border-radius: 8px; background: linear-gradient(#ff9a8a, #e0452f); border: 1px solid #fff; }
+#bell-button .badge[hidden] { display: none; }
+
+#system-tray { cursor: pointer; }
+
+/* ---------- Tray flyouts ---------- */
+
+.tray-flyout {
+    position: fixed;
+    z-index: 100001;
+    width: 300px;
+    padding: 12px;
+    color: #123f5c;
+    font: 13px "Segoe UI", sans-serif;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(205, 232, 250, 0.82));
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 16px 40px rgba(0, 40, 90, 0.45), inset 0 1px 0 #fff;
+    backdrop-filter: blur(16px) saturate(1.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    transform-origin: 50% 100%;
+    animation: jlPop 0.28s var(--spring, ease) both;
+}
+
+.tray-flyout[hidden] { display: none; }
+
+.cf-top { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(70, 130, 175, 0.3); }
+.cf-time { font: 300 28px "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+.cf-date { color: #4a7ea0; }
+.cf-nav { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 6px; }
+.cf-nav button { width: 28px; height: 26px; font-size: 18px; line-height: 1; color: #1d5b82; border-radius: 8px; background: linear-gradient(#fff, #cfe9f8); border: 1px solid #8bbbd7; cursor: pointer; }
+.cf-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.cf-grid span { padding: 3px 0; color: #4a7ea0; font-size: 11px; font-weight: 600; }
+.cf-grid b { padding: 6px 0; font-weight: 400; border-radius: 8px; }
+.cf-grid b:hover { background: rgba(140, 205, 245, 0.5); }
+.cf-grid b.today { color: #fff; font-weight: 600; background: linear-gradient(#7fd4ff, #1f8fd8 55%, #1478c0 56%, #5ec4f5); box-shadow: 0 0 10px rgba(100, 210, 255, 0.8); }
+.cf-link { display: block; width: 100%; margin-top: 10px; padding: 7px; color: #1d5b82; font: inherit; background: transparent; border: 0; border-top: 1px solid rgba(70, 130, 175, 0.3); cursor: pointer; }
+.cf-link:hover { text-decoration: underline; }
+
+#notif-centre { width: 330px; max-height: 60vh; display: flex; flex-direction: column; }
+.nc-head { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(70, 130, 175, 0.3); }
+.nc-head strong { flex: 1; }
+.nc-dnd { display: flex; align-items: center; gap: 4px; font-size: 12px; color: #4a7ea0; }
+.nc-clear { padding: 4px 10px; color: #123f5c; font: inherit; border-radius: 8px; background: linear-gradient(#fff, #cfe9f8); border: 1px solid #8bbbd7; cursor: pointer; }
+.nc-list { overflow: auto; margin-top: 8px; display: grid; gap: 6px; }
+.nc-item { display: flex; gap: 10px; padding: 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.65); border: 1px solid #fff; }
+.nc-item b { display: block; }
+.nc-item p { margin: 2px 0; color: #3d6a88; }
+.nc-item small { color: #7a9cb3; }
+.nc-orb { flex: none; display: grid; place-items: center; width: 26px; height: 26px; color: #fff; font-weight: 700; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #b9f77a, #3d9a2b); box-shadow: 0 0 8px rgba(140, 230, 90, 0.7); }
+.nc-empty { padding: 22px; text-align: center; color: #5f86a0; font-style: italic; }
+
+/* ---------- Run box ---------- */
+
+#run-box {
+    position: fixed;
+    left: 14px;
+    bottom: calc(var(--taskbar-height, 64px) + 14px);
+    z-index: 100003;
+    width: 400px;
+    max-width: calc(100vw - 28px);
+    padding: 14px 16px 12px;
+    color: #123f5c;
+    font: 13px "Segoe UI", sans-serif;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(205, 232, 250, 0.84));
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 18px 44px rgba(0, 40, 90, 0.5), inset 0 1px 0 #fff;
+    backdrop-filter: blur(16px) saturate(1.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    animation: jlPop 0.28s var(--spring, ease) both;
+}
+
+#run-box[hidden] { display: none; }
+.rb-head { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+#run-box p { margin: 6px 0 10px; color: #4a7ea0; }
+#run-input { width: 100%; padding: 9px 12px; color: #123f5c; font: 14px "Segoe UI", sans-serif; border-radius: 8px; border: 1px solid #6aa5c9; background: linear-gradient(#fff, #eaf8ff); box-shadow: inset 0 2px 4px rgba(0, 60, 110, 0.2); }
+#run-input:focus { outline: none; box-shadow: inset 0 2px 4px rgba(0, 60, 110, 0.2), 0 0 0 3px rgba(110, 200, 255, 0.55); }
+#run-input.wrong { animation: lockShake 0.4s; border-color: #e0523f; }
+.rb-msg { min-height: 20px; margin-top: 6px; color: #c0392b; }
+.rb-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+.rb-buttons button, .aero-dialog .ad-buttons button { min-width: 80px; padding: 6px 14px; color: #123f5c; font: inherit; border-radius: 8px; background: linear-gradient(#fff, #d4eefb 48%, #a9d8ee 50%, #d9f4ff); border: 1px solid #5d96b8; cursor: pointer; }
+.rb-ok, .ad-ok { background: linear-gradient(#efffd0, #a9e56a 48%, #5cb52b 50%, #b8f07e) !important; }
+
+/* ---------- Glass prompt dialog ---------- */
+
+.aero-dialog-veil { position: fixed; inset: 0; z-index: 100010; display: grid; place-items: center; background: rgba(0, 30, 60, 0.28); backdrop-filter: blur(3px); animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; } }
+
+.aero-dialog { width: 360px; max-width: calc(100vw - 24px); padding: 18px; color: #123f5c; font: 13px "Segoe UI", sans-serif; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(205, 232, 250, 0.9)); border: 1px solid #fff; box-shadow: 0 20px 50px rgba(0, 40, 90, 0.55), inset 0 1px 0 #fff; animation: jlPop 0.28s var(--spring, ease) both; }
+.aero-dialog h3 { margin: 0 0 6px; font: 400 18px "Segoe UI", sans-serif; }
+.ad-hint { margin: 0 0 8px; color: #4a7ea0; }
+.aero-dialog input { width: 100%; padding: 8px 12px; margin: 4px 0 14px; color: #123f5c; font: 14px "Segoe UI", sans-serif; border-radius: 8px; border: 1px solid #6aa5c9; background: linear-gradient(#fff, #eaf8ff); box-shadow: inset 0 2px 4px rgba(0, 60, 110, 0.2); }
+.ad-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---------- Shortcut sheet ---------- */
+
+#shortcut-sheet { position: fixed; inset: 0; z-index: 100020; display: grid; place-items: center; background: rgba(0, 30, 60, 0.4); backdrop-filter: blur(6px); animation: fadeIn 0.2s ease; }
+#shortcut-sheet[hidden] { display: none; }
+.ss-box { width: min(820px, calc(100vw - 24px)); max-height: calc(100vh - 40px); overflow: auto; padding: 22px 26px; color: #123f5c; font: 14px "Segoe UI", sans-serif; border-radius: 18px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(205, 232, 250, 0.88)); border: 1px solid #fff; box-shadow: 0 24px 60px rgba(0, 30, 80, 0.55), inset 0 1px 0 #fff; animation: jlPop 0.3s var(--spring, ease) both; }
+.ss-box h2 { margin: 0 0 14px; font: 300 26px "Segoe UI", sans-serif; letter-spacing: 2px; }
+.ss-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.ss-box h3 { margin: 0 0 8px; color: #1d5b82; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+.ss-box p { display: flex; flex-direction: column; gap: 2px; margin: 0 0 9px; }
+.ss-box kbd { align-self: flex-start; padding: 2px 8px; font: 600 12px "Segoe UI", sans-serif; border-radius: 6px; background: linear-gradient(#fff, #cfe9f8); border: 1px solid #8bbbd7; box-shadow: 0 1px 0 #6aa5c9; }
+.ss-foot { margin-top: 14px !important; color: #5f86a0; text-align: center; }
+
+/* ---------- Start menu: more programs ---------- */
+
+#start-menu .sm-left { max-height: min(440px, calc(100vh - 160px)); overflow-y: auto; }
+#start-menu .sm-left > button { min-height: 42px; }
+.sm-emoji { display: grid; place-items: center; width: 30px; height: 30px; flex: none; font-size: 22px; }
+#start-menu .sm-left > button::before { display: none; }
+#start-menu .sm-left > button#aero-net-launch::before,
+#start-menu .sm-left > button#explorer-launch::before,
+#start-menu .sm-left > button#media-player-launch::before,
+#start-menu .sm-left > button#notepad-launch::before,
+#start-menu .sm-left > button#settings-launch::before { display: block; }
+
+.taskbar-app > span:first-child { font-size: 18px; }
+
+/* ---------- Accessibility modes ---------- */
+
+html[data-a11y~="contrast"] .app-window { border: 2px solid #fff !important; background: #0b2f4d !important; box-shadow: 0 0 0 2px #000, 0 10px 30px rgba(0, 0, 0, 0.7) !important; }
+html[data-a11y~="contrast"] #taskbar { background: #06223a !important; border-top: 2px solid #fff; }
+html[data-a11y~="contrast"] #start-menu, html[data-a11y~="contrast"] .tray-flyout, html[data-a11y~="contrast"] #jump-list, html[data-a11y~="contrast"] #desktop-menu { background: #fff !important; border: 2px solid #000 !important; }
+html[data-a11y~="contrast"] .desktop-icon { text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 6px #000; }
+
+html[data-a11y~="large"] #start-menu, html[data-a11y~="large"] .tray-flyout, html[data-a11y~="large"] #jump-list, html[data-a11y~="large"] #desktop-menu, html[data-a11y~="large"] #run-box, html[data-a11y~="large"] .window-titlebar, html[data-a11y~="large"] .taskbar-app, html[data-a11y~="large"] .desktop-icon .di-label, html[data-a11y~="large"] .desktop-icon > span:last-child { zoom: 1.15; }
+
+html[data-a11y~="flat"] * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html[data-a11y~="flat"] .app-window { background: var(--aero-glass-colour, #7fb9dc) !important; }
+html[data-a11y~="flat"] #wallpaper-layer, html[data-a11y~="flat"] .aurora i { animation: none !important; }
+html[data-a11y~="flat"] .aero-bubble-layer, html[data-a11y~="flat"] #caustics, html[data-a11y~="flat"] #snow-layer { display: none; }
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 700px) {
+    #vd-switch, #bell-button { display: none !important; }
+    #desktop-icons.grid-mode .desktop-icon { width: 88px; }
+    #run-box { left: 6px; }
+}
+
+/* ---------- Frames of apps built by js/aero-apps.js ---------- */
+
+.app-window .window-content.browser-content { padding: 0; overflow: hidden; min-height: 0; }
+iframe.app-frame { display: block; width: 100%; height: 100%; border: 0; }

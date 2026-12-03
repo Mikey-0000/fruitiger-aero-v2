@@ -526,3 +526,6 @@ dialog::backdrop {
 .view-large .file-item:hover .file-icon { transform: translateY(-3px) scale(1.04); transition: transform .2s cubic-bezier(.34,1.56,.64,1); }
 
 @media (max-width: 760px) { #preview-pane { display: none; } }
+
+.file-icon.has-thumb { display: grid; place-items: center; }
+.file-icon.has-thumb img { width: 56px; height: 42px; object-fit: cover; border-radius: 4px; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0, 40, 80, 0.35); }

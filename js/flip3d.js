@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return Object.values(applications)
 
-            .filter(app => app.isOpen)
+            .filter(app => app.isOpen && !app.window.classList.contains("vd-hidden"))
 
             .sort((a, b) => {
 

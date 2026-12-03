@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aero Paint</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font: 13px "Segoe UI", sans-serif; color: #123f5c; background: linear-gradient(180deg, #f3fbff, #d5ebf8); overflow: hidden; }
+    body { display: grid; grid-template-rows: auto 1fr; grid-template-columns: 1fr 170px; }
+    header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #9cc4dc; background: linear-gradient(#f4fcff, #cfe8f6); }
+    .btn { padding: 5px 12px; color: #123f5c; font: inherit; border: 1px solid #5d96b8; border-radius: 6px; background: linear-gradient(#fff, #d4eefb 48%, #a9d8ee 50%, #d9f4ff); cursor: pointer; }
+    .btn.on { background: linear-gradient(#d3f0ff, #5ec0f0 50%, #2790cc 52%, #79d2ff); color: #fff; text-shadow: 0 1px 1px rgba(0,50,100,.5); }
+    .btn.green { background: linear-gradient(#efffd0, #a9e56a 48%, #5cb52b 50%, #b8f07e); }
+    .sw { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,50,90,.5), inset 0 -5px 6px rgba(0,0,0,.2), inset 0 3px 3px rgba(255,255,255,.6); cursor: pointer; }
+    .sw.on { outline: 3px solid #1b8fd8; }
+    .sep { width: 1px; align-self: stretch; background: #9cc4dc; margin: 0 4px; }
+    main { display: grid; place-items: center; overflow: auto; padding: 12px; background: repeating-conic-gradient(#e9f3f9 0 25%, #f8fcff 0 50%) 0 0 / 22px 22px; }
+    #board { position: relative; width: 700px; height: 440px; flex: none; background: #fff; box-shadow: 0 6px 22px rgba(0, 60, 110, .35); touch-action: none; cursor: crosshair; }
+    #board canvas { position: absolute; inset: 0; }
+    aside { padding: 10px; border-left: 1px solid #9cc4dc; background: linear-gradient(#eef9ff, #d2e9f6); overflow: auto; }
+    aside h4 { margin: 0 0 8px; font-weight: 600; letter-spacing: 1px; }
+    .layer { display: flex; align-items: center; gap: 6px; padding: 6px; margin-bottom: 4px; border: 1px solid #b6d4e6; border-radius: 6px; background: #fff; cursor: pointer; }
+    .layer.on { background: linear-gradient(#eaf8ff, #b5ddf4); border-color: #78b7df; }
+    .layer span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .layer button { border: 0; background: transparent; cursor: pointer; font-size: 14px; }
+    input[type=range] { width: 90px; }
+</style>
+</head>
+<body>
+<header>
+    <button class="btn on" data-tool="brush">🖌️ Brush</button>
+    <button class="btn" data-tool="bubble">🫧 Bubbles</button>
+    <button class="btn" data-tool="spray">✨ Spray</button>
+    <button class="btn" data-tool="eraser">🧽 Eraser</button>
+    <span class="sep"></span>
+    <span id="swatches" style="display:flex;gap:4px"></span>
+    <input type="color" id="custom" value="#1b8fd8" aria-label="Custom colour">
+    <span class="sep"></span>
+    <label>Size <input type="range" id="size" min="2" max="60" value="10"></label>
+    <span class="sep"></span>
+    <button class="btn" id="undo">↶ Undo</button>
+    <button class="btn" id="save">💾 Save to Pictures</button>
+    <button class="btn green" id="png">⬇ PNG</button>
+</header>
+<main><div id="board"></div></main>
+<aside>
+    <h4>LAYERS</h4>
+    <div id="layers"></div>
+    <button class="btn" id="add" style="width:100%;margin-top:6px">+ New layer</button>
+    <button class="btn" id="del" style="width:100%;margin-top:4px">Delete layer</button>
+</aside>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+    const W = 700, H = 440, FS = "aeroFileSystemV1";
+    const board = document.getElementById("board");
+    const colours = ["#123f5c", "#1b8fd8", "#5fd8ff", "#9be65b", "#3d9a2b", "#ffe14d", "#ff9a3d", "#ff5d6c", "#e85fc0", "#8d63e8", "#ffffff", "#000000"];
+    let colour = colours[1], tool = "brush", size = 10, layers = [], active = 0, undo = [], drawing = false, last = null;
+
+    function newLayer(name, fill) {
+        const c = document.createElement("canvas"); c.width = W; c.height = H;
+        if (fill) { const g = c.getContext("2d"); g.fillStyle = fill; g.fillRect(0, 0, W, H); }
+        board.appendChild(c); layers.push({ c, name, visible: true }); active = layers.length - 1; renderLayers();
+    }
+    function ctx() { return layers[active].c.getContext("2d"); }
+    function renderLayers() {
+        const box = document.getElementById("layers"); box.replaceChildren();
+        for (let i = layers.length - 1; i >= 0; i--) {
+            const l = layers[i], d = document.createElement("div"); d.className = "layer" + (i === active ? " on" : "");
+            const eye = document.createElement("button"); eye.textContent = l.visible ? "👁️" : "🚫"; eye.title = "Show or hide";
+            eye.onclick = e => { e.stopPropagation(); l.visible = !l.visible; l.c.style.display = l.visible ? "" : "none"; renderLayers(); };
+            const name = document.createElement("span"); name.textContent = l.name;
+            const up = document.createElement("button"); up.textContent = "↑"; up.title = "Move up";
+            up.onclick = e => { e.stopPropagation(); if (i < layers.length - 1) { [layers[i], layers[i + 1]] = [layers[i + 1], layers[i]]; if (active === i) active++; else if (active === i + 1) active--; reorder(); } };
+            d.append(eye, name, up); d.onclick = () => { active = i; renderLayers(); }; box.appendChild(d);
+        }
+    }
+    function reorder() { layers.forEach(l => board.appendChild(l.c)); renderLayers(); }
+    function snapshot() { undo.push({ i: active, data: ctx().getImageData(0, 0, W, H) }); if (undo.length > 25) undo.shift(); }
+
+    function pos(e) { const r = board.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+    function stroke(a, b) {
+        const g = ctx(); g.lineCap = "round"; g.lineJoin = "round";
+        if (tool === "eraser") { g.globalCompositeOperation = "destination-out"; g.lineWidth = size * 1.5; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.globalCompositeOperation = "source-over"; return; }
+        if (tool === "brush") { g.strokeStyle = colour; g.lineWidth = size; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); return; }
+        const dist = Math.hypot(b.x - a.x, b.y - a.y), steps = Math.max(1, Math.floor(dist / (tool === "bubble" ? Math.max(6, size) : 3)));
+        for (let i = 0; i < steps; i++) {
+            const t = i / steps, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+            if (tool === "spray") { for (let k = 0; k < 6; k++) { const ang = Math.random() * 6.28, r = Math.random() * size * 1.4; g.fillStyle = colour; g.globalAlpha = .5; g.fillRect(x + Math.cos(ang) * r, y + Math.sin(ang) * r, 1.6, 1.6); } g.globalAlpha = 1; }
+            else { const r = size * (.4 + Math.random() * .9); const grad = g.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r); grad.addColorStop(0, "rgba(255,255,255,.85)"); grad.addColorStop(.55, colour + "33"); grad.addColorStop(1, colour + "aa"); g.fillStyle = grad; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 1; g.stroke(); }
+        }
+    }
+    board.addEventListener("pointerdown", e => { if (!layers[active].visible) return; board.setPointerCapture(e.pointerId); snapshot(); drawing = true; last = pos(e); stroke(last, { x: last.x + .01, y: last.y }); });
+    board.addEventListener("pointermove", e => { if (!drawing) return; const p = pos(e); stroke(last, p); last = p; });
+    const stop = () => { drawing = false; }; board.addEventListener("pointerup", stop); board.addEventListener("pointercancel", stop);
+
+    document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => { tool = b.dataset.tool; document.querySelectorAll("[data-tool]").forEach(x => x.classList.toggle("on", x === b)); });
+    const sw = document.getElementById("swatches");
+    colours.forEach(c => { const b = document.createElement("button"); b.className = "sw" + (c === colour ? " on" : ""); b.style.background = c; b.setAttribute("aria-label", c); b.onclick = () => { colour = c; document.getElementById("custom").value = c; sw.querySelectorAll(".sw").forEach(x => x.classList.toggle("on", x === b)); }; sw.appendChild(b); });
+    document.getElementById("custom").oninput = e => { colour = e.target.value; sw.querySelectorAll(".sw").forEach(x => x.classList.remove("on")); };
+    document.getElementById("size").oninput = e => { size = +e.target.value; };
+    document.getElementById("undo").onclick = () => { const u = undo.pop(); if (u && layers[u.i]) layers[u.i].c.getContext("2d").putImageData(u.data, 0, 0); };
+    document.getElementById("add").onclick = () => newLayer("Layer " + (layers.length + 1));
+    document.getElementById("del").onclick = () => { if (layers.length < 2) return; layers[active].c.remove(); layers.splice(active, 1); active = Math.max(0, active - 1); renderLayers(); };
+    addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); document.getElementById("undo").click(); } });
+
+    function merged() { const m = document.createElement("canvas"); m.width = W; m.height = H; const g = m.getContext("2d"); layers.forEach(l => { if (l.visible) g.drawImage(l.c, 0, 0); }); return m; }
+    document.getElementById("png").onclick = () => { const a = document.createElement("a"); a.download = "aero-paint.png"; a.href = merged().toDataURL("image/png"); a.click(); };
+    document.getElementById("save").onclick = async () => {
+        try {
+            await (parent.aeroApps && parent.aeroApps.ensureFS ? parent.aeroApps.ensureFS() : null);
+            const files = JSON.parse(localStorage.getItem(FS) || "[]");
+            let n = 1; const names = new Set(files.filter(f => f.parent === "pictures").map(f => f.name));
+            while (names.has(`Painting ${n}.webp`)) n++;
+            files.push({ id: "img" + Date.now().toString(36), name: `Painting ${n}.webp`, type: "image", parent: "pictures", content: merged().toDataURL("image/webp", .85) });
+            localStorage.setItem(FS, JSON.stringify(files));
+            parent.postMessage({ aero: "refresh-explorer" }, location.origin);
+            parent.postMessage({ aero: "notify", title: "Aero Paint", text: `Saved Painting ${n}.webp to Pictures.` }, location.origin);
+        } catch { parent.postMessage({ aero: "notify", title: "Aero Paint", text: "Not enough storage space to save." }, location.origin); }
+    };
+    newLayer("Background", "#ffffff"); newLayer("Layer 2");
+})();
+</script>
+</body>
+</html>

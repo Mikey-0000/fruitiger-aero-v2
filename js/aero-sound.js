@@ -74,9 +74,40 @@
 
     // A soft bell-like partial with attack + exponential decay
 
+    // Sound packs: "aero" (glassy bells), "piano" (soft hammered notes), "retro" (square bleeps)
+
+    let pack = "aero";
+
+    function readPack() {
+
+        try { pack = JSON.parse(localStorage.getItem("aeroSystemSettingsV1") || "{}").soundPack || "aero"; }
+        catch { pack = "aero"; }
+
+    }
+
+    window.addEventListener("storage", event => { if (event.key === "aeroSystemSettingsV1") readPack(); });
+
+    readPack();
+
     function tone(freq, start, duration, peak, type = "sine", glideTo = null) {
 
         const ctx = context;
+
+        if (pack === "piano") {
+
+            type = "triangle";
+            duration = Math.min(duration, 1.1) * 0.85;
+            peak *= 1.15;
+
+        } else if (pack === "retro") {
+
+            type = "square";
+            duration = Math.min(duration, 0.35);
+            peak *= 0.4;
+            freq = Math.round(freq / 8) * 8;
+            if (glideTo) glideTo = Math.round(glideTo / 8) * 8;
+
+        }
 
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();

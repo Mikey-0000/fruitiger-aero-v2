@@ -49,6 +49,10 @@
                 🔊 System Sounds
             </button>
 
+            <button data-page="access">
+                ♿ Accessibility &amp; Backup
+            </button>
+
             <button data-page="datetime">
                 🕒 Date and Time
             </button>
@@ -329,7 +333,43 @@
 
                 </div>
 
+                <div class="setting-group">
+                    <label for="screensaver-style">Screensaver style</label>
+                    <select id="screensaver-style">
+                        <option value="aquarium">Aquarium</option>
+                        <option value="ribbons">Ribbons</option>
+                        <option value="bubbles">Bubbles</option>
+                    </select>
+                    <label class="checkbox-label"><input type="checkbox" id="fx-parallax"> Parallax wallpaper (follows cursor or tilt)</label>
+                </div>
+
                 <button id="test-screensaver">▶ Preview Screensaver</button>
+
+            </section>
+
+            <!-- Accessibility, backup, sharing -->
+
+            <section id="access" class="settings-page" hidden>
+
+                <h2>Accessibility and backup</h2>
+
+                <div class="setting-group">
+                    <label class="checkbox-label"><input type="checkbox" id="a11y-contrast"> High contrast</label>
+                    <label class="checkbox-label"><input type="checkbox" id="a11y-large"> Larger text</label>
+                    <label class="checkbox-label"><input type="checkbox" id="a11y-flat"> Reduce glass (no blur, calmer motion)</label>
+                </div>
+
+                <div class="setting-group">
+                    <p>Save your desktop, files, notes and settings to one file, or restore them from a backup.</p>
+                    <button id="backup-export">⬇ Download backup</button>
+                    <button id="backup-import">⬆ Restore from backup…</button>
+                    <input type="file" id="backup-file" accept="application/json,.json" hidden>
+                </div>
+
+                <div class="setting-group">
+                    <p>Copy a link that opens AERO OS with your theme and wallpaper.</p>
+                    <button id="share-link">🔗 Copy share link</button>
+                </div>
 
             </section>
 
@@ -372,6 +412,15 @@
                         value="50"
                     >
 
+                </div>
+
+                <div class="setting-group">
+                    <label for="sound-pack">Sound pack</label>
+                    <select id="sound-pack">
+                        <option value="aero">Aero chimes</option>
+                        <option value="piano">Soft piano</option>
+                        <option value="retro">Retro bleeps</option>
+                    </select>
                 </div>
 
                 <button id="test-sound">

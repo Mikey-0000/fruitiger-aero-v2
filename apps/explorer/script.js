@@ -522,7 +522,23 @@ function renderFiles() {
 
         icon.className = "file-icon";
 
-        icon.textContent = getIcon(file);
+        if (file.type === "image" && typeof file.content === "string" && file.content.startsWith("data:image/")) {
+
+            icon.classList.add("has-thumb");
+
+            const thumb = document.createElement("img");
+
+            thumb.src = file.content;
+            thumb.alt = "";
+            thumb.loading = "lazy";
+
+            icon.appendChild(thumb);
+
+        } else {
+
+            icon.textContent = getIcon(file);
+
+        }
 
         const name = document.createElement("span");
 
@@ -634,6 +650,14 @@ function openFile(file) {
     ) {
 
         navigateTo(file.id);
+
+        return;
+
+    }
+
+    if (file.type === "image") {
+
+        try { parent.postMessage({ aero: "open-photo", fileId: file.id }, location.origin); } catch { /* standalone */ }
 
         return;
 

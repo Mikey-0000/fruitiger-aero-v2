@@ -85,3 +85,19 @@ All of the new effects can be toggled in Settings > Themes & Effects.
 - **Easter eggs**: Bloop the mascot (or type "bloop") opens Bubble Frenzy; the Konami code starts rainbow mode
 
 The lock password is a convenience lock for the toy desktop, not real security.
+
+## v2.4 - More OS depth
+
+- **Task Manager** (Ctrl+Shift+Esc): running apps with live CPU/RAM graphs and an End task button
+- **Clock and calendar flyout** on the taskbar clock, with an analogue dial and month view
+- **Notification centre** (bell in the tray): history, Clear all, Do not disturb
+- **Run box** (Ctrl+Alt+R or Win+R): `notepad`, `paint`, `aero://music`, `lock`, `theme sakura`
+- **Desktop icon grid**: drag icons to snap to a grid (saved); right-click the desktop for New folder, New shortcut, Sticky note
+- **Sticky Notes**: coloured glass notes anywhere on the desktop, saved in the browser
+- **Virtual desktops**: 1-2-3 switcher, Ctrl+Alt+1/2/3 or Ctrl+Alt+Left/Right, with a slide animation
+- **New apps**: Aero Terminal, Photo Viewer (Ken Burns slideshow), Paint (layers, bubble brush, save to Pictures), Games (Minesweeper, Solitaire, Snake), Clock (world clock, alarms, stopwatch, timer)
+- **Looks**: window glass picks up the wallpaper colour behind it, breathing Start orb with ripples, reflective icons, parallax wallpaper (cursor or device tilt)
+- **Sound packs** (Aero chimes, Soft piano, Retro bleeps) and **screensaver styles** (Aquarium, Ribbons, Bubbles)
+- **Keyboard everything**: F1 shortcut sheet, arrow keys in menus
+- **Accessibility**: high contrast, larger text, reduce glass
+- **Backup and restore** the whole desktop as one file, and **share links** (`?theme=sakura&wall=night`)

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aero Terminal</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { font: 14px/1.45 Consolas, "Cascadia Mono", monospace; color: #d9f6ff; background: radial-gradient(ellipse at 30% 0%, #0f4a6e, #061c2e 60%, #030d17); }
+    #term { height: 100%; padding: 12px 14px; overflow: auto; cursor: text; }
+    .line { white-space: pre-wrap; overflow-wrap: anywhere; text-shadow: 0 0 6px rgba(100, 210, 255, .35); }
+    .err { color: #ff9c9c; }
+    .dim { color: #7fb4d0; }
+    .ok { color: #9be65b; }
+    .prompt { color: #7fe0ff; }
+    .row { display: flex; gap: 8px; }
+    #input { flex: 1; min-width: 0; padding: 0; color: #fff; font: inherit; background: transparent; border: 0; outline: 0; caret-color: #9be65b; box-shadow: none; }
+    .logo { color: #62e0ff; }
+</style>
+</head>
+<body>
+<div id="term"><div id="out"></div><div class="row"><span class="prompt" id="ps"></span><input id="input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></div></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+    const FS_KEY = "aeroFileSystemV1", SET_KEY = "aeroSystemSettingsV1";
+    const out = document.getElementById("out"), input = document.getElementById("input"), ps = document.getElementById("ps"), term = document.getElementById("term");
+    const history = []; let hi = 0; let cwd = "documents"; const started = Date.now();
+
+    const loadFS = () => { try { return JSON.parse(localStorage.getItem(FS_KEY) || "[]") || []; } catch { return []; } };
+    const saveFS = f => { localStorage.setItem(FS_KEY, JSON.stringify(f)); try { parent.postMessage({ aero: "refresh-explorer" }, location.origin); } catch {} };
+    const byId = (f, id) => f.find(x => x.id === id);
+    const kids = (f, id) => f.filter(x => x.parent === id);
+    const rnd = () => "f" + Math.random().toString(36).slice(2, 10);
+    const settings = () => { try { return JSON.parse(localStorage.getItem(SET_KEY) || "{}") || {}; } catch { return {}; } };
+
+    function pathOf(f, id) {
+        const parts = []; let cur = byId(f, id), guard = 0;
+        while (cur && guard++ < 20) { if (cur.id !== "computer") parts.unshift(cur.id === "drive-c" ? "C:" : cur.name); cur = byId(f, cur.parent); }
+        return parts.join("\\") || "C:";
+    }
+
+    function print(text = "", cls = "") { const d = document.createElement("div"); d.className = "line " + cls; d.textContent = text; out.appendChild(d); term.scrollTop = term.scrollHeight; }
+    const setPrompt = () => { ps.textContent = pathOf(loadFS(), cwd) + ">"; };
+
+    // Resolve a path like "..", "documents", "C:\Documents\x" to a node
+    function resolve(f, p) {
+        if (!p) return byId(f, cwd);
+        let cur = /^([a-z]:)?[\\/]/i.test(p) || /^[a-z]:$/i.test(p) ? byId(f, "drive-c") : byId(f, cwd);
+        const parts = p.replace(/^[a-z]:/i, "").split(/[\\/]/).filter(Boolean);
+        for (const part of parts) {
+            if (part === ".") continue;
+            if (part === "..") { cur = byId(f, cur?.parent) || cur; continue; }
+            const next = kids(f, cur.id).find(x => x.name.toLowerCase() === part.toLowerCase());
+            if (!next) return null; cur = next;
+        }
+        return cur;
+    }
+
+    const isDir = n => n && (n.type === "folder" || n.type === "drive");
+    const parentApi = () => parent.aeroApps;
+
+    const JOKES = ["Why did the bubble go to school? To get a little more pop-ulation.", "I would tell you a UDP joke, but you might not get it.", "There are 10 kinds of people: those who understand binary and those who don't.", "A glass half full is optimistic. A glass fully transparent is Aero.", "Why was the desktop cold? It left its Windows open."];
+    const FORTUNES = ["A sunny disposition is the best kind of window dressing.", "You will soon discover a wallpaper you love.", "Today is a good day to pop a bubble.", "Your next idea will be crystal clear.", "Glass half full, skies fully blue."];
+
+    const commands = {
+        help() {
+            print("Commands:", "ok");
+            print("  ls [path]      list files       cd <path>     change folder     pwd");
+            print("  cat <file>     show a file      echo text     (echo hi > file.txt)");
+            print("  mkdir <name>   new folder       touch <name>  new file          rm <name>");
+            print("  tree           folder tree      clear         date   whoami   uptime");
+            print("  open <app>     launch an app    theme <name>  aqua meadow sunset night sakura winter");
+            print("  neofetch       system info      joke   fortune   bloop   history");
+            print("  lock  restart  shutdown         exit");
+        },
+        ls(a) {
+            const f = loadFS(), n = resolve(f, a[0]);
+            if (!n) return print(`Cannot find '${a[0]}'.`, "err");
+            if (!isDir(n)) return print(n.name);
+            const list = kids(f, n.id).filter(x => x.id !== "recycle").sort((x, y) => (isDir(y) - isDir(x)) || x.name.localeCompare(y.name));
+            if (!list.length) return print("(empty)", "dim");
+            list.forEach(x => print(`${isDir(x) ? "<DIR>" : "     "}  ${x.name}`, isDir(x) ? "ok" : ""));
+        },
+        cd(a) { const f = loadFS(), n = resolve(f, a.join(" ")); if (!n) return print(`The system cannot find the path '${a.join(" ")}'.`, "err"); if (!isDir(n)) return print("Not a folder.", "err"); cwd = n.id; },
+        pwd() { print(pathOf(loadFS(), cwd)); },
+        cat(a) { const f = loadFS(), n = resolve(f, a.join(" ")); if (!n) return print("File not found.", "err"); if (n.type === "text") print(n.content || "(empty file)"); else print("Not a text file.", "err"); },
+        echo(a) {
+            const i = a.indexOf(">"); if (i < 0) return print(a.join(" "));
+            const text = a.slice(0, i).join(" "), name = a.slice(i + 1).join(" ");
+            if (!name) return print("Missing file name.", "err");
+            const f = loadFS(); let n = kids(f, cwd).find(x => x.name.toLowerCase() === name.toLowerCase());
+            if (n && n.type !== "text") return print("Cannot write there.", "err");
+            if (!n) { n = { id: rnd(), name, type: "text", parent: cwd, content: "" }; f.push(n); }
+            n.content = text; saveFS(f); print("Saved.", "ok");
+        },
+        mkdir(a) { const name = a.join(" "); if (!name) return print("Missing name.", "err"); const f = loadFS(); if (kids(f, cwd).some(x => x.name.toLowerCase() === name.toLowerCase())) return print("Already exists.", "err"); f.push({ id: rnd(), name, type: "folder", parent: cwd }); saveFS(f); },
+        touch(a) { const name = a.join(" "); if (!name) return print("Missing name.", "err"); const f = loadFS(); if (kids(f, cwd).some(x => x.name.toLowerCase() === name.toLowerCase())) return; f.push({ id: rnd(), name, type: "text", parent: cwd, content: "" }); saveFS(f); },
+        rm(a) { const f = loadFS(), n = resolve(f, a.join(" ")); if (!n || n.id === cwd) return print("Cannot remove that.", "err"); if (["computer", "drive-c", "desktop", "documents", "pictures", "music", "downloads", "system", "recycle"].includes(n.id)) return print("That is a system folder.", "err"); n.parent = "recycle"; saveFS(f); print("Moved to the Recycle Bin.", "ok"); },
+        tree() { const f = loadFS(); const walk = (id, pre) => { const k = kids(f, id).filter(x => x.id !== "recycle"); k.forEach((x, i) => { print(pre + (i === k.length - 1 ? "└─ " : "├─ ") + x.name); if (isDir(x)) walk(x.id, pre + (i === k.length - 1 ? "   " : "│  ")); }); }; print(pathOf(f, cwd)); walk(cwd, ""); },
+        clear() { out.replaceChildren(); },
+        date() { print(new Date().toString()); },
+        whoami() { print("mikey0000\\aero-os"); },
+        uptime() { const s = Math.floor((Date.now() - started) / 1000); print(`Terminal up for ${Math.floor(s / 60)} min ${s % 60} s`); },
+        open(a) { const id = parentApi()?.resolve(a.join(" ")); if (!id) return print(`Unknown app '${a.join(" ")}'. Try: notepad explorer media net settings paint photos games clock taskmgr`, "err"); parentApi().open(id); print(`Opening ${id}...`, "ok"); },
+        theme(a) { const ok = ["aqua", "meadow", "sunset", "night", "sakura", "winter"]; if (!ok.includes(a[0])) return print("Themes: " + ok.join(", "), "err"); localStorage.setItem(SET_KEY, JSON.stringify({ ...settings(), theme: a[0] })); print(`Theme set to ${a[0]}.`, "ok"); },
+        neofetch() {
+            ["      ___      ", "     /   \\     ", "    / (A) \\    ", "    \\_____/    "].forEach(l => print(l, "logo"));
+            print("mikey0000@aero-os"); print("-----------------");
+            print("OS:        AERO OS 2.4 (Frutiger Aero)"); print("Shell:     aero-term"); print(`Theme:     ${settings().theme || "aqua"}`);
+            print(`Resolution: ${parent.innerWidth}x${parent.innerHeight}`); print("Browser:   " + (navigator.userAgent.match(/(Chrome|Firefox|Safari)\/[\d.]+/) || ["your browser"])[0]);
+        },
+        joke() { print(JOKES[Math.floor(Math.random() * JOKES.length)]); },
+        fortune() { print(FORTUNES[Math.floor(Math.random() * FORTUNES.length)], "ok"); },
+        bloop() { print("bloop!", "ok"); try { parent.aeroFX?.burst(parent.innerWidth / 2, parent.innerHeight / 2, 16); parent.aeroSound?.play("pop"); } catch {} },
+        history() { history.forEach((h, i) => print(`${i + 1}  ${h}`)); },
+        lock() { parent.aeroSystem?.lock(); }, restart() { parent.aeroSystem?.restart(); }, shutdown() { parent.aeroSystem?.shutdown(); },
+        exit() { parentApi()?.close("terminal"); }
+    };
+    commands.dir = commands.ls; commands.type = commands.cat; commands.cls = commands.clear; commands.md = commands.mkdir; commands.del = commands.rm; commands.start = commands.open;
+
+    function run(line) {
+        print(ps.textContent + " " + line, "prompt");
+        const parts = line.trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return;
+        history.push(line); hi = history.length;
+        const name = parts[0].toLowerCase();
+        if (commands[name]) { try { commands[name](parts.slice(1)); } catch (e) { print("Error: " + e.message, "err"); } }
+        else print(`'${parts[0]}' is not recognised. Type help for commands.`, "err");
+        setPrompt();
+    }
+
+    input.addEventListener("keydown", e => {
+        if (e.key === "Enter") { const v = input.value; input.value = ""; run(v); }
+        else if (e.key === "ArrowUp") { if (hi > 0) input.value = history[--hi]; e.preventDefault(); }
+        else if (e.key === "ArrowDown") { input.value = hi < history.length - 1 ? history[++hi] : (hi = history.length, ""); e.preventDefault(); }
+        else if (e.key === "Tab") {
+            e.preventDefault(); const v = input.value, parts = v.split(/\s+/), last = parts[parts.length - 1].toLowerCase();
+            if (parts.length === 1) { const m = Object.keys(commands).filter(c => c.startsWith(last)); if (m.length === 1) input.value = m[0] + " "; }
+            else { const f = loadFS(), m = kids(f, cwd).filter(x => x.name.toLowerCase().startsWith(last)); if (m.length === 1) { parts[parts.length - 1] = m[0].name; input.value = parts.join(" "); } }
+        }
+        else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); commands.clear(); }
+    });
+    term.addEventListener("click", () => { if (!getSelection().toString()) input.focus(); });
+    print("AERO Terminal [Version 2.4]", "logo"); print("Type help to see what you can do.", "dim"); print();
+    Promise.resolve(parent.aeroApps && parent.aeroApps.ensureFS && parent.aeroApps.ensureFS()).catch(() => {}).then(() => { setPrompt(); input.focus(); });
+})();
+</script>
+</body>
+</html>
