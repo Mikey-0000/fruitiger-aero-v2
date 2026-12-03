@@ -1,0 +1,778 @@
+
+/* ========================================
+   AERO OS STARTUP SYSTEM
+   Created by Mikey0000
+   ======================================== */
+
+.system-screen[hidden],
+#power-on-button[hidden] {
+    display: none !important;
+}
+
+.system-screen {
+    position: fixed;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    font-family: "Segoe UI", Tahoma, sans-serif;
+
+    z-index: 100000;
+
+    animation: screenAppear 600ms ease;
+}
+
+@keyframes screenAppear {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+/* ========================================
+   BOOT SCREEN
+   ======================================== */
+
+#boot-screen {
+    color: white;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 45%,
+            #12394d,
+            #061522 45%,
+            #000000 85%
+        );
+}
+
+.boot-content {
+    width: min(420px, 90%);
+
+    text-align: center;
+}
+
+/* AERO ORB */
+
+.aero-orb {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 115px;
+    height: 115px;
+
+    margin: 0 auto 30px;
+
+    color: white;
+
+    font-size: 78px;
+    font-weight: bold;
+    font-style: italic;
+
+    background: radial-gradient(
+        circle at 30% 15%,
+        #f1ffdd,
+        #9ce77c 20%,
+        #3db64c 45%,
+        #14772d 70%,
+        #064525
+    );
+
+    border: 2px solid #baffb2;
+    border-radius: 50%;
+
+    box-shadow:
+        inset 0 2px 10px #ffffff90,
+        inset 0 -8px 15px #003b24,
+        0 0 25px #66ff7870,
+        0 0 70px #66ff7830;
+
+    text-shadow:
+        0 3px 5px #075324,
+        0 0 15px #ffffff60;
+
+    animation: orbPulse 3s ease-in-out infinite;
+}
+
+.aero-orb::before {
+    content: "";
+
+    position: absolute;
+
+    top: 7%;
+    left: 12%;
+
+    width: 76%;
+    height: 40%;
+
+    background: linear-gradient(
+        #ffffff90,
+        #ffffff05
+    );
+
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+@keyframes orbPulse {
+
+    0%, 100% {
+        box-shadow:
+            inset 0 2px 10px #ffffff90,
+            0 0 25px #66ff7870,
+            0 0 60px #66ff7830;
+    }
+
+    50% {
+        box-shadow:
+            inset 0 2px 10px #ffffff90,
+            0 0 45px #66ff78a0,
+            0 0 100px #66ff7850;
+    }
+
+}
+
+/* BOOT BRANDING */
+
+.boot-content h1,
+.shutdown-content h1 {
+    margin: 0;
+
+    font-size: clamp(32px, 7vw, 48px);
+    font-weight: 300;
+
+    letter-spacing: 8px;
+
+    color: #f2fcff;
+
+    text-shadow: 0 0 20px #7cdfff60;
+}
+
+.boot-edition {
+    margin: 10px 0 35px;
+
+    font-size: 10px;
+    letter-spacing: 5px;
+
+    color: #7299ad;
+}
+
+/* PROGRESS BAR */
+
+.boot-progress {
+    width: min(260px, 90%);
+    height: 13px;
+
+    margin: 0 auto;
+
+    padding: 3px;
+
+    overflow: hidden;
+
+    background: #000000;
+
+    border: 1px solid #476779;
+    border-radius: 8px;
+
+    box-shadow:
+        inset 0 2px 5px #000000,
+        0 0 10px #68dfff20;
+}
+
+#boot-progress-fill {
+    width: 0%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #279fcb,
+        #85f6ce,
+        #c5ff91
+    );
+
+    border-radius: 5px;
+
+    box-shadow: 0 0 10px #aaffaa;
+
+    transition: width 250ms ease;
+}
+
+#boot-status {
+    margin-top: 18px;
+
+    font-size: 12px;
+
+    color: #8db5c9;
+}
+
+.boot-copyright {
+    position: absolute;
+
+    bottom: 25px;
+
+    width: 100%;
+
+    text-align: center;
+
+    font-size: 10px;
+    letter-spacing: 2px;
+
+    color: #668594;
+}
+
+/* ========================================
+   LOGIN SCREEN
+   ======================================== */
+
+#login-screen {
+    color: white;
+
+    background:
+        radial-gradient(
+            ellipse at 20% 10%,
+            #ffffff40,
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            #075184,
+            #45b6dc 55%,
+            #92c957
+        );
+}
+
+/* FRUTIGER AERO LIGHT EFFECTS */
+
+#login-screen::before {
+    content: "";
+
+    position: absolute;
+
+    width: 150%;
+    height: 55%;
+
+    bottom: -25%;
+    left: -25%;
+
+    background: #c6ffad30;
+
+    border: 2px solid #ffffff40;
+    border-radius: 50%;
+
+    transform: rotate(-12deg);
+
+    box-shadow: 0 0 80px #ffffff20;
+
+    pointer-events: none;
+}
+
+/* FLOATING GLASS BUBBLES */
+
+.login-bubble {
+    position: absolute;
+
+    border: 1px solid #ffffff80;
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 25% 20%,
+            #ffffffb0,
+            transparent 25%
+        ),
+        radial-gradient(
+            circle,
+            transparent 45%,
+            #c8f6ff40 80%,
+            #ffffff80
+        );
+
+    box-shadow:
+        inset 0 0 20px #ffffff50,
+        0 0 15px #ffffff20;
+
+    pointer-events: none;
+
+    animation: loginFloat 8s ease-in-out infinite;
+}
+
+.bubble-one {
+    width: 150px;
+    height: 150px;
+
+    top: 15%;
+    left: 12%;
+}
+
+.bubble-two {
+    width: 240px;
+    height: 240px;
+
+    right: 8%;
+    bottom: 12%;
+
+    animation-delay: -3s;
+}
+
+.bubble-three {
+    width: 80px;
+    height: 80px;
+
+    top: 10%;
+    right: 22%;
+
+    animation-delay: -5s;
+}
+
+@keyframes loginFloat {
+
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-25px);
+    }
+
+}
+
+/* LOGIN GLASS PANEL */
+
+.login-panel {
+    position: relative;
+
+    width: min(360px, 90vw);
+
+    padding: 35px;
+
+    text-align: center;
+
+    background: linear-gradient(
+        145deg,
+        #ffffff30,
+        #ffffff08
+    );
+
+    border: 1px solid #ffffff90;
+    border-radius: 20px;
+
+    backdrop-filter: blur(20px);
+
+    box-shadow:
+        inset 0 1px 2px #ffffff80,
+        0 15px 50px #003e6550;
+
+    animation: loginAppear 700ms ease-out;
+}
+
+@keyframes loginAppear {
+
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+}
+
+/* USER AVATAR */
+
+.login-avatar {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 110px;
+    height: 110px;
+
+    margin: 0 auto 20px;
+
+    overflow: hidden;
+
+    background: radial-gradient(
+        circle at 25% 15%,
+        #e0ffff,
+        #7dd9f4 35%,
+        #258ab9
+    );
+
+    border: 4px solid #ffffff;
+    border-radius: 12px;
+
+    box-shadow:
+        0 5px 15px #003e6550,
+        0 0 20px #ffffff30;
+}
+
+.login-avatar span {
+    font-size: 65px;
+
+    filter: drop-shadow(
+        0 4px 5px #003e6550
+    );
+}
+
+.login-avatar img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.login-panel h2 {
+    margin: 12px 0 8px;
+
+    font-size: 26px;
+    font-weight: 400;
+
+    text-shadow: 0 2px 5px #003e6560;
+}
+
+.login-panel p {
+    font-size: 13px;
+
+    color: #effcff;
+
+    line-height: 1.6;
+}
+
+/* LOGIN BUTTON */
+
+#login-button {
+    width: 100%;
+
+    margin-top: 18px;
+    padding: 13px 20px;
+
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #205b76;
+
+    background: linear-gradient(
+        #ffffff,
+        #e0f7ff 45%,
+        #a5d9ee 48%,
+        #d0f3ff
+    );
+
+    border: 1px solid white;
+    border-radius: 8px;
+
+    box-shadow:
+        inset 0 1px 2px white,
+        0 4px 12px #003e6530;
+
+    cursor: pointer;
+
+    transition: 200ms ease;
+}
+
+#login-button:hover {
+    background: linear-gradient(
+        #ffffff,
+        #d7ffb0 45%,
+        #9ed75e 48%,
+        #d5f7a9
+    );
+
+    box-shadow:
+        0 0 25px #c5ff9090,
+        inset 0 1px 2px white;
+
+    transform: translateY(-2px);
+}
+
+#login-button:active {
+    transform: translateY(1px);
+}
+
+.login-panel .login-edition {
+    margin-top: 22px;
+
+    font-size: 10px;
+    letter-spacing: 3px;
+
+    opacity: 0.7;
+}
+
+/* LOGIN BRANDING */
+
+.login-brand {
+    position: absolute;
+
+    bottom: 25px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    font-size: 22px;
+    font-weight: 300;
+
+    letter-spacing: 5px;
+
+    text-shadow: 0 2px 6px #003e6560;
+}
+
+.login-brand span {
+    color: #d4ffad;
+}
+
+/* LOGIN POWER BUTTON */
+
+#login-power-button {
+    position: absolute;
+
+    right: 25px;
+    bottom: 25px;
+
+    width: 45px;
+    height: 45px;
+
+    font-size: 25px;
+
+    color: white;
+
+    background: linear-gradient(
+        #ffffff40,
+        #ffffff10
+    );
+
+    border: 1px solid #ffffff80;
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    transition: 180ms ease;
+}
+
+#login-power-button:hover {
+    background: #e35c5c90;
+
+    box-shadow: 0 0 15px #ff999960;
+}
+
+/* ========================================
+   SHUTDOWN SCREEN
+   ======================================== */
+
+#shutdown-screen {
+    color: white;
+
+    background: radial-gradient(
+        ellipse at center,
+        #153b50,
+        #061522 50%,
+        #000000
+    );
+}
+
+.shutdown-content {
+    text-align: center;
+}
+
+#shutdown-status {
+    margin: 25px 0;
+
+    font-size: 14px;
+
+    color: #a3c8da;
+}
+
+#power-on-button {
+    margin-top: 15px;
+    padding: 12px 25px;
+
+    font: inherit;
+
+    color: #d9ffbd;
+
+    background: linear-gradient(
+        #30553c,
+        #142d20
+    );
+
+    border: 1px solid #79c878;
+    border-radius: 7px;
+
+    box-shadow: 0 0 15px #66ff7830;
+
+    cursor: pointer;
+}
+
+#power-on-button:hover {
+    background: #376d43;
+
+    box-shadow: 0 0 25px #66ff7860;
+}
+
+/* ========================================
+   START MENU POWER CONTROLS
+   ======================================== */
+
+#start-menu .start-power-controls {
+    display: flex;
+    align-items: stretch;
+
+    gap: 5px;
+
+    margin-top: 12px;
+    padding-top: 12px;
+
+    border-top: 1px solid #ffffff50;
+}
+
+#start-menu .start-power-controls button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+
+    width: auto;
+    min-width: 0;
+    min-height: 38px;
+
+    margin: 0;
+    padding: 8px 5px;
+
+    font-size: 11px;
+
+    background: linear-gradient(
+        #ffffff35,
+        #ffffff10
+    );
+
+    color: white;
+
+    border: 1px solid #ffffff40;
+    border-radius: 6px;
+
+    cursor: pointer;
+}
+
+#start-menu .start-power-controls button::before {
+    content: none;
+}
+
+#start-menu .start-power-controls button:hover {
+    background: #ffffff45;
+}
+
+#start-menu #shutdown-button:hover {
+    background: linear-gradient(
+        #e67a7a,
+        #a53636
+    );
+}
+
+#start-menu #restart-button:hover {
+    background: linear-gradient(
+        #9edcff,
+        #287eae
+    );
+}
+
+#start-menu #lock-button:hover {
+    background: linear-gradient(
+        #a9df78,
+        #518f2c
+    );
+}
+
+/* ========================================
+   SCREEN TRANSITIONS
+   ======================================== */
+
+.system-screen.screen-exit {
+    animation: screenExit 450ms ease forwards;
+}
+
+@keyframes screenExit {
+
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+
+}
+
+/* ========================================
+   ACCESSIBILITY
+   ======================================== */
+
+.system-screen button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 5px;
+}
+
+@media (max-height: 480px) {
+
+    .login-panel {
+        padding: 18px;
+    }
+
+    .login-avatar {
+        width: 75px;
+        height: 75px;
+        margin-bottom: 8px;
+    }
+
+    .login-avatar span {
+        font-size: 45px;
+    }
+
+    .login-panel .login-edition {
+        display: none;
+    }
+
+    .login-brand {
+        bottom: 8px;
+        font-size: 14px;
+    }
+
+    .aero-orb {
+        width: 85px;
+        height: 85px;
+        font-size: 58px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .system-screen,
+    .system-screen *,
+    .system-screen *::before,
+    .system-screen *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}

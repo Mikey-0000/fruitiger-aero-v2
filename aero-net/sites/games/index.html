@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aero Games</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="arcade-header">
+        <h1>AERO<span>GAMES</span></h1>
+        <p>Your favourite games. Endless entertainment.</p>
+    </header>
+
+    <nav class="navigation">
+        <button id="home-button">🏠 Arcade Home</button>
+        <button id="scores-button">🏆 High Scores</button>
+    </nav>
+
+    <main>
+
+        <section id="arcade-home">
+
+            <div class="welcome-banner">
+                <span class="eyebrow">THE AERO NET ARCADE</span>
+                <h2>Welcome to the Arcade!</h2>
+                <p>Take a break and discover your favourite classics.</p>
+            </div>
+
+            <h2 class="section-title">Classic Games</h2>
+
+            <div class="game-grid">
+
+                <article class="game-card">
+                    <div class="thumbnail snake">🐍</div>
+                    <div class="game-info">
+                        <h3>Snake</h3>
+                        <p>Collect food and grow without crashing.</p>
+                        <button data-game="snake">Play Game</button>
+                    </div>
+                </article>
+
+                <article class="game-card">
+                    <div class="thumbnail minesweeper">💣</div>
+                    <div class="game-info">
+                        <h3>Minesweeper</h3>
+                        <p>Clear the minefield without detonating a mine.</p>
+                        <button data-game="minesweeper">Play Game</button>
+                    </div>
+                </article>
+
+                <article class="game-card">
+                    <div class="thumbnail breakout">🧱</div>
+                    <div class="game-info">
+                        <h3>Breakout</h3>
+                        <p>Destroy every brick using your paddle.</p>
+                        <button data-game="breakout">Play Game</button>
+                    </div>
+                </article>
+
+                <article class="game-card">
+                    <div class="thumbnail invaders">👾</div>
+                    <div class="game-info">
+                        <h3>Space Invaders</h3>
+                        <p>Defend Earth against the alien invasion.</p>
+                        <button data-game="space-invaders">Play Game</button>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section id="game-page" hidden>
+
+            <div class="game-toolbar">
+                <button id="back-button">← Back</button>
+                <h2 id="game-title">Game</h2>
+                <button id="restart-button">Restart</button>
+            </div>
+
+            <div class="scoreboard">
+                <span>Score: <strong id="score">0</strong></span>
+                <span>Best: <strong id="best-score">0</strong></span>
+            </div>
+
+            <div id="game-container">
+
+                <canvas
+                    id="game-canvas"
+                    width="480"
+                    height="320"
+                    tabindex="0"
+                ></canvas>
+
+                <div id="mine-board" hidden></div>
+
+            </div>
+
+            <p id="game-message" role="status"></p>
+
+            <div id="game-controls"></div>
+
+        </section>
+
+        <section id="scores-page" hidden>
+
+            <h2 class="section-title">🏆 Arcade High Scores</h2>
+
+            <div id="high-score-list"></div>
+
+            <button id="clear-scores">Reset High Scores</button>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <span>Aero Games © 2026</span>
+        <span>● Connected to Aero Net</span>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

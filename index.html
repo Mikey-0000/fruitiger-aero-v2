@@ -1,0 +1,869 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="AERO OS - a Frutiger Aero desktop that runs in your browser.">
+
+    <meta name="theme-color" content="#0a5d8a">
+
+    <link rel="icon" href="assets/icons/aero-net.webp" type="image/webp">
+
+    <link rel="preload" as="image"
+        href="assets/wallpapers/default.webp" fetchpriority="high">
+
+    <title>AERO OS</title>
+
+    <link rel="stylesheet" href="css/desktop.css">
+    <link rel="stylesheet" href="css/windows.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/startup.css">
+    <link rel="stylesheet" href="css/gadgets.css">
+    <link rel="stylesheet" href="css/flip3d.css">
+    <link rel="stylesheet" href="css/v2.css">
+
+</head>
+
+<body>
+
+    <!-- ====================================
+         AERO OS BOOT SCREEN    
+         ==================================== -->
+
+    <div id="boot-screen" class="system-screen">
+
+        <div class="boot-content">
+
+            <div class="aero-orb">A</div>
+
+            <h1>AERO OS</h1>
+
+            <p class="boot-edition">
+                PERSONAL EDITION
+            </p>
+
+            <div class="boot-progress">
+
+                <div id="boot-progress-fill"></div>
+
+            </div>
+
+            <p id="boot-status">
+                Starting AERO OS...
+            </p>
+
+        </div>
+
+        <div class="boot-copyright">
+            Designed and developed by Mikey0000
+        </div>
+
+    </div>
+
+
+    <!-- ====================================
+         LOGIN SCREEN
+         ==================================== -->
+
+    <div id="login-screen" class="system-screen" hidden>
+
+        <div class="login-bubble bubble-one"></div>
+        <div class="login-bubble bubble-two"></div>
+        <div class="login-bubble bubble-three"></div>
+
+        <div class="login-panel">
+
+            <div class="login-avatar">
+
+                <span>👤</span>
+
+            </div>
+
+            <h2>Mikey0000</h2>
+
+            <p>Welcome to your digital world.</p>
+
+            <button id="login-button">
+                Enter AERO OS →
+            </button>
+
+            <p class="login-edition">
+                Personal Edition
+            </p>
+
+        </div>
+
+        <div class="login-brand">
+            AERO <span>OS</span>
+        </div>
+
+        <button
+            id="login-power-button"
+            title="Shut down">
+
+            ⏻
+
+        </button>
+
+    </div>
+
+
+    <!-- ====================================
+         SHUTDOWN SCREEN
+         ==================================== -->
+
+    <div id="shutdown-screen" class="system-screen" hidden>
+
+        <div class="shutdown-content">
+
+            <div class="aero-orb">A</div>
+
+            <h1>AERO OS</h1>
+
+            <p id="shutdown-status">
+                Shutting down...
+            </p>
+
+            <button id="power-on-button" hidden>
+                ⏻ Power On
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================
+         MAIN DESKTOP
+         ==================================== -->
+
+    <main id="desktop">
+        <!-- Hanging Developer Tag -->
+
+<a id="developer-tag"
+   href="https://github.com/Mikey-0000"
+   target="_blank"
+   rel="noopener noreferrer">
+
+    <span class="tag-monogram">M<span>.</span></span>
+
+    <strong>MIKEY-0000</strong>
+
+    <small>GITHUB</small>
+
+</a>
+
+
+        <!-- =================================
+             DESKTOP SHORTCUTS
+             ================================= -->
+
+        <div id="desktop-icons">
+
+            <button
+                class="desktop-icon"
+                id="aero-net-icon">
+
+                <img decoding="async"
+                    src="assets/icons/aero-net.webp"
+                    alt="">
+
+                <span>Aero Net</span>
+
+            </button>
+
+
+            <button
+                class="desktop-icon"
+                id="explorer-icon">
+
+                <img decoding="async"
+                    src="assets/icons/explorer.webp"
+                    alt="">
+
+                <span>File Explorer</span>
+
+            </button>
+
+
+            <button
+                class="desktop-icon"
+                id="recycle-bin-icon">
+
+                <img decoding="async"
+                    src="assets/icons/recycle-bin.webp"
+                    alt="">
+
+                <span>Recycle Bin</span>
+
+            </button>
+
+
+            <button
+                class="desktop-icon"
+                id="media-player-icon">
+
+                <img decoding="async"
+                    src="assets/icons/media-player.webp"
+                    alt="">
+
+                <span>Media Player</span>
+
+            </button>
+
+        </div>
+
+
+        <!-- =================================
+             AERO DESKTOP GADGETS
+             ================================= -->
+
+        <aside
+            id="gadget-sidebar"
+            aria-label="Desktop gadgets">
+
+            <div id="gadget-toolbar">
+
+                <span>AERO Gadgets</span>
+
+                <button
+                    id="add-gadget-button"
+                    title="Add gadget">
+
+                    +
+
+                </button>
+
+                <button
+                    id="hide-gadgets-button"
+                    title="Hide gadgets">
+
+                    −
+
+                </button>
+
+            </div>
+
+            <div id="gadget-container"></div>
+
+        </aside>
+
+
+        <button
+            id="show-gadgets-button"
+            title="Show desktop gadgets"
+            hidden>
+
+            ◈
+
+        </button>
+
+
+        <!-- =================================
+             GADGET GALLERY
+             ================================= -->
+
+        <section id="gadget-gallery" hidden>
+
+            <div class="gallery-header">
+
+                <h2>Gadget Gallery</h2>
+
+                <button
+                    id="close-gadget-gallery"
+                    title="Close gallery">
+
+                    ×
+
+                </button>
+
+            </div>
+
+            <p>Personalise your digital world.</p>
+
+            <div id="gadget-gallery-grid"></div>
+
+            <div class="gallery-footer">
+
+                AERO OS · Desktop Gadgets
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             APPLICATION WINDOWS
+             ================================= -->
+
+        <div id="window-area">
+
+
+            <!-- AERO NET -->
+
+            <div id="aero-net-window" class="app-window">
+
+                <div class="window-titlebar">
+
+                    <span>Aero Net</span>
+
+                    <div class="window-controls">
+
+                        <button
+                            id="aero-net-minimise"
+                            title="Minimise">
+
+                            −
+
+                        </button>
+
+                        <button
+                            id="aero-net-maximise"
+                            title="Maximise">
+
+                            □
+
+                        </button>
+
+                        <button
+                            id="aero-net-close"
+                            title="Close">
+
+                            ×
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="window-content browser-content">
+
+                    <iframe
+                        loading="lazy"
+                        src="aero-net/index.html"
+                        title="Aero Net"
+                        id="aero-net-browser">
+                    </iframe>
+
+                </div>
+
+            </div>
+
+
+            <!-- FILE EXPLORER -->
+
+            <div id="explorer-window" class="app-window">
+
+                <div class="window-titlebar">
+
+                    <span>File Explorer</span>
+
+                    <div class="window-controls">
+
+                        <button
+                            id="explorer-minimise"
+                            title="Minimise">
+
+                            −
+
+                        </button>
+
+                        <button
+                            id="explorer-maximise"
+                            title="Maximise">
+
+                            □
+
+                        </button>
+
+                        <button
+                            id="explorer-close"
+                            title="Close">
+
+                            ×
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="window-content browser-content">
+
+                    <iframe
+                        loading="lazy"
+                        src="apps/explorer/index.html"
+                        title="File Explorer"
+                        id="explorer-browser">
+                    </iframe>
+
+                </div>
+
+            </div>
+
+
+            <!-- MEDIA PLAYER -->
+
+            <div id="media-player-window" class="app-window">
+
+                <div class="window-titlebar">
+
+                    <span>Aero Media Player</span>
+
+                    <div class="window-controls">
+
+                        <button
+                            id="media-player-minimise"
+                            title="Minimise">
+
+                            −
+
+                        </button>
+
+                        <button
+                            id="media-player-maximise"
+                            title="Maximise">
+
+                            □
+
+                        </button>
+
+                        <button
+                            id="media-player-close"
+                            title="Close">
+
+                            ×
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="window-content browser-content">
+
+                    <iframe
+                        loading="lazy"
+                        src="apps/media-player/index.html"
+                        title="Aero Media Player"
+                        id="media-player-browser"
+                        allowfullscreen>
+                    </iframe>
+
+                </div>
+
+            </div>
+
+
+            <!-- NOTEPAD -->
+
+            <div id="notepad-window" class="app-window">
+
+                <div class="window-titlebar">
+
+                    <span>Aero Notepad</span>
+
+                    <div class="window-controls">
+
+                        <button
+                            id="notepad-minimise"
+                            title="Minimise">
+
+                            −
+
+                        </button>
+
+                        <button
+                            id="notepad-maximise"
+                            title="Maximise">
+
+                            □
+
+                        </button>
+
+                        <button
+                            id="notepad-close"
+                            title="Close">
+
+                            ×
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="window-content browser-content">
+
+                    <iframe
+                        loading="lazy"
+                        src="apps/notepad/index.html"
+                        title="Aero Notepad"
+                        id="notepad-browser">
+                    </iframe>
+
+                </div>
+
+            </div>
+
+
+            <!-- SYSTEM SETTINGS -->
+
+            <div id="settings-window" class="app-window">
+
+                <div class="window-titlebar">
+
+                    <span>AERO System Settings</span>
+
+                    <div class="window-controls">
+
+                        <button
+                            id="settings-minimise"
+                            title="Minimise">
+
+                            −
+
+                        </button>
+
+                        <button
+                            id="settings-maximise"
+                            title="Maximise">
+
+                            □
+
+                        </button>
+
+                        <button
+                            id="settings-close"
+                            title="Close">
+
+                            ×
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="window-content browser-content">
+
+                    <iframe
+                        loading="lazy"
+                        src="apps/settings/index.html"
+                        title="AERO System Settings"
+                        id="settings-browser">
+                    </iframe>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================
+             START MENU
+             ================================= -->
+
+        <div id="start-menu">
+
+            <h3>AERO OS</h3>
+
+            <button id="aero-net-launch">
+                Aero Net
+            </button>
+
+            <button id="explorer-launch">
+                File Explorer
+            </button>
+
+            <button id="media-player-launch">
+                Media Player
+            </button>
+
+            <button id="notepad-launch">
+                Notepad
+            </button>
+
+            <button id="settings-launch">
+                Settings
+            </button>
+
+
+            <!-- SYSTEM POWER CONTROLS -->
+
+            <div class="start-power-controls">
+
+                <button
+                    id="lock-button"
+                    title="Lock computer">
+
+                    🔒 Lock
+
+                </button>
+
+                <button
+                    id="restart-button"
+                    title="Restart computer">
+
+                    ↻ Restart
+
+                </button>
+
+                <button
+                    id="shutdown-button"
+                    title="Shut down">
+
+                    ⏻ Shut down
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================
+             TASKBAR
+             ================================= -->
+
+        <div id="taskbar">
+
+
+            <!-- START BUTTON -->
+
+            <button
+                id="start-button"
+                title="Start"
+                aria-label="Start menu">
+
+                <span class="orb-glyph">A</span>
+
+            </button>
+
+            <button id="flip3d-button" title="Flip 3D (Alt + Q)" aria-label="Flip 3D">
+                <span class="flip3d-icon">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                </span>
+            </button>
+
+
+            <!-- PINNED APPLICATIONS -->
+
+            <div id="pinned-apps">
+
+                <button
+                    class="pinned-app"
+                    data-app="aero-net"
+                    title="Aero Net">
+
+                    <img
+                        src="assets/icons/aero-net.webp"
+                        alt="Aero Net">
+
+                </button>
+
+
+                <button
+                    class="pinned-app"
+                    data-app="explorer"
+                    title="File Explorer">
+
+                    <img
+                        src="assets/icons/explorer.webp"
+                        alt="File Explorer">
+
+                </button>
+
+
+                <button
+                    class="pinned-app"
+                    data-app="media-player"
+                    title="Media Player">
+
+                    <img
+                        src="assets/icons/media-player.webp"
+                        alt="Media Player">
+
+                </button>
+
+
+                <button
+                    class="pinned-app"
+                    data-app="notepad"
+                    title="Notepad">
+
+                    <span>▤</span>
+
+                </button>
+
+
+                <button
+                    class="pinned-app"
+                    data-app="settings"
+                    title="Settings">
+
+                    <span>⚙</span>
+
+                </button>
+
+            </div>
+
+
+            <!-- RUNNING APPLICATIONS -->
+
+            <div id="running-apps">
+
+                <button
+                    class="taskbar-app"
+                    id="aero-net-task">
+
+                    <img
+                        src="assets/icons/aero-net.webp"
+                        alt="">
+
+                    <span>Aero Net</span>
+
+                </button>
+
+
+                <button
+                    class="taskbar-app"
+                    id="explorer-task">
+
+                    <img
+                        src="assets/icons/explorer.webp"
+                        alt="">
+
+                    <span>File Explorer</span>
+
+                </button>
+
+
+                <button
+                    class="taskbar-app"
+                    id="media-player-task">
+
+                    <img
+                        src="assets/icons/media-player.webp"
+                        alt="">
+
+                    <span>Media Player</span>
+
+                </button>
+
+
+                <button
+                    class="taskbar-app"
+                    id="notepad-task">
+
+                    <span>📄</span>
+
+                    <span>Notepad</span>
+
+                </button>
+
+
+                <button
+                    class="taskbar-app"
+                    id="settings-task">
+
+                    <span>⚙️</span>
+
+                    <span>Settings</span>
+
+                </button>
+
+            </div>
+
+
+            <!-- SYSTEM TRAY -->
+
+            <div id="system-tray">
+
+                <span id="clock">00:00</span>
+
+                <span id="date"></span>
+
+            </div>
+
+        </div>
+        <!-- AERO Flip 3D -->
+
+<section id="flip3d-overlay" hidden
+    role="dialog"
+    aria-modal="true"
+    aria-label="Application switcher">
+
+    <div class="flip3d-heading">
+
+        <h1>AERO <span>FLIP 3D</span></h1>
+
+        <p>Switch between your digital worlds.</p>
+
+    </div>
+
+    <div id="flip3d-stage"></div>
+
+    <div id="flip3d-information">
+
+        <h2 id="flip3d-title"></h2>
+
+        <p id="flip3d-counter"></p>
+
+    </div>
+
+    <div id="flip3d-controls">
+
+        <button id="flip3d-previous">← Previous</button>
+
+        <button id="flip3d-select">Open Application</button>
+
+        <button id="flip3d-next">Next →</button>
+
+    </div>
+
+    <div class="flip3d-hint">
+
+        ← → Navigate · Enter Select · Esc Cancel
+
+    </div>
+
+    </section>
+
+    </main>
+
+
+    <!-- ====================================
+         AERO OS SYSTEM SCRIPTS
+         ==================================== -->
+
+    <script defer src="js/windowManager.js"></script>
+
+    <script defer src="js/main.js"></script>
+
+    <script defer src="js/settingsManager.js"></script>
+
+    <script defer src="script.js"></script>
+
+    <script defer src="js/startup.js"></script>
+
+    <script defer src="js/gadgets.js"></script>
+
+    <script defer src="js/flip3d.js"></script>
+
+    <script defer src="js/aero-fx.js"></script>
+
+</body>
+
+</html>

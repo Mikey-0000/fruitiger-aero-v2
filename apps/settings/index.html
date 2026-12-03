@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AERO System Settings</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="settings-header">
+
+        <span class="settings-logo">⚙</span>
+
+        <div>
+            <h1>Control Panel</h1>
+            <p>Personalise your AERO experience</p>
+        </div>
+
+    </header>
+
+    <main class="settings-layout">
+
+        <aside class="sidebar">
+
+            <h3>Control Panel Home</h3>
+
+            <button data-page="personalisation" class="active">
+                🖼️ Personalisation
+            </button>
+
+            <button data-page="appearance">
+                🎨 Window Appearance
+            </button>
+
+            <button data-page="desktop">
+                🖥️ Desktop Settings
+            </button>
+
+            <button data-page="sounds">
+                🔊 System Sounds
+            </button>
+
+            <button data-page="datetime">
+                🕒 Date and Time
+            </button>
+
+            <button data-page="system">
+                💻 System Information
+            </button>
+
+            <button id="reset-button">
+                ↻ Restore Defaults
+            </button>
+
+        </aside>
+
+        <div class="settings-content">
+
+            <!-- Personalisation -->
+
+            <section id="personalisation" class="settings-page">
+
+                <h2>Desktop Background</h2>
+
+                <p>Choose a wallpaper for your desktop.</p>
+
+                <div id="wallpaper-grid"></div>
+
+                <div class="setting-group">
+
+                    <h3>Custom Wallpaper</h3>
+
+                    <input
+                        type="file"
+                        id="wallpaper-import"
+                        accept="image/*"
+                        hidden
+                    >
+
+                    <button id="import-button">
+                        Browse Computer...
+                    </button>
+
+                </div>
+
+                <div class="setting-group">
+
+                    <h3>Picture Position</h3>
+
+                    <select id="wallpaper-fit">
+                        <option value="cover">Fill</option>
+                        <option value="contain">Fit</option>
+                        <option value="100% 100%">Stretch</option>
+                        <option value="auto">Centre</option>
+                    </select>
+
+                </div>
+
+            </section>
+
+            <!-- Window Appearance -->
+
+            <section id="appearance" class="settings-page" hidden>
+
+                <h2>Window Colour and Appearance</h2>
+
+                <p>Customise your Aero Glass interface.</p>
+
+                <div class="setting-group">
+
+                    <h3>Window Colour</h3>
+
+                    <div id="colour-grid"></div>
+
+                    <label for="custom-colour">
+                        Custom colour
+                    </label>
+
+                    <input
+                        type="color"
+                        id="custom-colour"
+                        value="#83c8eb"
+                    >
+
+                </div>
+
+                <div class="setting-group">
+
+                    <label>
+                        Glass Opacity
+                        <span id="opacity-value">80%</span>
+                    </label>
+
+                    <input
+                        type="range"
+                        id="glass-opacity"
+                        min="20"
+                        max="100"
+                        value="80"
+                    >
+
+                </div>
+
+                <div class="setting-group">
+
+                    <label>
+                        Background Blur
+                        <span id="blur-value">15px</span>
+                    </label>
+
+                    <input
+                        type="range"
+                        id="glass-blur"
+                        min="0"
+                        max="30"
+                        value="15"
+                    >
+
+                </div>
+
+                <div id="window-preview">
+
+                    <div class="preview-titlebar">
+
+                        <span>Aero Glass Preview</span>
+
+                        <span>− □ ×</span>
+
+                    </div>
+
+                    <div class="preview-content">
+                        Your personalised window appearance.
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Desktop Settings -->
+
+            <section id="desktop" class="settings-page" hidden>
+
+                <h2>Desktop Settings</h2>
+
+                <p>Customise your desktop shortcuts.</p>
+
+                <div class="setting-group">
+
+                    <h3>Icon Size</h3>
+
+                    <select id="icon-size">
+                        <option value="36">Small</option>
+                        <option value="48">Medium</option>
+                        <option value="64">Large</option>
+                        <option value="80">Extra Large</option>
+                    </select>
+
+                </div>
+
+                <div class="setting-group">
+
+                    <label class="checkbox-label">
+
+                        <input
+                            type="checkbox"
+                            id="show-icons"
+                            checked
+                        >
+
+                        Show desktop icons
+
+                    </label>
+
+                </div>
+
+                <div class="setting-group">
+
+                    <label class="checkbox-label">
+
+                        <input
+                            type="checkbox"
+                            id="show-labels"
+                            checked
+                        >
+
+                        Show desktop icon labels
+
+                    </label>
+
+                </div>
+
+            </section>
+
+            <!-- System Sounds -->
+
+            <section id="sounds" class="settings-page" hidden>
+
+                <h2>System Sounds</h2>
+
+                <p>Manage AERO OS interface sounds.</p>
+
+                <div class="setting-group">
+
+                    <label class="checkbox-label">
+
+                        <input
+                            type="checkbox"
+                            id="system-sounds"
+                            checked
+                        >
+
+                        Enable system sounds
+
+                    </label>
+
+                </div>
+
+                <div class="setting-group">
+
+                    <label>
+                        System Volume
+                        <span id="sound-value">50%</span>
+                    </label>
+
+                    <input
+                        type="range"
+                        id="sound-volume"
+                        min="0"
+                        max="100"
+                        value="50"
+                    >
+
+                </div>
+
+                <button id="test-sound">
+                    ▶ Test System Sound
+                </button>
+
+            </section>
+
+            <!-- Date and Time -->
+
+            <section id="datetime" class="settings-page" hidden>
+
+                <h2>Date and Time</h2>
+
+                <div class="clock-preview">
+
+                    <h1 id="preview-clock">00:00</h1>
+
+                    <p id="preview-date"></p>
+
+                </div>
+
+                <div class="setting-group">
+
+                    <h3>Clock Format</h3>
+
+                    <select id="clock-format">
+
+                        <option value="24">
+                            24-hour format
+                        </option>
+
+                        <option value="12">
+                            12-hour format
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="setting-group">
+
+                    <label class="checkbox-label">
+
+                        <input
+                            type="checkbox"
+                            id="show-date"
+                            checked
+                        >
+
+                        Show date on taskbar
+
+                    </label>
+
+                </div>
+
+            </section>
+
+            <!-- System Information -->
+
+            <section id="system" class="settings-page" hidden>
+
+                <h2>View Basic System Information</h2>
+
+                <div class="system-banner">
+
+                    <span class="aero-logo">A</span>
+
+                    <div>
+
+                        <h1>AERO OS</h1>
+
+                        <p>Frutiger Aero Edition</p>
+
+                    </div>
+
+                </div>
+
+                <div class="system-details">
+
+                    <h3>AERO Edition</h3>
+
+                    <p>AERO OS Personal Edition</p>
+
+                    <p>Version 1.0</p>
+
+                    <hr>
+
+                    <h3>System</h3>
+
+                    <p id="system-platform"></p>
+
+                    <p id="system-resolution"></p>
+
+                    <p id="system-browser"></p>
+
+                    <hr>
+
+                    <h3>Developer</h3>
+
+                    <p>Created by Mikey0000</p>
+
+                    <p>Built using HTML, CSS and JavaScript.</p>
+
+                    <hr>
+
+                    <h3>Installed Applications</h3>
+
+                    <p>Aero Net</p>
+                    <p>File Explorer</p>
+                    <p>Recycle Bin</p>
+                    <p>Aero Media Player</p>
+                    <p>Aero Notepad</p>
+                    <p>System Settings</p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer class="status-bar">
+
+        <span id="settings-status">Ready</span>
+
+        <span>AERO OS Control Panel</span>
+
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

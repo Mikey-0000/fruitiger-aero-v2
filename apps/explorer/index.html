@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aero Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="toolbar">
+
+        <button id="back-button">← Back</button>
+        <button id="forward-button">→ Forward</button>
+        <button id="up-button">↑ Up</button>
+
+        <input id="address-bar" type="text" readonly>
+
+        <input
+            id="search-input"
+            type="search"
+            placeholder="Search files..."
+        >
+
+    </header>
+
+    <nav class="command-bar">
+
+        <button id="new-folder">📁 New Folder</button>
+        <button id="new-file">📄 New File</button>
+        <button id="rename-file">Rename</button>
+        <button id="delete-file">Delete</button>
+        <button id="restore-file" hidden>
+    Restore
+</button>
+
+<button id="restore-all" hidden>
+    Restore All
+</button>
+
+<button id="empty-recycle" hidden>
+    Empty Recycle Bin
+</button>
+        <button id="view-button">Change View</button>
+
+    </nav>
+
+    <main class="explorer-layout">
+
+        <aside class="sidebar">
+
+            <h3>Favourites</h3>
+
+            <button data-location="Desktop">🖥️ Desktop</button>
+            <button data-location="Documents">📄 Documents</button>
+            <button data-location="Pictures">🖼️ Pictures</button>
+            <button data-location="Music">🎵 Music</button>
+            <button data-location="Downloads">⬇️ Downloads</button>
+
+            <h3>Computer</h3>
+
+            <button data-location="Computer">💻 Computer</button>
+            <button data-location="Local Disk (C:)">💽 Local Disk (C:)</button>
+
+            <h3>System</h3>
+
+            <button data-location="Recycle Bin">🗑️ Recycle Bin</button>
+
+        </aside>
+
+        <section class="main-panel">
+
+            <div class="location-header">
+
+                <h2 id="location-title">Computer</h2>
+
+                <span id="folder-description"></span>
+
+            </div>
+
+            <div id="file-grid"></div>
+
+        </section>
+
+    </main>
+
+    <footer class="status-bar">
+
+        <span id="item-count">0 items</span>
+        <span id="selection-status">Ready</span>
+        <span>AERO OS File System</span>
+
+    </footer>
+
+    <dialog id="file-viewer">
+
+        <div class="viewer-header">
+
+            <strong id="viewer-title">File Viewer</strong>
+
+            <button id="close-viewer">✕</button>
+
+        </div>
+
+        <textarea id="file-content"></textarea>
+
+        <div class="viewer-footer">
+
+            <button id="save-file">Save File</button>
+
+        </div>
+
+    </dialog>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

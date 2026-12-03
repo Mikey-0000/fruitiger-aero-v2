@@ -1,0 +1,846 @@
+
+/* ========================================
+   AERO NET
+   Frutiger Aero Internet Experience
+   Created by Mikey0000
+   ======================================== */
+
+:root {
+    --blue: #168ac8;
+    --dark-blue: #174d73;
+    --light-blue: #c9edff;
+    --green: #72bb32;
+    --toolbar-height: 54px;
+    --status-height: 26px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    font-family: "Segoe UI", Tahoma, sans-serif;
+
+    background: #eaf7ff;
+    color: var(--dark-blue);
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* ========================================
+   BROWSER TOOLBAR
+   ======================================== */
+
+#browser-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    min-height: var(--toolbar-height);
+    padding: 8px 12px;
+
+    background: linear-gradient(
+        to bottom,
+        #ffffff 0%,
+        #e4f5ff 45%,
+        #b1d5ec 48%,
+        #d6efff 100%
+    );
+
+    border-bottom: 1px solid #83adc7;
+
+    box-shadow:
+        inset 0 1px 0 white,
+        0 3px 8px #16476c25;
+}
+
+#browser-toolbar button {
+    position: relative;
+
+    height: 34px;
+    min-width: 34px;
+
+    border: 1px solid #75a7c5;
+    border-radius: 7px;
+
+    background: linear-gradient(
+        to bottom,
+        #ffffff 0%,
+        #e4f7ff 46%,
+        #9acde9 49%,
+        #c7edff 100%
+    );
+
+    color: #24678e;
+    font-size: 19px;
+    font-weight: 600;
+
+    text-shadow: 0 1px 0 white;
+
+    box-shadow:
+        inset 0 1px 2px white,
+        0 2px 4px #315e7825;
+
+    transition: 180ms ease;
+}
+
+#browser-toolbar button:hover:not(:disabled) {
+    background: linear-gradient(
+        #ffffff,
+        #baf0ff 46%,
+        #54b5e9 49%,
+        #b3edff
+    );
+
+    border-color: #299edc;
+
+    box-shadow:
+        inset 0 1px 3px white,
+        0 0 10px #60caff90;
+}
+
+#browser-toolbar button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+#browser-toolbar button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* CIRCULAR NAVIGATION BUTTONS */
+
+#browser-toolbar #back-button,
+#browser-toolbar #forward-button {
+    border-radius: 50%;
+    width: 34px;
+
+    background: radial-gradient(
+        circle at 35% 20%,
+        #e8ffff,
+        #6cc7ef 35%,
+        #218ac2 70%,
+        #14628e
+    );
+
+    color: white;
+
+    text-shadow: 0 1px 3px #145579;
+}
+
+/* ========================================
+   ADDRESS BAR
+   ======================================== */
+
+#address-bar {
+    flex: 1;
+    min-width: 0;
+
+    height: 34px;
+    padding: 0 13px;
+
+    background: linear-gradient(
+        to bottom,
+        #e6f2fa,
+        #ffffff 35%
+    );
+
+    border: 1px solid #81a8c0;
+    border-radius: 5px;
+
+    color: #315b76;
+    font-size: 13px;
+
+    outline: none;
+
+    box-shadow:
+        inset 0 2px 5px #174b7020,
+        0 1px 0 white;
+
+    transition: 180ms ease;
+}
+
+#address-bar:focus {
+    border-color: #3fa8e6;
+
+    box-shadow:
+        inset 0 1px 3px #c0d8e7,
+        0 0 8px #79cfff90;
+}
+
+#browser-toolbar #go-button {
+    padding: 0 15px;
+
+    font-size: 13px;
+
+    background: linear-gradient(
+        #f0ffdd,
+        #bce78e 45%,
+        #78b73e 48%,
+        #a7dc71
+    );
+
+    color: #35671c;
+    border-color: #80ad52;
+}
+
+/* ========================================
+   HOMEPAGE
+   ======================================== */
+
+#homepage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: calc(
+        100vh - var(--toolbar-height) - var(--status-height)
+    );
+
+    padding: 40px 25px;
+
+    text-align: center;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 15%,
+            #ffffffdd,
+            transparent 55%
+        ),
+        radial-gradient(
+            ellipse at 10% 90%,
+            #a8e67c80,
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 90% 80%,
+            #78d8ff80,
+            transparent 50%
+        ),
+        linear-gradient(
+            155deg,
+            #b3e5ff,
+            #f3fcff 50%,
+            #d9f5d5
+        );
+}
+
+/* ATMOSPHERIC GLASS BUBBLES */
+
+#homepage::before,
+#homepage::after {
+    content: "";
+
+    position: absolute;
+
+    border-radius: 50%;
+
+    pointer-events: none;
+    z-index: -1;
+
+    background:
+        radial-gradient(
+            circle at 25% 20%,
+            #ffffffcc,
+            transparent 25%
+        ),
+        radial-gradient(
+            circle,
+            transparent 55%,
+            #b8efff70 85%,
+            #ffffffaa
+        );
+
+    border: 1px solid #ffffff90;
+
+    box-shadow:
+        inset 0 0 25px #ffffff80,
+        0 10px 40px #4ca7d020;
+
+    animation: floatingBubble 8s ease-in-out infinite;
+}
+
+#homepage::before {
+    width: 220px;
+    height: 220px;
+
+    top: 8%;
+    right: -45px;
+}
+
+#homepage::after {
+    width: 140px;
+    height: 140px;
+
+    bottom: 8%;
+    left: 4%;
+
+    animation-delay: -4s;
+}
+
+@keyframes floatingBubble {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+/* ========================================
+   AERO NET LOGO
+   ======================================== */
+
+#aero-logo {
+    position: relative;
+
+    margin: 0;
+
+    font-size: clamp(48px, 10vw, 100px);
+    font-weight: 800;
+    font-style: italic;
+
+    letter-spacing: -6px;
+
+    color: #168ac8;
+
+    background: linear-gradient(
+        to bottom,
+        #9ce8ff 5%,
+        #42bde9 35%,
+        #0786c7 50%,
+        #005a99 95%
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    filter: drop-shadow(0 4px 2px #246b9b30);
+
+    animation: logoAppear 700ms ease-out;
+}
+
+#aero-logo span {
+    color: #72bb32;
+
+    background: linear-gradient(
+        to bottom,
+        #d1ff9a,
+        #9bd94b 40%,
+        #5aa91c 55%,
+        #347d12
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+@keyframes logoAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#homepage > p {
+    margin: 10px 0 20px;
+
+    color: #5287a4;
+
+    font-size: 16px;
+    font-weight: 300;
+    letter-spacing: 2px;
+
+    text-shadow: 0 1px 0 white;
+}
+
+/* ========================================
+   SEARCH CONTAINER
+   ======================================== */
+
+#search-container {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    width: min(600px, 100%);
+
+    margin-top: 15px;
+    padding: 12px;
+
+    background: linear-gradient(
+        135deg,
+        #ffffffb0,
+        #c1e8ff70
+    );
+
+    backdrop-filter: blur(12px);
+
+    border: 1px solid #ffffff;
+    border-radius: 16px;
+
+    box-shadow:
+        0 12px 30px #237cac25,
+        inset 0 1px 4px white;
+}
+
+#search-input {
+    flex: 1;
+    min-width: 0;
+
+    height: 44px;
+    padding: 0 15px;
+
+    background: linear-gradient(
+        #eaf6ff,
+        white 40%
+    );
+
+    border: 1px solid #9cc3d9;
+    border-radius: 8px;
+
+    outline: none;
+
+    color: #315b76;
+    font-size: 14px;
+
+    box-shadow: inset 0 2px 6px #1c5d8615;
+
+    transition: 180ms ease;
+}
+
+#search-input::placeholder {
+    color: #85a8bc;
+}
+
+#search-input:focus {
+    border-color: #47b2ef;
+
+    box-shadow:
+        inset 0 1px 4px #bce5fa,
+        0 0 10px #77d3ff80;
+}
+
+/* ========================================
+   SEARCH BUTTON
+   ======================================== */
+
+#search-button {
+    height: 44px;
+    min-width: 95px;
+
+    padding: 0 20px;
+
+    background: linear-gradient(
+        to bottom,
+        #e8ffd1 0%,
+        #b6e878 45%,
+        #70b82c 48%,
+        #a5dc60 100%
+    );
+
+    border: 1px solid #70a43e;
+    border-radius: 8px;
+
+    color: #315e16;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    text-shadow: 0 1px 0 #ffffff90;
+
+    box-shadow:
+        inset 0 1px 3px white,
+        0 3px 8px #4e862830;
+
+    transition: 180ms ease;
+}
+
+#search-button:hover {
+    background: linear-gradient(
+        #f4ffdc,
+        #cdfb9d 45%,
+        #83ce36 48%,
+        #b9f177
+    );
+
+    box-shadow:
+        inset 0 1px 3px white,
+        0 0 15px #a1e85490;
+}
+
+#search-button:active {
+    transform: translateY(2px);
+}
+
+/* HOMEPAGE FOOTNOTE */
+
+#homepage:not(.search-mode) #search-container::after {
+    content: "A brighter way to explore.";
+
+    position: absolute;
+    top: calc(100% + 18px);
+    left: 0;
+
+    width: 100%;
+
+    font-size: 11px;
+    letter-spacing: 2px;
+
+    color: #6d9db4;
+}
+
+/* ========================================
+   SEARCH MODE
+   ======================================== */
+
+#homepage.search-mode {
+    min-height: 0;
+    height: auto;
+
+    padding: 20px 25px;
+
+    align-items: flex-start;
+    text-align: left;
+
+    border-bottom: 1px solid #b6d8e9;
+}
+
+#homepage.search-mode #aero-logo {
+    font-size: 42px;
+    letter-spacing: -3px;
+}
+
+#homepage.search-mode > p {
+    display: none;
+}
+
+#homepage.search-mode #search-container {
+    margin-top: 10px;
+    padding: 7px;
+}
+
+#homepage.search-mode::before,
+#homepage.search-mode::after {
+    display: none;
+}
+
+/* ========================================
+   SEARCH RESULTS
+   ======================================== */
+
+#search-results {
+    min-height: 0;
+
+    padding: 24px;
+
+    background: linear-gradient(
+        #f1faff,
+        #ffffff
+    );
+}
+
+#search-results:empty {
+    display: none;
+}
+
+.search-result {
+    position: relative;
+
+    max-width: 850px;
+
+    margin-bottom: 15px;
+    padding: 22px;
+
+    background: linear-gradient(
+        135deg,
+        #ffffff,
+        #edf8ff
+    );
+
+    border: 1px solid #c2dfef;
+    border-radius: 10px;
+
+    box-shadow:
+        inset 0 1px 0 white,
+        0 3px 10px #2d719710;
+
+    transition: 200ms ease;
+}
+
+.search-result:hover {
+    transform: translateY(-2px);
+
+    background: linear-gradient(
+        #ffffff,
+        #def4ff
+    );
+
+    border-color: #77bfe8;
+
+    box-shadow:
+        0 6px 18px #2586bc20,
+        inset 0 1px 0 white;
+}
+
+.search-result h3 {
+    margin: 0 0 7px;
+
+    color: #0873ba;
+
+    font-size: 20px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+.search-result span {
+    color: #59962e;
+
+    font-size: 12px;
+}
+
+.search-result p {
+    margin: 10px 0 0;
+
+    color: #59717f;
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.search-result a {
+    color: #0873ba;
+    text-decoration: none;
+}
+
+.search-result a:hover {
+    text-decoration: underline;
+}
+
+/* ========================================
+   EMBEDDED WEBSITES
+   ======================================== */
+
+#website-content {
+    margin: 0;
+    padding: 0;
+
+    color: var(--dark-blue);
+    background: white;
+}
+
+.site-frame {
+    display: block;
+
+    width: 100%;
+
+    height: calc(
+        100vh - var(--toolbar-height) - var(--status-height)
+    );
+
+    border: none;
+}
+
+/* ========================================
+   UNDER CONSTRUCTION
+   ======================================== */
+
+.under-construction {
+    margin: 25px;
+    padding: 30px;
+
+    background: linear-gradient(
+        #ffffff,
+        #dff4ff
+    );
+
+    border: 1px solid #a6cce3;
+    border-radius: 12px;
+
+    box-shadow:
+        inset 0 1px 0 white,
+        0 6px 20px #1b6e9c15;
+}
+
+/* ========================================
+   BROWSER STATUS BAR
+   ======================================== */
+
+#browser-status {
+    display: flex;
+    align-items: center;
+
+    min-height: var(--status-height);
+    padding: 4px 12px;
+
+    background: linear-gradient(
+        #f5fcff,
+        #c4e1f2
+    );
+
+    border-top: 1px solid #a6c8dd;
+
+    color: #517d97;
+    font-size: 11px;
+
+    box-shadow: inset 0 1px 0 white;
+}
+
+#browser-status:empty::before {
+    content: "●  Ready";
+
+    color: #508e35;
+}
+
+#browser-status::after {
+    content: "AERO NET  |  Internet Zone";
+
+    margin-left: auto;
+
+    color: #60889f;
+    letter-spacing: 1px;
+}
+
+/* ========================================
+   CUSTOM SCROLLBAR
+   ======================================== */
+
+::-webkit-scrollbar {
+    width: 13px;
+    height: 13px;
+}
+
+::-webkit-scrollbar-track {
+    background: #e7f4fc;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+        to right,
+        #ccecff,
+        #83bfe3,
+        #ccecff
+    );
+
+    border: 2px solid #e7f4fc;
+    border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #65b4e3;
+}
+
+/* ========================================
+   ACCESSIBILITY
+   ======================================== */
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+    outline: 2px solid #168ac8;
+    outline-offset: 2px;
+}
+
+::selection {
+    background: #a4dcff;
+    color: #174d73;
+}
+
+/* ========================================
+   RESPONSIVE LAYOUT
+   ======================================== */
+
+@media (max-width: 500px) {
+
+    #browser-toolbar {
+        gap: 4px;
+        padding: 8px 5px;
+    }
+
+    #browser-toolbar button {
+        min-width: 28px;
+        font-size: 15px;
+    }
+
+    #browser-toolbar #back-button,
+    #browser-toolbar #forward-button {
+        width: 28px;
+    }
+
+    #browser-toolbar #go-button {
+        padding: 0 8px;
+    }
+
+    #aero-logo {
+        letter-spacing: -3px;
+    }
+
+    #homepage > p {
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+
+    #search-container {
+        padding: 8px;
+    }
+
+    #search-button {
+        min-width: 65px;
+        padding: 0 10px;
+    }
+
+    #search-results {
+        padding: 12px;
+    }
+
+    .search-result {
+        padding: 16px;
+    }
+
+    #browser-status::after {
+        content: "AERO NET";
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

@@ -1,0 +1,315 @@
+
+/* ========================================
+   AERO OS — WINDOW MANAGER STYLING
+   Created by Mikey0000
+   ======================================== */
+
+.app-window {
+    position: absolute;
+
+    top: 100px;
+    left: 130px;
+
+    width: 600px;
+    height: 400px;
+
+    max-width: calc(100% - 30px);
+    max-height: calc(100% - var(--taskbar-height) - 12px);
+
+    display: none;
+    flex-direction: column;
+
+    padding: 7px;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            125deg,
+            #ffffff80,
+            #ffffff15 28%,
+            transparent 29%,
+            #06304c20 65%,
+            #ffffff35
+        ),
+        var(--aero-glass-colour);
+
+    backdrop-filter:
+        blur(var(--aero-glass-blur))
+        saturate(140%);
+
+    -webkit-backdrop-filter:
+        blur(var(--aero-glass-blur))
+        saturate(140%);
+
+    border: 1px solid #ffffffd0;
+    border-radius: 10px;
+
+    box-shadow:
+        0 0 0 1px #153b5c70,
+        0 20px 55px #001a4060,
+        0 4px 12px #00000030,
+        inset 0 1px 3px white;
+
+    z-index: 10;
+
+    animation: aeroWindowOpen 200ms ease-out;
+}
+
+@keyframes aeroWindowOpen {
+    from {
+        opacity: 0;
+        transform: scale(0.97) translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* ========================================
+   TITLE BAR
+   ======================================== */
+
+.window-titlebar {
+    position: relative;
+
+    flex-shrink: 0;
+    height: 38px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 0 4px 0 8px;
+
+    color: #123b56;
+    font-size: 14px;
+    font-weight: 500;
+
+    text-shadow: 0 1px 2px #ffffffc0;
+
+    cursor: grab;
+    user-select: none;
+}
+
+.window-titlebar:active {
+    cursor: grabbing;
+}
+
+.window-titlebar > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ========================================
+   WINDOW CONTROLS
+   ======================================== */
+
+.window-controls {
+    display: flex;
+    align-items: center;
+    gap: 0;
+
+    margin-top: -8px;
+}
+
+.window-controls button {
+    width: 34px;
+    height: 26px;
+
+    padding: 0;
+
+    background: linear-gradient(
+        #ffffffc0,
+        #b5d5e7 47%,
+        #6e9dbb 49%,
+        #c4eaff
+    );
+
+    border: 1px solid #ffffffa0;
+    border-radius: 0;
+
+    color: #173a54;
+    font-size: 15px;
+    font-weight: 600;
+
+    text-shadow: 0 1px 1px white;
+
+    box-shadow:
+        inset 0 1px 2px #ffffff90,
+        0 2px 3px #00334430;
+
+    transition: 150ms ease;
+}
+
+.window-controls button:first-child {
+    border-radius: 0 0 0 6px;
+}
+
+.window-controls button:last-child {
+    width: 48px;
+
+    background: linear-gradient(
+        #ffd4c7,
+        #eb8c7c 47%,
+        #b52d23 49%,
+        #ec7864
+    );
+
+    color: white;
+    text-shadow: 0 1px 2px #73251b;
+
+    border-radius: 0 0 6px 0;
+}
+
+.window-controls button:hover {
+    background: linear-gradient(
+        #efffff,
+        #85dfff 47%,
+        #278dca 49%,
+        #9deaff
+    );
+
+    box-shadow:
+        0 0 12px #66dfff,
+        inset 0 1px 2px white;
+}
+
+.window-controls button:last-child:hover {
+    background: linear-gradient(
+        #ffe6d5,
+        #ff9678 47%,
+        #db3322 49%,
+        #ff896b
+    );
+
+    box-shadow:
+        0 0 16px #ff7050,
+        inset 0 1px 2px white;
+}
+
+.window-controls button:active {
+    filter: brightness(0.8);
+}
+
+/* ========================================
+   APPLICATION CONTENT
+   ======================================== */
+
+.window-content {
+    flex: 1;
+    min-height: 0;
+
+    padding: 20px;
+
+    overflow: auto;
+
+    background: #f5fbff;
+
+    border: 1px solid #365d79;
+    border-radius: 4px;
+
+    color: #23465d;
+
+    box-shadow:
+        0 0 0 1px #ffffff70,
+        inset 0 1px 4px #00000010;
+}
+
+/* ========================================
+   APPLICATION DIMENSIONS
+   ======================================== */
+
+#explorer-window {
+    width: 850px;
+    height: 520px;
+}
+
+#media-player-window {
+    width: 1000px;
+    height: 600px;
+}
+
+#notepad-window {
+    width: 800px;
+    height: 500px;
+}
+
+#settings-window {
+    width: 900px;
+    height: 600px;
+}
+
+/* ========================================
+   MAXIMISED WINDOWS
+   ======================================== */
+
+.app-window.maximised {
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: calc(100% - var(--taskbar-height));
+
+    max-width: none;
+    max-height: none;
+
+    border-radius: 0;
+    padding: 4px;
+
+    animation: none;
+}
+
+#explorer-window.maximised,
+#media-player-window.maximised,
+#notepad-window.maximised,
+#settings-window.maximised {
+    width: 100%;
+    height: calc(100% - var(--taskbar-height));
+
+    max-width: none;
+    max-height: none;
+}
+
+/* ========================================
+   EMBEDDED APPLICATIONS
+   ======================================== */
+
+.browser-content,
+#explorer-window .window-content,
+#media-player-window .window-content,
+#notepad-window .window-content,
+#settings-window .window-content {
+    padding: 0;
+    overflow: hidden;
+    min-height: 0;
+}
+
+#aero-net-browser,
+#explorer-browser,
+#media-player-browser,
+#notepad-browser,
+#settings-browser {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    border: none;
+}
+
+/* ========================================
+   SMALLER SCREENS
+   ======================================== */
+
+@media (max-width: 700px) {
+    .app-window:not(.maximised) {
+        left: 10px;
+        top: 20px;
+
+        max-width: calc(100% - 20px);
+    }
+}

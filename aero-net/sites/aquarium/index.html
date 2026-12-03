@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Aqua World</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header id="aquarium-header">
+
+        <h1>Aqua World</h1>
+
+        <p>Your little underwater paradise.</p>
+
+    </header>
+
+    <main id="aquarium">
+
+        <div class="light-rays"></div>
+
+        <div class="seabed"></div>
+
+        <div class="plant plant-left">🌿</div>
+
+        <div class="plant plant-right">🪸</div>
+
+    </main>
+
+    <div id="aquarium-controls">
+
+        <button id="feed-button">Feed Fish</button>
+
+        <button id="add-fish-button">Add Fish</button>
+
+        <button id="remove-fish-button">Remove Fish</button>
+
+        <button id="reset-button">Reset</button>
+
+        <select id="background-select" aria-label="Aquarium background">
+
+            <option value="ocean">Blue Ocean</option>
+
+            <option value="tropical">Tropical Water</option>
+
+            <option value="deep">Deep Sea</option>
+
+        </select>
+
+    </div>
+
+    <footer id="aquarium-status">
+
+        <span id="fish-count">Fish: 0</span>
+
+        <span id="status-message" aria-live="polite">Aquarium ready</span>
+
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

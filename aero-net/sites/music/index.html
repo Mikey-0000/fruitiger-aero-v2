@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Aero Music</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header id="music-header">
+
+        <div class="brand">
+            <h1>AERO<span>MUSIC</span></h1>
+            <p>Your world. Your music.</p>
+        </div>
+
+        <label class="import-button">
+            + Import Music
+
+            <input
+                type="file"
+                id="music-import"
+                accept="audio/*"
+                multiple
+                hidden
+            >
+        </label>
+
+    </header>
+
+    <nav id="music-navigation">
+
+        <button class="nav-button active" data-view="all">
+            Music Library
+        </button>
+
+        <button class="nav-button" data-view="favourites">
+            Favourites
+        </button>
+
+    </nav>
+
+    <main id="music-library">
+
+        <section id="now-playing">
+
+            <div class="section-heading">
+                Now Playing
+            </div>
+
+            <div id="album-cover">
+                <span>♫</span>
+            </div>
+
+            <h2 id="song-title">No song selected</h2>
+
+            <p id="artist-name">
+                Import music to get started
+            </p>
+
+            <div id="visualiser"></div>
+
+            <input
+                type="range"
+                id="progress-bar"
+                min="0"
+                max="100"
+                value="0"
+                aria-label="Playback progress"
+            >
+
+            <div id="time-display">
+                <span id="current-time">0:00</span>
+                <span id="total-time">0:00</span>
+            </div>
+
+            <div id="player-controls">
+
+                <button id="shuffle-button" title="Shuffle">
+                    ⇄
+                </button>
+
+                <button id="previous-button" title="Previous">
+                    ⏮
+                </button>
+
+                <button id="play-button" title="Play or pause">
+                    ▶
+                </button>
+
+                <button id="next-button" title="Next">
+                    ⏭
+                </button>
+
+                <button id="repeat-button" title="Repeat">
+                    ↻
+                </button>
+
+            </div>
+
+            <div id="volume-controls">
+
+                <label for="volume-slider">Volume</label>
+
+                <input
+                    type="range"
+                    id="volume-slider"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.5"
+                >
+
+                <span id="volume-value">50%</span>
+
+            </div>
+
+        </section>
+
+        <section id="song-library">
+
+            <div class="section-heading">
+                My Music
+            </div>
+
+            <div id="library-toolbar">
+
+                <input
+                    type="search"
+                    id="music-search"
+                    placeholder="Search your music..."
+                    aria-label="Search music"
+                >
+
+                <select id="sort-select" aria-label="Sort music">
+                    <option value="default">Recently added</option>
+                    <option value="title">Song title</option>
+                    <option value="artist">Artist</option>
+                </select>
+
+            </div>
+
+            <div id="song-list"></div>
+
+        </section>
+
+    </main>
+
+    <footer id="music-status">
+
+        <span id="song-count">0 songs</span>
+
+        <span id="status-message">
+            Aero Music ready
+        </span>
+
+    </footer>
+
+    <audio id="audio-player" preload="metadata"></audio>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

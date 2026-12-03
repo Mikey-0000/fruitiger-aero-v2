@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Aero Notepad</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="menu-bar">
+
+        <button id="new-button">New</button>
+        <button id="open-button">Open</button>
+        <button id="save-button">Save</button>
+        <button id="save-as-button">Save As</button>
+        <button id="download-button">Download</button>
+        <button id="find-button">Find & Replace</button>
+
+    </header>
+
+    <div class="toolbar">
+
+        <select id="font-family" aria-label="Font family">
+            <option>Consolas</option>
+            <option>Arial</option>
+            <option>Segoe UI</option>
+            <option>Courier New</option>
+            <option>Times New Roman</option>
+        </select>
+
+        <select id="font-size" aria-label="Font size">
+            <option>12</option>
+            <option selected>14</option>
+            <option>16</option>
+            <option>18</option>
+            <option>20</option>
+            <option>24</option>
+            <option>32</option>
+        </select>
+
+        <label>
+            <input type="checkbox" id="word-wrap" checked>
+            Word Wrap
+        </label>
+
+        <label>
+            <input type="checkbox" id="auto-save">
+            Auto Save
+        </label>
+
+    </div>
+
+    <div class="document-bar">
+
+        <span>📄</span>
+        <span id="document-name">Untitled.txt</span>
+
+        <span id="save-status">Ready</span>
+
+    </div>
+
+    <textarea
+        id="editor"
+        aria-label="Document editor"
+        placeholder="Start writing..."
+        spellcheck="false"
+    ></textarea>
+
+    <footer class="status-bar">
+
+        <span id="line-count">Lines: 1</span>
+        <span id="word-count">Words: 0</span>
+        <span id="character-count">Characters: 0</span>
+        <span class="encoding">UTF-8</span>
+
+    </footer>
+
+    <!-- Open Document -->
+
+    <dialog id="open-dialog">
+
+        <h2>Open Document</h2>
+
+        <div id="file-list"></div>
+
+        <button id="cancel-open">Cancel</button>
+
+    </dialog>
+
+    <!-- Find and Replace -->
+
+    <dialog id="find-dialog">
+
+        <h2>Find and Replace</h2>
+
+        <label for="find-input">Find:</label>
+        <input id="find-input" type="text">
+
+        <label for="replace-input">Replace with:</label>
+        <input id="replace-input" type="text">
+
+        <div class="dialog-controls">
+
+            <button id="find-next">Find Next</button>
+            <button id="replace-all">Replace All</button>
+            <button id="close-find">Close</button>
+
+        </div>
+
+    </dialog>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

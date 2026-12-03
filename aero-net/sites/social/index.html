@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aero Social</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header id="social-header">
+        <h1>AERO<span>SOCIAL</span></h1>
+        <p>Your friends. Your world. Your space.</p>
+    </header>
+
+    <nav id="social-navigation">
+        <button data-page="profile" class="active">My Profile</button>
+        <button data-page="friends">Friends</button>
+        <button data-page="messages">Messages</button>
+        <button data-page="settings">Settings</button>
+    </nav>
+
+    <main id="social-content">
+
+        <!-- Profile page -->
+
+        <section id="profile" class="page">
+
+            <div class="profile-layout">
+
+                <aside class="profile-sidebar">
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            My Profile
+                        </div>
+
+                        <div class="panel-content profile-details">
+
+                            <div id="avatar-container">
+                                <img id="profile-avatar" alt="Profile picture" hidden>
+                                <span id="avatar-placeholder">👤</span>
+                            </div>
+
+                            <h2 id="profile-name">Mikey</h2>
+
+                            <p class="online-status">
+                                <span class="online-dot"></span>
+                                Online Now
+                            </p>
+
+                            <p id="profile-bio">
+                                Welcome to my little corner of the internet!
+                            </p>
+
+                            <button id="edit-profile-button">
+                                Edit Profile
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            My Friends
+                        </div>
+
+                        <div class="panel-content" id="mini-friends"></div>
+
+                    </div>
+
+                </aside>
+
+                <div class="profile-main">
+
+                    <div class="welcome-banner">
+
+                        <h2 id="welcome-name">Welcome, Mikey!</h2>
+
+                        <p>
+                            A brighter way to stay connected.
+                        </p>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            My Status
+                        </div>
+
+                        <div class="panel-content">
+
+                            <textarea
+                                id="status-input"
+                                placeholder="What are you thinking about?"
+                                maxlength="250"
+                            ></textarea>
+
+                            <button id="post-status">
+                                Post Update
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            Recent Activity
+                        </div>
+
+                        <div class="panel-content" id="activity-feed"></div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            My Guestbook
+                        </div>
+
+                        <div class="panel-content">
+
+                            <input
+                                id="guest-name"
+                                type="text"
+                                placeholder="Your name"
+                                maxlength="30"
+                            >
+
+                            <textarea
+                                id="guest-message"
+                                placeholder="Leave a message..."
+                                maxlength="300"
+                            ></textarea>
+
+                            <button id="post-guestbook">
+                                Sign Guestbook
+                            </button>
+
+                            <div id="guestbook-entries"></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Friends page -->
+
+        <section id="friends" class="page" hidden>
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    My Friends
+                </div>
+
+                <div class="panel-content">
+
+                    <input
+                        id="friend-search"
+                        type="search"
+                        placeholder="Search friends..."
+                    >
+
+                    <div id="friends-list"></div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Messages page -->
+
+        <section id="messages" class="page" hidden>
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    Aero Messenger
+                </div>
+
+                <div class="panel-content">
+
+                    <p class="muted">
+                        Local simulated conversations
+                    </p>
+
+                    <select id="message-recipient"></select>
+
+                    <div id="message-history"></div>
+
+                    <div class="message-compose">
+
+                        <input
+                            id="message-input"
+                            type="text"
+                            placeholder="Type a message..."
+                            maxlength="300"
+                        >
+
+                        <button id="send-message">
+                            Send
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Settings page -->
+
+        <section id="settings" class="page" hidden>
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    Profile Settings
+                </div>
+
+                <div class="panel-content settings-content">
+
+                    <label for="display-name">
+                        Display Name
+                    </label>
+
+                    <input
+                        id="display-name"
+                        type="text"
+                        maxlength="30"
+                    >
+
+                    <label for="bio-input">
+                        About Me
+                    </label>
+
+                    <textarea
+                        id="bio-input"
+                        maxlength="300"
+                    ></textarea>
+
+                    <label for="avatar-upload">
+                        Profile Picture
+                    </label>
+
+                    <input
+                        id="avatar-upload"
+                        type="file"
+                        accept="image/*"
+                    >
+
+                    <label for="background-select">
+                        Profile Theme
+                    </label>
+
+                    <select id="background-select">
+                        <option value="aero">Classic Aero</option>
+                        <option value="ocean">Blue Ocean</option>
+                        <option value="nature">Green Paradise</option>
+                        <option value="sunset">Summer Sunset</option>
+                        <option value="midnight">Midnight Blue</option>
+                    </select>
+
+                    <label for="background-upload">
+                        Custom Background
+                    </label>
+
+                    <input
+                        id="background-upload"
+                        type="file"
+                        accept="image/*"
+                    >
+
+                    <button id="remove-background">
+                        Remove Custom Background
+                    </button>
+
+                    <button id="save-profile">
+                        Save Profile
+                    </button>
+
+                    <hr>
+
+                    <button id="reset-profile" class="danger-button">
+                        Reset Aero Social
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer id="social-footer">
+
+        <span>Aero Social © 2026</span>
+
+        <span id="social-status" role="status">
+            Connected to Aero Net
+        </span>
+
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

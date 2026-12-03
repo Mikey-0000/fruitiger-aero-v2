@@ -1,0 +1,445 @@
+
+/* ========================================
+   AERO FLIP 3D V2.0
+   Live Window Edition
+   Created by Mikey0000
+   ======================================== */
+
+#flip3d-overlay[hidden] {
+    display: none !important;
+}
+
+/* Taskbar button */
+
+#flip3d-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+
+    background: linear-gradient(
+        #ffffff50,
+        #ffffff10 48%,
+        #00000020 50%,
+        #ffffff20
+    );
+
+    border: 1px solid #ffffff60;
+    border-radius: 7px;
+
+    box-shadow:
+        inset 0 1px 2px #ffffff50,
+        0 3px 8px #00000020;
+
+    cursor: pointer;
+    transition: 180ms ease;
+}
+
+#flip3d-button:hover {
+    background: #a8eaff70;
+
+    box-shadow:
+        0 0 18px #9beaff,
+        inset 0 1px 3px white;
+}
+
+.flip3d-icon {
+    position: relative;
+    display: block;
+    width: 30px;
+    height: 30px;
+}
+
+.flip3d-icon i {
+    position: absolute;
+
+    width: 20px;
+    height: 23px;
+
+    background: linear-gradient(
+        #e7faff,
+        #65b7e9
+    );
+
+    border: 1px solid white;
+    border-radius: 3px;
+
+    transform: skewY(-12deg);
+
+    box-shadow: 0 2px 4px #00000040;
+}
+
+.flip3d-icon i:nth-child(1) {
+    left: 10px;
+    top: 0;
+}
+
+.flip3d-icon i:nth-child(2) {
+    left: 5px;
+    top: 4px;
+}
+
+.flip3d-icon i:nth-child(3) {
+    left: 0;
+    top: 8px;
+}
+
+
+/* ========================================
+   DESKTOP ENVIRONMENT
+   ======================================== */
+
+#desktop.flip3d-active::before {
+    background:
+        radial-gradient(
+            ellipse at 50% 45%,
+            #479dcc50,
+            transparent 65%
+        ),
+        linear-gradient(
+            145deg,
+            #031326e0,
+            #123e59c9,
+            #061728ed
+        );
+
+    backdrop-filter: blur(16px);
+    z-index: 1900;
+}
+
+#desktop.flip3d-active::after,
+#desktop.flip3d-active #desktop-icons::after {
+    opacity: 0;
+}
+
+#desktop.flip3d-active #gadget-sidebar,
+#desktop.flip3d-active #taskbar,
+#desktop.flip3d-active .aero-notification,
+#desktop.flip3d-active .aero-bubble-layer {
+    visibility: hidden;
+}
+
+
+/* ========================================
+   LIVE WINDOW STAGE
+   ======================================== */
+
+#desktop.flip3d-active #window-area {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: visible;
+
+    z-index: 1950;
+
+    perspective: 1600px;
+    perspective-origin: 50% 45%;
+
+    transform-style: preserve-3d;
+
+    pointer-events: none;
+}
+
+#desktop.flip3d-active .app-window.flip3d-live {
+    position: absolute !important;
+
+    left: 50% !important;
+    top: 45% !important;
+
+    width: var(--flip-width) !important;
+    height: var(--flip-height) !important;
+
+    max-width: none !important;
+    max-height: none !important;
+
+    display: flex !important;
+
+    margin: 0;
+
+    transform-origin: center center;
+
+    border: 1px solid #d5f6ffb0;
+    border-radius: 12px;
+
+    box-shadow:
+        inset 0 1px 3px #ffffff80,
+        0 25px 70px #00000080;
+
+    animation: none !important;
+
+    transition:
+        transform 450ms cubic-bezier(
+            0.22, 1, 0.36, 1
+        ),
+        opacity 350ms ease,
+        box-shadow 350ms ease;
+
+    pointer-events: none !important;
+
+    -webkit-box-reflect:
+        below 12px
+        linear-gradient(
+            transparent 65%,
+            #ffffff20
+        );
+}
+
+#desktop.flip3d-active .app-window.flip3d-selected {
+    border-color: white;
+
+    box-shadow:
+        0 0 0 2px #a9eaff90,
+        0 0 35px #64cfff70,
+        0 30px 80px #00000090;
+}
+
+#desktop.flip3d-active .flip3d-live iframe,
+#desktop.flip3d-active .flip3d-live button {
+    pointer-events: none !important;
+}
+
+
+/* ========================================
+   INTERFACE OVERLAY
+   ======================================== */
+
+#flip3d-overlay {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 24px 12px;
+
+    overflow: hidden;
+
+    color: white;
+
+    background: transparent;
+
+    z-index: 2000;
+
+    pointer-events: none;
+
+    animation: flipOverlayAppear 250ms ease;
+}
+
+@keyframes flipOverlayAppear {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+
+/* Heading */
+
+.flip3d-heading {
+    position: relative;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.flip3d-heading h1 {
+    margin: 0;
+
+    font-size: clamp(24px, 4vw, 46px);
+    font-weight: 300;
+    letter-spacing: 6px;
+
+    text-shadow: 0 0 25px #ffffff60;
+}
+
+.flip3d-heading h1 span {
+    color: #a7e9ff;
+}
+
+.flip3d-heading p {
+    margin: 10px 0;
+
+    font-size: 12px;
+    letter-spacing: 2px;
+
+    color: #d5efff;
+}
+
+
+/* Transparent interaction stage */
+
+#flip3d-stage {
+    position: relative;
+
+    flex: 1;
+    min-height: 0;
+
+    width: 100%;
+
+    pointer-events: auto;
+}
+
+.flip3d-hitbox {
+    position: absolute;
+
+    background: transparent;
+    border: none;
+
+    cursor: pointer;
+
+    pointer-events: auto;
+}
+
+
+/* Selected application */
+
+#flip3d-information {
+    position: relative;
+
+    text-align: center;
+
+    flex-shrink: 0;
+
+    padding: 8px 20px;
+
+    text-shadow: 0 2px 8px #00000090;
+}
+
+#flip3d-title {
+    margin: 0 0 6px;
+
+    font-size: 26px;
+    font-weight: 300;
+}
+
+#flip3d-counter {
+    margin: 0;
+
+    font-size: 12px;
+    letter-spacing: 3px;
+
+    color: #b8d9eb;
+}
+
+
+/* ========================================
+   NAVIGATION CONTROLS
+   ======================================== */
+
+#flip3d-controls {
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
+    margin-top: 12px;
+
+    flex-shrink: 0;
+
+    pointer-events: auto;
+}
+
+#flip3d-controls button {
+    padding: 12px 22px;
+
+    color: white;
+    font-family: inherit;
+
+    background: linear-gradient(
+        #ffffff40,
+        #ffffff10 48%,
+        #00000020 50%,
+        #ffffff20
+    );
+
+    border: 1px solid #ffffff70;
+    border-radius: 7px;
+
+    cursor: pointer;
+    transition: 180ms ease;
+}
+
+#flip3d-controls button:hover {
+    background: #a4eaff50;
+
+    box-shadow: 0 0 18px #8bdcff70;
+}
+
+#flip3d-controls button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+#flip3d-select {
+    background: linear-gradient(
+        #a9db75,
+        #529c38
+    ) !important;
+}
+
+.flip3d-hint {
+    margin-top: 12px;
+
+    font-size: 11px;
+    letter-spacing: 1px;
+
+    color: #b7d7e9;
+}
+
+
+/* Accessibility */
+
+#flip3d-overlay button:focus-visible,
+#flip3d-button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
+}
+
+
+/* Smaller browser windows */
+
+@media (max-width: 650px) {
+
+    #flip3d-overlay {
+        padding: 15px 8px;
+    }
+
+    .flip3d-heading h1 {
+        letter-spacing: 2px;
+    }
+
+    #flip3d-controls button {
+        padding: 9px 12px;
+        font-size: 11px;
+    }
+
+    #flip3d-title {
+        font-size: 20px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #flip3d-overlay,
+    #desktop.flip3d-active .app-window.flip3d-live,
+    #flip3d-controls button {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}

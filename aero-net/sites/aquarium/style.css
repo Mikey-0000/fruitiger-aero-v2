@@ -1,0 +1,921 @@
+
+/* ========================================
+   AQUA WORLD
+   Frutiger Aero Aquarium Experience
+   Created by Mikey0000
+   ======================================== */
+
+:root {
+    --water-light: #9ceeff;
+    --water-middle: #159fd7;
+    --water-dark: #003c70;
+    --glass-border: #9ed9ef;
+    --text-colour: #245e80;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 100vh;
+
+    font-family: "Segoe UI", Tahoma, sans-serif;
+
+    background: linear-gradient(
+        135deg,
+        #e8faff,
+        #b7dfee,
+        #f1fcff
+    );
+
+    color: var(--text-colour);
+}
+
+/* ========================================
+   AQUARIUM HEADER
+   ======================================== */
+
+#aquarium-header {
+    position: relative;
+
+    padding: 18px;
+
+    text-align: center;
+
+    background: linear-gradient(
+        to bottom,
+        #ffffff 0%,
+        #d9f5ff 46%,
+        #a2d8ee 49%,
+        #d1f3ff 100%
+    );
+
+    border-bottom: 1px solid #83b8d1;
+
+    box-shadow:
+        inset 0 1px 0 white,
+        0 3px 12px #174b7020;
+}
+
+#aquarium-header h1 {
+    margin: 0;
+
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 800;
+    font-style: italic;
+
+    letter-spacing: -2px;
+
+    background: linear-gradient(
+        #9efbff,
+        #29b9d7 40%,
+        #087ba9 60%,
+        #005778
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    filter: drop-shadow(0 2px 1px #ffffff);
+}
+
+#aquarium-header p {
+    margin: 5px 0 0;
+
+    font-size: 12px;
+    letter-spacing: 2px;
+
+    color: #4c91ad;
+
+    text-shadow: 0 1px 0 white;
+}
+
+/* ========================================
+   MAIN AQUARIUM
+   ======================================== */
+
+#aquarium {
+    position: relative;
+    isolation: isolate;
+
+    flex: 1;
+
+    min-height: 180px;
+    margin: 14px;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 35% 0%,
+            #ffffff90,
+            transparent 45%
+        ),
+        linear-gradient(
+            to bottom,
+            var(--water-light),
+            var(--water-middle) 45%,
+            var(--water-dark)
+        );
+
+    border: 3px solid #c9f4ff;
+    border-radius: 18px;
+
+    box-shadow:
+        0 0 0 1px #6caacb,
+        0 8px 25px #165b8035,
+        inset 0 0 50px #002d6260,
+        inset 0 3px 12px #ffffff90;
+
+    transition: background 500ms ease;
+}
+
+/* ========================================
+   ALTERNATIVE ENVIRONMENTS
+   ======================================== */
+
+#aquarium.tropical {
+    --water-light: #c2fff2;
+    --water-middle: #1ac7b7;
+    --water-dark: #005e79;
+}
+
+#aquarium.deep {
+    --water-light: #326aab;
+    --water-middle: #12365c;
+    --water-dark: #030d24;
+}
+
+#aquarium.deep .light-rays {
+    opacity: 0.25;
+}
+
+#aquarium.deep .seabed {
+    filter: brightness(0.5);
+}
+
+#aquarium.deep .plant {
+    filter: brightness(0.65);
+}
+
+#aquarium.deep .fish {
+    filter:
+        brightness(0.85)
+        drop-shadow(0 0 8px #6de8ff60);
+}
+
+/* ========================================
+   AQUARIUM GLASS REFLECTION
+   ======================================== */
+
+#aquarium::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    z-index: 10;
+
+    pointer-events: none;
+
+    background: linear-gradient(
+        125deg,
+        #ffffff25 0%,
+        #ffffff08 25%,
+        transparent 26%,
+        transparent 65%,
+        #ffffff06 66%,
+        transparent 85%
+    );
+
+    border-radius: 14px;
+
+    box-shadow:
+        inset 0 2px 5px #ffffff80,
+        inset 0 -5px 20px #00234540;
+}
+
+/* ========================================
+   WATER SURFACE
+   ======================================== */
+
+#aquarium::before {
+    content: "";
+
+    position: absolute;
+
+    top: -15px;
+    left: -20%;
+
+    width: 140%;
+    height: 45px;
+
+    z-index: 2;
+
+    background:
+        repeating-linear-gradient(
+            110deg,
+            transparent 0px,
+            #ffffff40 25px,
+            transparent 60px
+        ),
+        linear-gradient(
+            to bottom,
+            #ffffff80,
+            transparent
+        );
+
+    border-radius: 45%;
+
+    filter: blur(5px);
+
+    pointer-events: none;
+
+    animation: waterSurface 9s ease-in-out infinite alternate;
+}
+
+@keyframes waterSurface {
+
+    from {
+        transform: translateX(-5%) rotate(-1deg);
+    }
+
+    to {
+        transform: translateX(5%) rotate(1deg);
+    }
+
+}
+
+/* ========================================
+   UNDERWATER SUNLIGHT
+   ======================================== */
+
+.light-rays {
+    position: absolute;
+    inset: 0;
+
+    overflow: hidden;
+
+    z-index: 0;
+
+    pointer-events: none;
+
+    background: radial-gradient(
+        ellipse at 35% 0%,
+        #ffffff65,
+        transparent 70%
+    );
+}
+
+.light-rays::before {
+    content: "";
+
+    position: absolute;
+
+    top: -40%;
+    left: -20%;
+
+    width: 140%;
+    height: 150%;
+
+    background: repeating-conic-gradient(
+        from 160deg at 40% 0%,
+        transparent 0deg 7deg,
+        #ffffff18 8deg 11deg,
+        transparent 12deg 19deg
+    );
+
+    filter: blur(6px);
+
+    transform-origin: 40% 0%;
+
+    animation: lightMovement 12s ease-in-out infinite alternate;
+}
+
+.light-rays::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            ellipse at 20% 25%,
+            #ffffff20,
+            transparent 30%
+        ),
+        radial-gradient(
+            ellipse at 80% 45%,
+            #9effff20,
+            transparent 35%
+        );
+
+    animation: underwaterGlow 7s ease-in-out infinite alternate;
+}
+
+@keyframes lightMovement {
+
+    from {
+        transform: rotate(-8deg);
+        opacity: 0.5;
+    }
+
+    to {
+        transform: rotate(8deg);
+        opacity: 0.9;
+    }
+
+}
+
+@keyframes underwaterGlow {
+
+    from {
+        opacity: 0.4;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+/* ========================================
+   SANDY SEABED
+   ======================================== */
+
+.seabed {
+    position: absolute;
+
+    bottom: 0;
+    left: -5%;
+
+    width: 110%;
+    height: 35px;
+
+    z-index: 1;
+
+    border-radius: 50% 60% 0 0;
+
+    background:
+        radial-gradient(
+            circle,
+            #ad986440 1px,
+            transparent 2px
+        ) 0 0 / 9px 7px,
+
+        radial-gradient(
+            circle,
+            #ffffff40 1px,
+            transparent 2px
+        ) 4px 3px / 12px 10px,
+
+        linear-gradient(
+            to bottom,
+            #fff0c2,
+            #dfc68e 35%,
+            #a18d63
+        );
+
+    box-shadow:
+        inset 0 4px 8px #fff5d780,
+        0 -5px 20px #00374b30;
+}
+
+/* SAND REFLECTIONS */
+
+.seabed::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    border-radius: inherit;
+
+    background: repeating-linear-gradient(
+        115deg,
+        transparent 0px,
+        #ffffff30 15px,
+        transparent 35px
+    );
+
+    animation: sandReflection 10s linear infinite alternate;
+}
+
+@keyframes sandReflection {
+
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: 100px 0;
+    }
+
+}
+
+/* ========================================
+   UNDERWATER PLANTS
+   ======================================== */
+
+.plant {
+    position: absolute;
+
+    bottom: 8px;
+
+    font-size: clamp(45px, 9vw, 100px);
+
+    z-index: 2;
+
+    transform-origin: bottom center;
+
+    animation: sway 4s ease-in-out infinite alternate;
+
+    pointer-events: none;
+    user-select: none;
+
+    filter: drop-shadow(3px 5px 5px #003e4960);
+}
+
+.plant-left {
+    left: 5%;
+}
+
+.plant-right {
+    right: 5%;
+
+    animation-delay: -2s;
+}
+
+@keyframes sway {
+
+    from {
+        transform: rotate(-7deg);
+    }
+
+    to {
+        transform: rotate(7deg);
+    }
+
+}
+
+/* ========================================
+   FISH
+   ======================================== */
+
+.fish {
+    position: absolute;
+
+    font-size: 40px;
+
+    transform: scaleX(-1);
+
+    animation: swim 8s linear infinite;
+
+    z-index: 3;
+
+    user-select: none;
+    pointer-events: none;
+
+    filter: drop-shadow(
+        0 5px 5px #003f6750
+    );
+
+    will-change: left, transform;
+}
+
+@keyframes swim {
+
+    0% {
+        left: -80px;
+        transform: scaleX(-1) translateY(0);
+    }
+
+    25% {
+        transform: scaleX(-1) translateY(-8px);
+    }
+
+    50% {
+        transform: scaleX(-1) translateY(0);
+    }
+
+    75% {
+        transform: scaleX(-1) translateY(8px);
+    }
+
+    100% {
+        left: 100%;
+        transform: scaleX(-1) translateY(0);
+    }
+
+}
+
+/* ========================================
+   REALISTIC GLASS BUBBLES
+   ======================================== */
+
+.bubble {
+    position: absolute;
+
+    bottom: -30px;
+
+    width: 15px;
+    height: 15px;
+
+    z-index: 2;
+
+    border: 1px solid #ffffff90;
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 25% 20%,
+            #ffffffee,
+            transparent 22%
+        ),
+        radial-gradient(
+            circle at 75% 80%,
+            #a8faff80,
+            transparent 35%
+        ),
+        radial-gradient(
+            circle,
+            transparent 50%,
+            #ffffff50 90%
+        );
+
+    box-shadow:
+        inset 0 0 5px #ffffff50,
+        0 0 8px #a7edff30;
+
+    animation: rise 6s linear infinite;
+
+    pointer-events: none;
+}
+
+@keyframes rise {
+
+    0% {
+        bottom: -30px;
+        opacity: 0;
+        transform: translateX(0);
+    }
+
+    15% {
+        opacity: 0.85;
+    }
+
+    35% {
+        transform: translateX(8px);
+    }
+
+    65% {
+        transform: translateX(-8px);
+    }
+
+    85% {
+        opacity: 0.65;
+    }
+
+    100% {
+        bottom: 100%;
+        opacity: 0;
+        transform: translateX(12px);
+    }
+
+}
+
+/* ========================================
+   FISH FOOD
+   ======================================== */
+
+.food {
+    position: absolute;
+
+    top: -10px;
+
+    width: 7px;
+    height: 7px;
+
+    background: radial-gradient(
+        circle at 30% 20%,
+        #ffe6a3,
+        #c99a45,
+        #8e6027
+    );
+
+    border: 1px solid #a77a35;
+    border-radius: 50%;
+
+    box-shadow: 0 1px 3px #61481940;
+
+    animation: sink 5s linear forwards;
+
+    z-index: 4;
+
+    pointer-events: none;
+}
+
+@keyframes sink {
+
+    from {
+        top: -10px;
+        opacity: 1;
+    }
+
+    to {
+        top: 100%;
+        opacity: 0;
+    }
+
+}
+
+/* ========================================
+   AQUARIUM CONTROL PANEL
+   ======================================== */
+
+#aquarium-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+
+    gap: 8px;
+
+    margin: 0 14px 12px;
+    padding: 12px;
+
+    background: linear-gradient(
+        to bottom,
+        #ffffffb0,
+        #c1e6f680
+    );
+
+    border: 1px solid #ffffff;
+    border-radius: 12px;
+
+    box-shadow:
+        inset 0 1px 3px white,
+        0 4px 12px #296b8c20;
+}
+
+#aquarium-controls button,
+#aquarium-controls select {
+    position: relative;
+
+    min-height: 34px;
+
+    padding: 7px 14px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+
+    color: #245e80;
+
+    border: 1px solid #80afcb;
+    border-radius: 7px;
+
+    background: linear-gradient(
+        to bottom,
+        #ffffff 0%,
+        #e0f6ff 45%,
+        #9bd0ed 48%,
+        #c5ebff 100%
+    );
+
+    box-shadow:
+        inset 0 1px 3px white,
+        0 2px 5px #245e8020;
+
+    text-shadow: 0 1px 0 #ffffff90;
+
+    cursor: pointer;
+
+    transition: 180ms ease;
+}
+
+#aquarium-controls button:hover:not(:disabled),
+#aquarium-controls select:hover {
+    background: linear-gradient(
+        #ffffff,
+        #c5f5ff 45%,
+        #64bfea 48%,
+        #a9e9ff
+    );
+
+    border-color: #36a8dc;
+
+    box-shadow:
+        inset 0 1px 3px white,
+        0 0 12px #75d9ff90;
+
+    transform: translateY(-1px);
+}
+
+#aquarium-controls button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+#aquarium-controls button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* ========================================
+   INDIVIDUAL BUTTON COLOURS
+   ======================================== */
+
+#aquarium-controls #feed-button {
+    background: linear-gradient(
+        #f5ffdb,
+        #c8ed96 45%,
+        #83bb43 48%,
+        #b1df78
+    );
+
+    color: #416b20;
+
+    border-color: #8db35e;
+}
+
+#aquarium-controls #add-fish-button {
+    color: #087ca5;
+}
+
+#aquarium-controls #remove-fish-button {
+    color: #916128;
+
+    background: linear-gradient(
+        #fffaf0,
+        #ffe6b9 45%,
+        #edbc78 48%,
+        #ffe1ac
+    );
+
+    border-color: #cfa46e;
+}
+
+#aquarium-controls #reset-button {
+    color: #a04646;
+
+    background: linear-gradient(
+        #fff5f5,
+        #ffd6d6 45%,
+        #e99d9d 48%,
+        #ffd0d0
+    );
+
+    border-color: #ce9696;
+}
+
+#aquarium-controls button:not(:disabled):hover {
+    filter: brightness(1.08);
+}
+
+/* ========================================
+   STATUS BAR
+   ======================================== */
+
+#aquarium-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 10px 16px;
+
+    font-size: 11px;
+
+    background: linear-gradient(
+        #f1fcff,
+        #b6dceb
+    );
+
+    border-top: 1px solid #83adc7;
+
+    box-shadow: inset 0 1px 0 white;
+}
+
+#fish-count {
+    padding: 5px 12px;
+
+    color: #267b9d;
+    font-weight: 600;
+
+    background: #ffffff70;
+
+    border: 1px solid #ffffff;
+    border-radius: 20px;
+
+    box-shadow: inset 0 1px 3px #387da015;
+}
+
+#fish-count::before {
+    content: "🐠 ";
+}
+
+#status-message {
+    color: #4e879d;
+}
+
+#status-message::before {
+    content: "● ";
+
+    color: #68b344;
+}
+
+/* ========================================
+   ACCESSIBILITY
+   ======================================== */
+
+button:focus-visible,
+select:focus-visible {
+    outline: 2px solid #168ac8;
+    outline-offset: 3px;
+}
+
+::selection {
+    background: #a4e7ff;
+    color: #174d73;
+}
+
+/* ========================================
+   RESPONSIVE LAYOUT
+   ======================================== */
+
+@media (max-width: 500px) {
+
+    #aquarium-header {
+        padding: 12px;
+    }
+
+    #aquarium-header p {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    #aquarium {
+        margin: 8px;
+        border-radius: 12px;
+    }
+
+    #aquarium-controls {
+        margin: 0 8px 8px;
+        padding: 8px;
+        gap: 5px;
+    }
+
+    #aquarium-controls button,
+    #aquarium-controls select {
+        padding: 6px 9px;
+        font-size: 11px;
+    }
+
+    #aquarium-status {
+        padding: 7px 10px;
+    }
+
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .fish,
+    .plant,
+    .light-rays::before,
+    .light-rays::after,
+    .seabed::after,
+    #aquarium::before {
+        animation-play-state: paused;
+    }
+
+    .fish {
+        left: 40%;
+    }
+
+    .bubble {
+        visibility: hidden;
+    }
+
+    button,
+    select {
+        transition: none !important;
+    }
+
+}

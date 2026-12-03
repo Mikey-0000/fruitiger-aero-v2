@@ -1,0 +1,362 @@
+// Aero Net website database
+
+const websites = [
+    {
+        title: "Aero Music",
+        url: "aero://music",
+        description: "Discover music and explore your favourite albums.",
+        icon: "🎵",
+        file: "sites/music/index.html"
+    },
+    {
+        title: "Aqua World",
+        url: "aero://aquarium",
+        description: "Explore a peaceful interactive underwater world.",
+        icon: "🐠",
+        file: "sites/aquarium/index.html"
+    },
+    {
+    title: "Aero Social",
+    url: "aero://social",
+    description: "Connect with friends and explore community profiles.",
+    icon: "👥",
+    file: "sites/social/index.html"
+},
+    {
+    title: "Aero Games",
+    url: "aero://games",
+    description: "Play nostalgic browser games and compete for high scores.",
+    icon: "🎮",
+    file: "sites/games/index.html"
+},
+];
+
+// HTML elements
+
+const searchInput = document.getElementById("search-input");
+const searchButton = document.getElementById("search-button");
+const homepage = document.getElementById("homepage");
+const addressBar = document.getElementById("address-bar");
+const searchResults = document.getElementById("search-results");
+const websiteContent = document.getElementById("website-content");
+
+// Browser controls
+
+const homeButton = document.getElementById("home-button");
+const refreshButton = document.getElementById("refresh-button");
+const backButton = document.getElementById("back-button");
+const forwardButton = document.getElementById("forward-button");
+const goButton = document.getElementById("go-button");
+
+// Browser history
+
+let browserHistory = ["aero://home"];
+let historyIndex = 0;
+
+// Update navigation buttons
+
+function updateNavigation() {
+
+    backButton.disabled = historyIndex === 0;
+
+    forwardButton.disabled =
+        historyIndex === browserHistory.length - 1;
+
+}
+
+// Record browser history
+
+function addToHistory(url) {
+
+    if (browserHistory[historyIndex] === url) return;
+
+    browserHistory = browserHistory.slice(0, historyIndex + 1);
+
+    browserHistory.push(url);
+
+    historyIndex = browserHistory.length - 1;
+
+    updateNavigation();
+
+}
+
+// Search engine
+
+function searchWebsites(recordHistory = true) {
+
+    const query = searchInput.value.toLowerCase().trim();
+
+    if (query === "") return;
+
+    homepage.style.display = "flex";
+    homepage.classList.add("search-mode");
+
+    websiteContent.hidden = true;
+
+    addressBar.value =
+        `aero://search?q=${encodeURIComponent(query)}`;
+
+    if (recordHistory) {
+        addToHistory(addressBar.value);
+    }
+
+    const results = websites.filter(website =>
+        website.title.toLowerCase().includes(query) ||
+        website.description.toLowerCase().includes(query) ||
+        website.url.toLowerCase().includes(query)
+    );
+
+    searchResults.innerHTML = "";
+
+    // No results found
+
+    if (results.length === 0) {
+
+        searchResults.innerHTML = "<p>No results found.</p>";
+
+        window.scrollTo(0, 0);
+
+        return;
+
+    }
+
+    // Generate clickable search results
+
+    results.forEach(website => {
+
+        const result = document.createElement("div");
+
+        result.className = "search-result";
+
+        result.innerHTML = `
+            <h3>
+                <a href="${website.url}">
+                    ${website.title}
+                </a>
+            </h3>
+            <span>${website.url}</span>
+            <p>${website.description}</p>
+        `;
+
+        result.querySelector("a").addEventListener("click", (e) => {
+
+            e.preventDefault();
+
+            openWebsite(website.url);
+
+        });
+
+        searchResults.appendChild(result);
+
+    });
+
+    window.scrollTo(0, 0);
+
+}
+
+// Return to homepage
+
+function goHome(recordHistory = true) {
+
+    addressBar.value = "aero://home";
+
+    homepage.style.display = "flex";
+    homepage.classList.remove("search-mode");
+
+    websiteContent.hidden = true;
+
+    searchInput.value = "";
+
+    searchResults.innerHTML = "";
+
+    if (recordHistory) {
+        addToHistory(addressBar.value);
+    }
+
+    window.scrollTo(0, 0);
+
+}
+
+// Open individual websites
+
+function openWebsite(url, recordHistory = true) {
+
+    const website = websites.find(site => site.url === url);
+
+    if (!website) return;
+
+    addressBar.value = url;
+
+    if (recordHistory) {
+        addToHistory(url);
+    }
+
+    homepage.style.display = "none";
+
+    searchResults.innerHTML = "";
+
+    websiteContent.hidden = false;
+    if (website.file) {
+
+    websiteContent.innerHTML = `
+        <iframe
+            src="${website.file}"
+            title="${website.title}"
+            class="site-frame">
+        </iframe>
+    `;
+
+    window.scrollTo(0, 0);
+
+    return;
+}
+    websiteContent.innerHTML = `
+        <h1>${website.title}</h1>
+
+        <p>${website.description}</p>
+
+        <div class="under-construction">
+            <h2>Website under construction</h2>
+            <p>Coming soon to Aero Net.</p>
+        </div>
+    `;
+
+    window.scrollTo(0, 0);
+
+}
+
+// Navigate to an internal address
+
+function navigateTo(url, recordHistory = false) {
+
+    if (url === "aero://home") {
+
+        goHome(recordHistory);
+
+    } else if (url.startsWith("aero://search?")) {
+
+        const params = new URLSearchParams(url.split("?")[1]);
+
+        searchInput.value = params.get("q") || "";
+
+        searchWebsites(recordHistory);
+
+    } else {
+
+        openWebsite(url, recordHistory);
+
+    }
+
+}
+
+// Address bar navigation
+
+function openAddress() {
+
+    const url = addressBar.value.trim();
+
+    if (url === "") return;
+
+    if (
+        url === "aero://home" ||
+        url.startsWith("aero://search?") ||
+        websites.some(site => site.url === url)
+    ) {
+
+        navigateTo(url, true);
+
+    } else {
+
+        searchInput.value = url;
+
+        searchWebsites();
+
+    }
+
+}
+
+// Search button
+
+searchButton.addEventListener("click", () => {
+
+    searchWebsites();
+
+});
+
+// Search using Enter
+
+searchInput.addEventListener("keydown", (e) => {
+
+    if (e.key === "Enter") {
+        searchWebsites();
+    }
+
+});
+
+// Home button
+
+homeButton.addEventListener("click", () => {
+
+    goHome();
+
+});
+
+// Back button
+
+backButton.addEventListener("click", () => {
+
+    if (historyIndex > 0) {
+
+        historyIndex--;
+
+        navigateTo(browserHistory[historyIndex]);
+
+        updateNavigation();
+
+    }
+
+});
+
+// Forward button
+
+forwardButton.addEventListener("click", () => {
+
+    if (historyIndex < browserHistory.length - 1) {
+
+        historyIndex++;
+
+        navigateTo(browserHistory[historyIndex]);
+
+        updateNavigation();
+
+    }
+
+});
+
+// Refresh button
+
+refreshButton.addEventListener("click", () => {
+
+    navigateTo(browserHistory[historyIndex]);
+
+});
+
+// Go button
+
+goButton.addEventListener("click", openAddress);
+
+// Address bar Enter key
+
+addressBar.addEventListener("keydown", (e) => {
+
+    if (e.key === "Enter") {
+        openAddress();
+    }
+
+});
+
+// Initialise Aero Net
+
+goHome(false);
+
+updateNavigation();

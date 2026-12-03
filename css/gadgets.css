@@ -1,0 +1,1005 @@
+
+/* ========================================
+   AERO DESKTOP GADGETS
+   Created by Mikey0000
+   ======================================== */
+
+#gadget-sidebar[hidden],
+#gadget-gallery[hidden],
+#show-gadgets-button[hidden] {
+    display: none !important;
+}
+
+/* SIDEBAR */
+
+#gadget-sidebar {
+    position: absolute;
+
+    top: 145px;
+    right: 22px;
+
+    width: 220px;
+    max-height: calc(100% - 225px);
+
+    padding: 10px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    background: linear-gradient(
+        145deg,
+        #ffffff25,
+        #ffffff08
+    );
+
+    border: 1px solid #ffffff60;
+    border-radius: 15px;
+
+    backdrop-filter: blur(12px);
+
+    box-shadow:
+        inset 0 1px 2px #ffffff50,
+        0 5px 25px #00334d25;
+
+    z-index: 3;
+
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff60 transparent;
+}
+
+/* SIDEBAR TOOLBAR */
+
+#gadget-toolbar {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+
+    margin-bottom: 12px;
+    padding: 4px;
+
+    color: white;
+
+    font-size: 11px;
+
+    text-shadow: 0 2px 4px #00000060;
+}
+
+#gadget-toolbar span {
+    flex: 1;
+
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+#gadget-toolbar button,
+.gadget-close,
+.gadget-drag {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 23px;
+    height: 23px;
+
+    padding: 0;
+
+    color: white;
+
+    background: linear-gradient(
+        #ffffff40,
+        #ffffff10
+    );
+
+    border: 1px solid #ffffff60;
+    border-radius: 5px;
+
+    cursor: pointer;
+
+    transition: 180ms ease;
+}
+
+#gadget-toolbar button:hover,
+.gadget-drag:hover {
+    background: #ffffff70;
+
+    box-shadow: 0 0 10px #ffffff60;
+}
+
+.gadget-close:hover {
+    background: #df5151;
+}
+
+#gadget-container {
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+}
+
+/* ========================================
+   INDIVIDUAL GADGETS
+   ======================================== */
+
+.aero-gadget {
+    position: relative;
+
+    width: 100%;
+
+    padding: 12px;
+
+    overflow: hidden;
+
+    color: white;
+
+    background: linear-gradient(
+        145deg,
+        #ffffff35,
+        #ffffff10
+    );
+
+    border: 1px solid #ffffff80;
+    border-radius: 12px;
+
+    backdrop-filter: blur(15px);
+
+    box-shadow:
+        inset 0 1px 2px #ffffff60,
+        0 5px 15px #00334d30;
+
+    text-shadow: 0 1px 3px #00334d60;
+
+    animation: gadgetAppear 350ms ease;
+}
+
+@keyframes gadgetAppear {
+
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+}
+
+.gadget-heading {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+
+    margin-bottom: 12px;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    letter-spacing: 1px;
+}
+
+.gadget-heading > span {
+    flex: 1;
+}
+
+.gadget-drag {
+    cursor: grab;
+    touch-action: none;
+}
+
+.gadget-drag:active {
+    cursor: grabbing;
+}
+
+.aero-gadget.detached {
+    position: absolute;
+
+    width: 200px;
+
+    z-index: 5;
+}
+
+.aero-gadget.dragging {
+    opacity: 0.9;
+
+    user-select: none;
+
+    box-shadow: 0 15px 35px #00000050;
+}
+
+/* ========================================
+   ANALOGUE CLOCK
+   ======================================== */
+
+.clock-face {
+    position: relative;
+
+    width: 150px;
+    height: 150px;
+
+    margin: 5px auto 10px;
+
+    background: radial-gradient(
+        circle at 35% 25%,
+        #ffffff,
+        #edf8ff 65%,
+        #b2d5e9
+    );
+
+    border: 7px solid #3d596d;
+    border-radius: 50%;
+
+    box-shadow:
+        inset 0 0 12px #00000040,
+        0 0 0 2px #ffffff90,
+        0 6px 12px #00000040;
+}
+
+.clock-number {
+    position: absolute;
+
+    transform: translate(-50%, -50%);
+
+    color: #34566d;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    text-shadow: none;
+}
+
+.clock-hand {
+    position: absolute;
+
+    bottom: 50%;
+    left: 50%;
+
+    border-radius: 5px;
+
+    transform-origin: bottom center;
+}
+
+.hour-hand {
+    width: 5px;
+    height: 31px;
+
+    background: #23465e;
+}
+
+.minute-hand {
+    width: 3px;
+    height: 46px;
+
+    background: #23465e;
+}
+
+.second-hand {
+    width: 2px;
+    height: 53px;
+
+    background: #e35c5c;
+}
+
+.clock-centre {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 9px;
+    height: 9px;
+
+    transform: translate(-50%, -50%);
+
+    background: #34566d;
+
+    border: 1px solid white;
+    border-radius: 50%;
+}
+
+.clock-reflection {
+    position: absolute;
+
+    inset: 3px 5px 50%;
+
+    background: linear-gradient(
+        #ffffff70,
+        transparent
+    );
+
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+.clock-caption {
+    text-align: center;
+
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+/* ========================================
+   CALENDAR
+   ======================================== */
+
+.calendar-gadget {
+    background: linear-gradient(
+        #ffffff,
+        #e1eff8
+    );
+
+    color: #34566d;
+
+    text-shadow: none;
+}
+
+.calendar-gadget .gadget-heading {
+    color: #34566d;
+}
+
+.calendar-gadget .gadget-close,
+.calendar-gadget .gadget-drag {
+    color: #34566d;
+
+    border-color: #a6c4d5;
+}
+
+.calendar-month {
+    margin-bottom: 12px;
+    padding: 9px;
+
+    color: white;
+
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+
+    background: linear-gradient(
+        #ef8888,
+        #c94d4d
+    );
+
+    border-radius: 6px;
+}
+
+.calendar-grid {
+    display: grid;
+
+    grid-template-columns: repeat(7, 1fr);
+
+    gap: 3px;
+
+    text-align: center;
+
+    font-size: 10px;
+}
+
+.calendar-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 21px;
+
+    border-radius: 4px;
+}
+
+.calendar-weekday {
+    font-weight: bold;
+    color: #7894a5;
+}
+
+.calendar-today {
+    color: white;
+
+    font-weight: bold;
+
+    background: linear-gradient(
+        #9bce58,
+        #5a982c
+    );
+
+    box-shadow: 0 2px 4px #00000020;
+}
+
+/* ========================================
+   WEATHER
+   ======================================== */
+
+.weather-gadget {
+    background:
+        radial-gradient(
+            circle at 80% 20%,
+            #ffffff60,
+            transparent 40%
+        ),
+        linear-gradient(
+            145deg,
+            #3eabd9,
+            #80d8f5
+        );
+}
+
+.weather-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+}
+
+.weather-icon {
+    font-size: 55px;
+
+    filter: drop-shadow(
+        0 0 10px #fff6b0
+    );
+
+    animation: weatherGlow 4s ease-in-out infinite;
+}
+
+@keyframes weatherGlow {
+
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.08);
+    }
+
+}
+
+.weather-temperature {
+    font-size: 34px;
+    font-weight: 300;
+}
+
+.weather-location {
+    margin-top: 8px;
+
+    text-align: center;
+
+    font-size: 13px;
+}
+
+.weather-description {
+    margin-top: 5px;
+
+    text-align: center;
+
+    font-size: 11px;
+
+    opacity: 0.85;
+}
+
+.weather-demo {
+    margin-top: 10px;
+
+    text-align: center;
+
+    font-size: 9px;
+
+    opacity: 0.7;
+}
+
+/* ========================================
+   SYSTEM MONITOR
+   ======================================== */
+
+.monitor-gadget {
+    background: linear-gradient(
+        #29475c,
+        #102535
+    );
+}
+
+.monitor-label {
+    display: flex;
+    justify-content: space-between;
+
+    gap: 5px;
+
+    margin: 12px 0 6px;
+
+    font-family: Consolas, monospace;
+    font-size: 10px;
+
+    color: #d5f5ff;
+}
+
+.monitor-track {
+    height: 10px;
+
+    overflow: hidden;
+
+    background: #06141f;
+
+    border: 1px solid #54778d;
+    border-radius: 6px;
+}
+
+.monitor-fill {
+    width: 0%;
+    height: 100%;
+
+    background: linear-gradient(
+        #c5ff91,
+        #5bb43d
+    );
+
+    border-radius: 5px;
+
+    box-shadow: 0 0 10px #9bff66;
+
+    transition: width 500ms ease;
+}
+
+.monitor-info {
+    margin-top: 14px;
+
+    font-family: Consolas, monospace;
+    font-size: 10px;
+
+    line-height: 1.8;
+
+    color: #a8c8d8;
+}
+
+/* ========================================
+   STICKY NOTES
+   ======================================== */
+
+.notes-gadget {
+    color: #665526;
+
+    background: linear-gradient(
+        #fff5b0,
+        #ffe78b
+    );
+
+    border-color: #e2cd78;
+
+    text-shadow: none;
+}
+
+.notes-gadget .gadget-close,
+.notes-gadget .gadget-drag {
+    color: #665526;
+
+    border-color: #cbb568;
+}
+
+.gadget-notes {
+    display: block;
+
+    width: 100%;
+    height: 125px;
+
+    padding: 0 4px;
+
+    resize: vertical;
+
+    color: #665526;
+
+    font-family: "Segoe UI", sans-serif;
+    font-size: 12px;
+    line-height: 24px;
+
+    background: repeating-linear-gradient(
+        transparent,
+        transparent 23px,
+        #bca45440 23px,
+        #bca45440 24px
+    );
+
+    border: none;
+    outline: none;
+}
+
+.notes-status {
+    margin-top: 8px;
+
+    text-align: right;
+
+    font-size: 9px;
+
+    opacity: 0.7;
+}
+
+/* ========================================
+   PHOTO SLIDESHOW
+   ======================================== */
+
+.photo-gadget {
+    background: linear-gradient(
+        #ffffff,
+        #d9edf8
+    );
+
+    color: #34566d;
+
+    text-shadow: none;
+}
+
+.photo-gadget .gadget-close,
+.photo-gadget .gadget-drag {
+    color: #34566d;
+
+    border-color: #a6c4d5;
+}
+
+.gadget-photo {
+    display: block;
+
+    width: 100%;
+    height: 110px;
+
+    object-fit: cover;
+
+    border: 3px solid white;
+    border-radius: 6px;
+
+    box-shadow: 0 3px 8px #00000030;
+}
+
+.photo-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: 10px;
+
+    font-size: 10px;
+}
+
+.photo-controls button {
+    padding: 4px 10px;
+
+    color: #34566d;
+
+    background: linear-gradient(
+        white,
+        #b9ddeb
+    );
+
+    border: 1px solid #9bbdce;
+    border-radius: 5px;
+
+    cursor: pointer;
+}
+
+.photo-controls button:hover {
+    background: #c8f1ff;
+}
+
+/* ========================================
+   DIGITAL CLOCK
+   ======================================== */
+
+.digital-gadget {
+    background: linear-gradient(
+        #29475c,
+        #0c1d2c
+    );
+}
+
+.digital-time {
+    text-align: center;
+
+    font-family: Consolas, monospace;
+    font-size: 29px;
+
+    letter-spacing: -1px;
+
+    color: #a9f780;
+
+    text-shadow: 0 0 12px #a9f78070;
+}
+
+.digital-date {
+    margin-top: 8px;
+
+    text-align: center;
+
+    font-size: 11px;
+
+    color: #d5f5ff;
+}
+
+.digital-uptime {
+    margin-top: 12px;
+    padding-top: 10px;
+
+    text-align: center;
+
+    font-family: Consolas, monospace;
+    font-size: 10px;
+
+    color: #8eb8ca;
+
+    border-top: 1px solid #ffffff20;
+}
+
+/* ========================================
+   SHOW SIDEBAR BUTTON
+   ======================================== */
+
+#show-gadgets-button {
+    position: absolute;
+
+    top: 145px;
+    right: 22px;
+
+    width: 40px;
+    height: 40px;
+
+    color: white;
+
+    font-size: 22px;
+
+    background: linear-gradient(
+        #ffffff50,
+        #ffffff15
+    );
+
+    border: 1px solid #ffffff80;
+    border-radius: 10px;
+
+    backdrop-filter: blur(12px);
+
+    cursor: pointer;
+
+    z-index: 3;
+}
+
+/* ========================================
+   GADGET GALLERY
+   ======================================== */
+
+#gadget-gallery {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: min(540px, 92%);
+    max-height: 75%;
+
+    padding: 18px;
+
+    overflow-y: auto;
+
+    color: #245675;
+
+    background: linear-gradient(
+        #ffffff,
+        #d8effb
+    );
+
+    border: 2px solid #ffffff;
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 0 0 1px #6eaacb,
+        0 20px 60px #00334d60;
+
+    z-index: 900;
+}
+
+.gallery-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.gallery-header h2 {
+    margin: 0;
+
+    font-size: 23px;
+    font-weight: 400;
+}
+
+.gallery-header button {
+    width: 35px;
+    height: 28px;
+
+    color: white;
+
+    font-size: 20px;
+
+    background: linear-gradient(
+        #f58c8c,
+        #c84a4a
+    );
+
+    border: 1px solid #bd5555;
+    border-radius: 5px;
+
+    cursor: pointer;
+}
+
+#gadget-gallery > p {
+    font-size: 12px;
+    color: #6a8b9f;
+}
+
+#gadget-gallery-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(130px, 1fr));
+
+    gap: 12px;
+
+    margin-top: 20px;
+}
+
+.gallery-gadget {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 115px;
+
+    padding: 12px;
+
+    color: #245675;
+
+    font-family: inherit;
+
+    background: linear-gradient(
+        white,
+        #e3f4ff
+    );
+
+    border: 1px solid #9fc6db;
+    border-radius: 8px;
+
+    box-shadow: 0 3px 8px #00000010;
+
+    cursor: pointer;
+
+    transition: 180ms ease;
+}
+
+.gallery-gadget:hover:not(:disabled) {
+    transform: translateY(-3px);
+
+    border-color: #4eb3e5;
+
+    box-shadow: 0 0 15px #72d7ff70;
+}
+
+.gallery-gadget:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.gallery-icon {
+    font-size: 38px;
+}
+
+.gallery-name {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.gallery-action {
+    font-size: 10px;
+    color: #689a46;
+}
+
+.gallery-footer {
+    margin-top: 20px;
+    padding-top: 12px;
+
+    text-align: right;
+
+    font-size: 10px;
+
+    color: #7894a5;
+
+    border-top: 1px solid #b8d7e8;
+}
+
+/* ACCESSIBILITY */
+
+#gadget-sidebar button:focus-visible,
+.aero-gadget button:focus-visible,
+#gadget-gallery button:focus-visible,
+#show-gadgets-button:focus-visible,
+.gadget-notes:focus-visible {
+    outline: 2px solid #168fc7;
+    outline-offset: 3px;
+}
+
+/* SMALLER SCREENS */
+
+@media (max-width: 700px) {
+
+    #gadget-sidebar {
+        top: 105px;
+        right: 10px;
+
+        width: 190px;
+
+        max-height: calc(100% - 185px);
+    }
+
+    #show-gadgets-button {
+        top: 105px;
+        right: 10px;
+    }
+
+    .clock-face {
+        width: 135px;
+        height: 135px;
+    }
+
+    .digital-time {
+        font-size: 24px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .aero-gadget,
+    .aero-gadget *,
+    .gallery-gadget {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
+/* Sidebar layout improvements */
+
+#gadget-sidebar {
+    top: 145px;
+    bottom: 85px;
+    right: 22px;
+
+    max-height: none;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+#gadget-toolbar {
+    flex-shrink: 0;
+
+    padding: 8px;
+
+    background: #174d7040;
+    border-radius: 8px;
+}
+
+#gadget-container {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding: 3px;
+}
+
+#gadget-container .aero-gadget {
+    flex-shrink: 0;
+}
+
+#gadget-sidebar[hidden] {
+    display: none !important;
+}

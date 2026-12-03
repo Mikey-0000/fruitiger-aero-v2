@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Aero Media Player</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="player-header">
+
+        <div class="branding">
+            <span class="player-logo">▶</span>
+            <span>Aero Media Player</span>
+        </div>
+
+        <span class="version">Version 1.0</span>
+
+    </header>
+
+    <nav class="navigation">
+
+        <button id="library-button" class="active">Library</button>
+        <button id="now-playing-button">Now Playing</button>
+        <button id="playlist-button">Playlist</button>
+        <button id="import-button">Import Music</button>
+
+        <input type="file" id="music-import" accept="audio/*" multiple hidden>
+
+    </nav>
+
+    <main class="player-layout">
+
+        <aside class="sidebar">
+
+            <h3>Library</h3>
+
+            <button id="all-music">🎵 All Music</button>
+            <button id="favourites-button">⭐ Favourites</button>
+            <button id="sidebar-playlist">📋 My Playlist</button>
+
+            <h3>Information</h3>
+
+            <p id="library-count">0 songs</p>
+
+            <p>Personal Media Library</p>
+
+        </aside>
+
+        <section class="main-content">
+
+            <section id="library-view">
+
+                <div class="section-heading">
+
+                    <h2 id="library-title">Music Library</h2>
+
+                    <input
+                        type="search"
+                        id="search-input"
+                        placeholder="Search music..."
+                    >
+
+                </div>
+
+                <div id="song-list"></div>
+
+            </section>
+
+            <section id="visualiser-view" hidden>
+
+                <div class="visualiser-heading">
+
+                    <h2>Now Playing</h2>
+
+                    <button id="fullscreen-button">Full Screen</button>
+
+                </div>
+
+                <div id="visualiser-container">
+
+                    <canvas id="visualiser"></canvas>
+
+                    <div class="visualiser-info">
+
+                        <img id="visualiser-cover" alt="Album artwork">
+
+                        <h2 id="visualiser-title">Select a song</h2>
+
+                        <p id="visualiser-artist"></p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+        <aside class="now-playing">
+
+            <h3>Now Playing</h3>
+
+            <img id="album-cover" alt="Album artwork">
+
+            <h2 id="song-title">Select a song</h2>
+
+            <p id="song-artist">Aero Media Player</p>
+
+            <button id="favourite-button">☆ Add to Favourites</button>
+
+            <button id="add-playlist-button">+ Add to Playlist</button>
+
+            <div id="playback-status">Ready</div>
+
+        </aside>
+
+    </main>
+
+    <footer class="playback-panel">
+
+        <div class="progress-container">
+
+            <span id="current-time">0:00</span>
+
+            <input
+                type="range"
+                id="progress-bar"
+                min="0"
+                max="100"
+                value="0"
+                step="0.1"
+                aria-label="Playback position"
+            >
+
+            <span id="duration">0:00</span>
+
+        </div>
+
+        <div class="controls">
+
+            <button id="shuffle-button" title="Shuffle">⤨</button>
+
+            <button id="previous-button" title="Previous">⏮</button>
+
+            <button id="play-button" title="Play">▶</button>
+
+            <button id="next-button" title="Next">⏭</button>
+
+            <button id="repeat-button" title="Repeat">↻</button>
+
+            <div class="volume-control">
+
+                <button id="mute-button">🔊</button>
+
+                <input
+                    type="range"
+                    id="volume-slider"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.7"
+                    aria-label="Volume"
+                >
+
+            </div>
+
+        </div>
+
+    </footer>
+
+    <audio id="audio-player" preload="metadata"></audio>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
