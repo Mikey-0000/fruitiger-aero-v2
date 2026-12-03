@@ -129,6 +129,50 @@
 
     APPS.forEach(build);
 
+    /* Default desktop icons: only for installs that had no desktop layout yet (fresh installs and new users) */
+
+    (() => {
+
+        const FLAG = "aeroDesktopAppsV1";
+
+        try {
+
+            if (!localStorage.getItem(FLAG) && !localStorage.getItem("aeroIconLayoutV1")) localStorage.setItem(FLAG, "1");
+
+            if (!localStorage.getItem(FLAG)) return;
+
+        } catch { return; }
+
+        const box = document.getElementById("desktop-icons");
+
+        if (!box) return;
+
+        [["tube", "▶️", "Aero Tube"], ["games", "🎮", "Games"], ["notepad", "📝", "Notepad"], ["notes", "📓", "Notebook"], ["calendar", "📅", "Calendar"], ["weather", "⛅", "Weather"]].forEach(([id, emoji, label]) => {
+
+            if (document.getElementById(`${id}-icon`)) return;
+
+            const icon = document.createElement("button");
+
+            icon.className = "desktop-icon";
+
+            icon.id = `${id}-icon`;
+
+            icon.innerHTML = `<span class="emoji-glyph" aria-hidden="true"></span><span class="icon-label"></span>`;
+
+            icon.children[0].textContent = emoji;
+
+            icon.children[1].textContent = label;
+
+            icon.addEventListener("dblclick", () => { typeof openApplication === "function" && openApplication(id); });
+
+            icon.addEventListener("keydown", event => { if (event.key === "Enter") icon.dispatchEvent(new MouseEvent("dblclick")); });
+
+            box.appendChild(icon);
+
+        });
+
+    })();
+
     /* ====================================
        PUBLIC API
        ==================================== */
