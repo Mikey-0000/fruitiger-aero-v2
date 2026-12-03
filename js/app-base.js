@@ -80,3 +80,45 @@
         if (copy.defaultPrevented) e.preventDefault();
     }, true);
 })();
+
+// v2.6.5: draw a small picture of this app for the taskbar preview and window switcher
+(() => {
+    if (parent === window) return;
+    const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    function cssText() {
+        let out = "";
+        for (const sheet of document.styleSheets) { try { for (const rule of sheet.cssRules) out += rule.cssText + "\n"; } catch { /* cross-origin sheet */ } }
+        return out;
+    }
+    function snapshot(width) {
+        return new Promise(resolve => {
+            try {
+                const W = Math.max(200, innerWidth), H = Math.max(150, innerHeight);
+                const clone = document.documentElement.cloneNode(true);
+                const live = document.documentElement.querySelectorAll("canvas"), copy = clone.querySelectorAll("canvas");
+                copy.forEach((c, i) => { try { const img = document.createElement("img"); img.setAttribute("src", live[i].toDataURL("image/png")); img.setAttribute("style", `width:${live[i].clientWidth}px;height:${live[i].clientHeight}px;${c.getAttribute("style") || ""}`); c.replaceWith(img); } catch { /* tainted */ } });
+                const liveF = document.querySelectorAll("input,textarea,select"), copyF = clone.querySelectorAll("input,textarea,select");
+                copyF.forEach((f, i) => { const v = liveF[i].value; if (f.tagName === "TEXTAREA") f.textContent = v; else if (f.tagName === "SELECT") { [...f.options].forEach((o, j) => { if (j === liveF[i].selectedIndex) o.setAttribute("selected", ""); else o.removeAttribute("selected"); }); } else { f.setAttribute("value", v); if (liveF[i].checked) f.setAttribute("checked", ""); } });
+                clone.querySelectorAll("script,iframe,link,audio,video").forEach(n => n.remove());
+                const style = document.createElement("style"); style.textContent = cssText(); (clone.querySelector("head") || clone).appendChild(style);
+                clone.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+                const xml = new XMLSerializer().serializeToString(clone);
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="100%" height="100%">${xml}</foreignObject></svg>`;
+                const img = new Image();
+                img.onload = () => { try { const c = document.createElement("canvas"); c.width = width; c.height = Math.round(width * H / W); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); resolve(c.toDataURL("image/jpeg", 0.7)); } catch { resolve(null); } };
+                img.onerror = () => resolve(null);
+                img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+            } catch { resolve(null); }
+        });
+    }
+    addEventListener("message", async e => {
+        if (e.origin !== location.origin || e.data?.aero !== "snapshot-request") return;
+        const url = await snapshot(Math.min(480, +e.data.width || 320));
+        try { e.source.postMessage({ aero: "snapshot", id: e.data.id, url }, location.origin); } catch { /* gone */ }
+    });
+})();
+/* clipboard history: tell the shell what was copied */
+(() => {
+    const grab = () => { try { const a = document.activeElement; let t = ""; if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && typeof a.selectionStart === "number") t = a.value.slice(a.selectionStart, a.selectionEnd); if (!t) t = String(getSelection()); if (t && t.trim()) parent.postMessage({ aero: "clip", text: t.slice(0, 2000) }, location.origin); } catch { /* ignore */ } };
+    document.addEventListener("copy", grab, true); document.addEventListener("cut", grab, true);
+})();

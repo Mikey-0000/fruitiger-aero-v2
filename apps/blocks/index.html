@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Block Builder</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#123f5c;background:#0b2a44;overflow:hidden}
+body{display:flex;flex-direction:column}
+.bar{display:flex;gap:8px;align-items:center;padding:6px 10px;background:linear-gradient(#e6f6ff,#c8e5f6);border-bottom:1px solid #9cc4dc;flex-wrap:wrap}
+.btn{padding:4px 11px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}
+.sw{width:22px;height:22px;border-radius:5px;border:2px solid #fff;box-shadow:0 0 0 1px #5d96b8;cursor:pointer;padding:0}.sw.on{box-shadow:0 0 0 3px #1478c0}
+#stage{flex:1;min-height:0;position:relative}canvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.hint{position:absolute;left:10px;bottom:8px;color:#9fd8f5;font-size:11px;pointer-events:none;text-shadow:0 1px 2px #000}
+</style></head><body>
+<div class="bar"><span id="sws" style="display:flex;gap:5px"></span><button class="btn" id="rot" title="Rotate view">⟳ Rotate</button><button class="btn" id="tilt" title="Change angle">↕ Tilt</button><button class="btn" id="demo">🏰 Example</button><button class="btn" id="clr">Clear</button><span id="cnt" style="margin-left:auto">0 blocks</span></div>
+<div id="stage"><canvas id="cv"></canvas><div class="hint">Click: add a block · Right-click or Shift+click: remove · Drag: orbit · Wheel: zoom</div></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const N = 12, HMAX = 9, KEY = "aeroBlocksV1", cv = document.getElementById("cv"), g = cv.getContext("2d");
+  const COLS = ["#5fd8ff", "#1b8fd8", "#9be65b", "#3d9a2b", "#ffe14d", "#ff9a3d", "#ff5d6c", "#e85fc0", "#8d63e8", "#f4f9ff", "#6b4a2b", "#2b2f3a"];
+  let col = 0, yaw = 0.7, pitch = 0.62, zoom = 1, blocks = new Map(); // "x,y,z" -> colour index
+  try { JSON.parse(localStorage.getItem(KEY) || "[]").forEach(([k, c]) => blocks.set(k, c)); } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...blocks])); } catch {} document.getElementById("cnt").textContent = blocks.size + " blocks"; };
+  COLS.forEach((c, i) => { const b = document.createElement("button"); b.className = "sw" + (i === col ? " on" : ""); b.style.background = c; b.setAttribute("aria-label", "Colour " + (i + 1)); b.onclick = () => { col = i; [...document.querySelectorAll(".sw")].forEach((s, j) => s.classList.toggle("on", j === i)); }; document.getElementById("sws").appendChild(b); });
+  function shade(hex, f) { const n = parseInt(hex.slice(1), 16), r = n >> 16, gg = (n >> 8) & 255, b = n & 255; return `rgb(${Math.min(255, r * f | 0)},${Math.min(255, gg * f | 0)},${Math.min(255, b * f | 0)})`; }
+  let polys = [], W = 0, H = 0, scale = 30;
+  function resize() { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; W = cv.width = Math.max(100, r.width * d); H = cv.height = Math.max(100, r.height * d); scale = Math.min(W, H) / (N * 1.9) * zoom; draw(); }
+  function rot(x, y, z) { const cx = x - N / 2, cz = z - N / 2, c = Math.cos(yaw), s = Math.sin(yaw), x1 = cx * c - cz * s, z1 = cx * s + cz * c, cp = Math.cos(pitch), sp = Math.sin(pitch); return { x: x1, y: y * cp - z1 * sp, z: y * sp + z1 * cp }; }
+  const proj = (x, y, z) => { const p = rot(x, y, z); return [W / 2 + p.x * scale, H * 0.62 - p.y * scale, p.z]; };
+  const FACES = [{ n: [0, 1, 0], v: [[0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 1, 1]], f: 1.12 }, { n: [1, 0, 0], v: [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]], f: 0.8 }, { n: [-1, 0, 0], v: [[0, 0, 0], [0, 1, 0], [0, 1, 1], [0, 0, 1]], f: 0.62 }, { n: [0, 0, 1], v: [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], f: 0.9 }, { n: [0, 0, -1], v: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], f: 0.7 }];
+  function draw() {
+    g.clearRect(0, 0, W, H); const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0d3a5e"); bg.addColorStop(1, "#06182a"); g.fillStyle = bg; g.fillRect(0, 0, W, H); polys = [];
+    for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) { const pts = [[x, 0, z], [x + 1, 0, z], [x + 1, 0, z + 1], [x, 0, z + 1]].map(p => proj(...p)); g.fillStyle = (x + z) % 2 ? "#12476d" : "#0f3b5c"; g.strokeStyle = "rgba(120,200,255,.25)"; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); g.stroke(); polys.push({ pts, add: [x, 0, z], floor: true }); }
+    const list = [...blocks].map(([k, c]) => { const [x, y, z] = k.split(",").map(Number); return { x, y, z, c, d: rot(x + 0.5, y + 0.5, z + 0.5).z }; }).sort((a, b) => a.d - b.d);
+    list.forEach(b => FACES.forEach(f => {
+      const nr = rot(f.n[0] + N / 2, f.n[1], f.n[2] + N / 2), base = rot(N / 2, 0, N / 2); if (nr.z - base.z <= 0.0001) return;
+      const pts = f.v.map(v => proj(b.x + v[0], b.y + v[1], b.z + v[2])); g.fillStyle = shade(COLS[b.c], f.f); g.strokeStyle = "rgba(0,20,40,.5)"; g.lineWidth = 1; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); g.stroke();
+      polys.push({ pts, cell: [b.x, b.y, b.z], add: [b.x + f.n[0], b.y + f.n[1], b.z + f.n[2]] });
+    }));
+  }
+  function inside(p, x, y) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if (((p[i][1] > y) !== (p[j][1] > y)) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; } return c; }
+  function pick(e) { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height; for (let i = polys.length - 1; i >= 0; i--) if (inside(polys[i].pts, x, y)) return polys[i]; return null; }
+  let down = null;
+  cv.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY, yaw, pitch, moved: false, btn: e.button, shift: e.shiftKey }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.abs(dx) + Math.abs(dy) > 5) down.moved = true; if (down.moved && down.btn !== 2) { yaw = down.yaw + dx * 0.01; pitch = Math.max(0.15, Math.min(1.35, down.pitch + dy * 0.008)); draw(); } });
+  cv.addEventListener("pointerup", e => { const d = down; down = null; if (!d || d.moved) return; const p = pick(e); if (!p) return;
+    if (d.btn === 2 || d.shift) { if (p.cell) blocks.delete(p.cell.join(",")); } else { const [x, y, z] = p.add; if (x >= 0 && z >= 0 && x < N && z < N && y >= 0 && y < HMAX) blocks.set(`${x},${y},${z}`, col); }
+    save(); draw(); });
+  cv.addEventListener("contextmenu", e => e.preventDefault());
+  cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(2.5, zoom * (e.deltaY < 0 ? 1.1 : 0.9))); resize(); }, { passive: false });
+  document.getElementById("rot").onclick = () => { yaw += Math.PI / 4; draw(); };
+  document.getElementById("tilt").onclick = () => { pitch = pitch > 1 ? 0.3 : pitch + 0.25; draw(); };
+  document.getElementById("clr").onclick = () => { blocks.clear(); save(); draw(); };
+  document.getElementById("demo").onclick = () => { blocks.clear(); for (let x = 3; x < 9; x++) for (let z = 3; z < 9; z++) for (let y = 0; y < 3; y++) { if (x === 3 || x === 8 || z === 3 || z === 8) blocks.set(`${x},${y},${z}`, y === 2 && (x + z) % 2 ? 9 : 0); } [[3, 3], [8, 3], [3, 8], [8, 8]].forEach(([x, z]) => { for (let y = 3; y < 6; y++) blocks.set(`${x},${y},${z}`, 1); blocks.set(`${x},6,${z}`, 6); }); for (let y = 0; y < 2; y++) { blocks.delete(`5,${y},3`); blocks.delete(`6,${y},3`); } save(); draw(); };
+  addEventListener("resize", resize); new ResizeObserver(resize).observe(cv);
+  window.__blocks = { count: () => blocks.size, add: (x, y, z) => { blocks.set(`${x},${y},${z}`, col); save(); draw(); } };
+  save(); resize();
+})();
+</script></body></html>

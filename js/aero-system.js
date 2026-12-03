@@ -380,7 +380,8 @@
     const WALLS = [
         "assets/wallpapers/default.webp", "assets/wallpapers/american-aqua.webp", "assets/wallpapers/green-grass.webp",
         "assets/wallpapers/fish-family.webp", "assets/wallpapers/sunset-meadow.webp", "assets/wallpapers/night-bay.webp",
-        "assets/wallpapers/sakura-sky.webp", "assets/wallpapers/winter-glass.webp", "assets/wallpapers/deep-aqua.webp"
+        "assets/wallpapers/sakura-sky.webp", "assets/wallpapers/winter-glass.webp", "assets/wallpapers/deep-aqua.webp",
+        "assets/wallpapers/cyberpunk.webp", "assets/wallpapers/vaporwave.webp"
     ];
 
     function deskWalls() { return readJSON(DESK_WALLS_KEY, {}) || {}; }
@@ -810,14 +811,14 @@
         "css/desktop.css", "css/windows.css", "css/startup.css", "css/gadgets.css", "css/flip3d.css", "css/v2.css", "css/glam.css", "css/os.css", "css/os2.css", "css/controls.css",
         "js/aero-sound.js", "js/windowManager.js", "js/main.js", "js/settingsManager.js", "js/startup.js", "js/gadgets-fx.js", "js/gadgets.js", "js/flip3d.js", "js/aero-fx.js",
         "js/aero-shell.js", "js/aero-atmosphere.js", "js/aero-screensaver.js", "js/aero-glam.js", "js/aero-os.js", "js/aero-weather.js", "js/aero-fun.js",
-        "js/aero-apps.js", "js/aero-desktop.js", "js/aero-tray.js", "js/aero-live.js", "js/aero-system.js", "js/i18n.js", "js/app-base.js", "js/profile.js", "js/aero-extras.js",
+        "js/aero-apps.js", "js/aero-desktop.js", "js/aero-tray.js", "js/aero-live.js", "js/aero-system.js", "js/i18n.js", "js/app-base.js", "js/profile.js", "js/aero-extras.js", "js/aero-palette.js", "js/aero-gamepad.js",
         "apps/explorer/index.html", "apps/explorer/script.js", "apps/explorer/extras.js", "apps/explorer/style.css",
         "apps/media-player/index.html", "apps/media-player/script.js", "apps/media-player/style.css", "apps/media-player/viz.js",
         "apps/notepad/index.html", "apps/notepad/script.js", "apps/notepad/style.css",
         "apps/settings/index.html", "apps/settings/script.js", "apps/settings/style.css",
         "apps/terminal/index.html", "apps/taskmgr/index.html", "apps/photos/index.html", "apps/paint/index.html", "apps/games/index.html", "apps/clock/index.html",
         "apps/mail/index.html", "apps/calc/index.html", "apps/todo/index.html", "apps/recorder/index.html", "apps/chat/index.html",
-        "apps/tube/index.html", "apps/radio/index.html", "apps/calendar/index.html", "apps/contacts/index.html", "apps/notes/index.html", "apps/viewer/index.html", "apps/weather/index.html",
+        "apps/tube/index.html", "apps/radio/index.html", "apps/calendar/index.html", "apps/contacts/index.html", "apps/notes/index.html", "apps/viewer/index.html", "apps/weather/index.html", "apps/synth/index.html", "apps/blocks/index.html", "apps/photolab/index.html", "js/aero-physics.js", "js/aero-alive.js",
         ...WALLS
     ];
 
@@ -839,7 +840,7 @@
 
         let cache = null;
 
-        try { cache = "caches" in window ? await caches.open("aero-v2.6.2") : null; } catch { cache = null; }
+        try { cache = "caches" in window ? await caches.open("aero-v2.6.5") : null; } catch { cache = null; }
 
         let done = 0;
 

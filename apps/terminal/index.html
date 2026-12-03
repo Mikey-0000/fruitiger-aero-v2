@@ -74,7 +74,8 @@
             print("  tree           folder tree      clear         date   whoami   uptime");
             print("  open <app>     launch an app    theme <name>  aqua meadow sunset night sakura winter");
             print("  neofetch       system info      joke   fortune   bloop   history");
-            print("  lock  restart  shutdown         exit");
+            print("  calc <maths>   script / run <file.aero> (a tiny scripting language: try script demo)");
+            print("  adventure      a text adventure game     lock  restart  shutdown   exit");
         },
         ls(a) {
             const f = loadFS(), n = resolve(f, a[0]);
@@ -119,10 +120,104 @@
         lock() { parent.aeroSystem?.lock(); }, restart() { parent.aeroSystem?.restart(); }, shutdown() { parent.aeroSystem?.shutdown(); },
         exit() { parentApi()?.close("terminal"); }
     };
+
+    /* ---------- AeroScript: a tiny scripting language ---------- */
+    function evalExpr(src, vars) {
+        const T = []; src.replace(/\s*("(?:[^"\\]|\\.)*"|\d+\.?\d*|[A-Za-z_]\w*|==|!=|<=|>=|&&|\|\||[-+*\/%()<>!,])/g, (m, t) => { T.push(t); return ""; });
+        let i = 0; const peek = () => T[i], next = () => T[i++];
+        const F = { sqrt: Math.sqrt, abs: Math.abs, round: Math.round, floor: Math.floor, ceil: Math.ceil, sin: Math.sin, cos: Math.cos, min: Math.min, max: Math.max, rand: n => Math.floor(Math.random() * n), len: x => String(x).length, upper: x => String(x).toUpperCase(), lower: x => String(x).toLowerCase() };
+        function prim() {
+            const t = next(); if (t === undefined) throw new Error("Incomplete expression");
+            if (t === "(") { const v = or(); if (next() !== ")") throw new Error("Missing )"); return v; }
+            if (t === "-") return -prim(); if (t === "!") return !prim();
+            if (/^\d/.test(t)) return parseFloat(t); if (t[0] === '"') return JSON.parse(t);
+            if (t === "pi") return Math.PI; if (t === "true") return true; if (t === "false") return false;
+            if (F[t] && peek() === "(") { next(); const a = []; if (peek() !== ")") { do { a.push(or()); } while (peek() === "," && next()); } if (next() !== ")") throw new Error("Missing )"); return F[t](...a); }
+            if (t in vars) return vars[t]; throw new Error(`Unknown name '${t}'`);
+        }
+        const mul = () => { let v = prim(); while (["*", "/", "%"].includes(peek())) { const o = next(), r = prim(); v = o === "*" ? v * r : o === "/" ? v / r : v % r; } return v; };
+        const add = () => { let v = mul(); while (["+", "-"].includes(peek())) { const o = next(), r = mul(); v = o === "+" ? (typeof v === "string" || typeof r === "string" ? String(v) + String(r) : v + r) : v - r; } return v; };
+        const cmp = () => { let v = add(); while (["<", ">", "<=", ">=", "==", "!="].includes(peek())) { const o = next(), r = add(); v = o === "<" ? v < r : o === ">" ? v > r : o === "<=" ? v <= r : o === ">=" ? v >= r : o === "==" ? v == r : v != r; } return v; };
+        const and = () => { let v = cmp(); while (peek() === "&&") { next(); const r = cmp(); v = v && r; } return v; };
+        function or() { let v = and(); while (peek() === "||") { next(); const r = and(); v = v || r; } return v; }
+        const out = or(); if (i < T.length) throw new Error(`Unexpected '${T[i]}'`); return out;
+    }
+    const fmt = v => typeof v === "number" ? String(Math.round(v * 1e9) / 1e9) : String(v);
+    function runScript(lines, vars = {}) {
+        let steps = 0; const interp = t => t.replace(/\{([^}]+)\}/g, (m, e) => fmt(evalExpr(e, vars)));
+        function block(i, end = ["end"]) { const body = []; let depth = 0; for (; i < lines.length; i++) { const w = lines[i].trim().split(/\s+/)[0]; if (["repeat", "for", "if"].includes(w)) depth++; if (depth === 0 && end.includes(w)) return { body, i, w }; if (w === "end") depth--; body.push(lines[i]); } throw new Error("Missing 'end'"); }
+        function exec(list) {
+            for (let i = 0; i < list.length; i++) {
+                if (++steps > 5000) throw new Error("Script stopped: too many steps (is there an endless loop?)");
+                const line = list[i].trim(); if (!line || line.startsWith("#")) continue; const [w, ...rest] = line.split(/\s+/), arg = line.slice(w.length).trim();
+                if (w === "let" || w === "set") { const m = arg.match(/^(\w+)\s*=\s*(.+)$/); if (!m) throw new Error("Use: let name = value"); vars[m[1]] = evalExpr(m[2], vars); }
+                else if (w === "print") print(interp(arg.replace(/^"(.*)"$/, "$1")));
+                else if (w === "repeat") { const n = Math.min(1000, evalExpr(arg, vars)), b = block(i + 1, ["end"]); for (let k = 0; k < n; k++) exec(b.body); i = b.i; }
+                else if (w === "for") { const m = arg.match(/^(\w+)\s+in\s+(.+)\.\.(.+)$/); if (!m) throw new Error("Use: for i in 1..5"); const a = evalExpr(m[2], vars), z = evalExpr(m[3], vars), b = block(i + 1, ["end"]); for (let k = a; k <= z && k - a < 1000; k++) { vars[m[1]] = k; exec(b.body); } i = b.i; }
+                else if (w === "if") { const cond = evalExpr(arg, vars); let depth = 0, elseAt = -1, endAt = -1; for (let j = i + 1; j < list.length; j++) { const x = list[j].trim().split(/\s+/)[0]; if (["repeat", "for", "if"].includes(x)) depth++; else if (x === "end") { if (depth === 0) { endAt = j; break; } depth--; } else if (x === "else" && depth === 0) elseAt = j; } if (endAt < 0) throw new Error("Missing 'end'"); exec(cond ? list.slice(i + 1, elseAt >= 0 ? elseAt : endAt) : (elseAt >= 0 ? list.slice(elseAt + 1, endAt) : [])); i = endAt; }
+                else if (w === "else" || w === "end") throw new Error(`Unexpected '${w}'`);
+                else { const name = w.toLowerCase(); if (commands[name]) commands[name](interp(arg).split(/\s+/).filter(Boolean)); else throw new Error(`Unknown command '${w}'`); }
+            }
+        }
+        exec(lines);
+    }
+    commands.calc = a => { try { print(fmt(evalExpr(a.join(" "), {}))); } catch (e) { print("Error: " + e.message, "err"); } };
+    commands.script = a => {
+        const f = loadFS();
+        if (a[0] === "demo") { const code = ['# AeroScript demo', 'let total = 0', 'for i in 1..5', '  let total = total + i * i', '  print "i = {i}, running total = {total}"', 'end', 'if total > 50', '  print "Big total: {total}"', 'else', '  print "Small total"', 'end', 'print "sqrt(total) = {round(sqrt(total) * 100) / 100}"'].join("\n"); let n = kids(f, cwd).find(x => x.name === "demo.aero"); if (!n) { n = { id: rnd(), name: "demo.aero", type: "text", parent: cwd, content: "" }; f.push(n); } n.content = code; saveFS(f); return print("Created demo.aero here. Run it with: run demo.aero", "ok"); }
+        print("AeroScript: let x = 5 | print text {x} | repeat 3 ... end | for i in 1..5 ... end | if x > 3 ... else ... end"); print("Any terminal command works inside a script. 'script demo' writes an example; 'run file.aero' runs it; 'calc 2+2*3' is a calculator.", "dim");
+    };
+    commands.run = a => { const f = loadFS(), n = resolve(f, a.join(" ")); if (!n || n.type !== "text") return print("Script not found.", "err"); try { runScript(String(n.content || "").split("\n")); } catch (e) { print("Script error: " + e.message, "err"); } };
+
+    /* ---------- The Glass Garden: a text adventure ---------- */
+    const ROOMS = {
+        gate: { name: "The Bubble Gate", text: "A shimmering gate of soap-bright glass blocks the way north. A mossy garden path leads east, and a quiet pond lies to the south.", exits: { east: "garden", south: "pond" }, items: [] },
+        garden: { name: "The Glass Garden", text: "Flowers made of stained glass chime in the breeze. A large round rock sits by the path. A greenhouse stands to the east; the gate is west.", exits: { west: "gate", east: "greenhouse" }, items: [], rock: true },
+        pond: { name: "The Quiet Pond", text: "Lily pads float on water as clear as a window. Something shiny glints on the bottom. Back north is the gate.", exits: { north: "gate" }, items: ["shell"] },
+        greenhouse: { name: "The Greenhouse", text: "Warm and humid. Rows of tiny trees grow in glass pots. A tall gardener bot hums quietly. West is the garden.", exits: { west: "garden" }, items: ["lens"] },
+        vault: { name: "The Rainbow Vault", text: "Beyond the gate a vault glows with every colour. In the centre floats the Great Bubble: the treasure you came for!", exits: { south: "gate" }, items: ["bubble"] }
+    };
+    function adventure() {
+        const st = { room: "gate", inv: [], gate: false, rock: false, key: false, bot: false, moves: 0, items: Object.fromEntries(Object.entries(ROOMS).map(([k, r]) => [k, [...r.items]])) };
+        const look = () => { const r = ROOMS[st.room]; print(""); print(r.name, "ok"); print(r.text); const here = st.items[st.room]; if (here.length) print("You see: " + here.join(", "), "dim"); print("Exits: " + Object.keys(r.exits).concat(st.room === "gate" && st.gate ? ["north"] : []).join(", "), "dim"); };
+        print("THE GLASS GARDEN", "logo"); print("Find the Great Bubble. Type 'help' for commands, 'quit' to leave.", "dim"); look();
+        mode = line => {
+            const [v, ...r] = line.trim().toLowerCase().split(/\s+/), noun = r.join(" ").replace(/^the /, ""); st.moves++;
+            if (!v) return;
+            if (v === "quit" || v === "exit") { mode = null; print("You leave the garden. Back to the terminal.", "dim"); return; }
+            if (v === "help") { print("look, go <north|south|east|west> (or just n/s/e/w), take <item>, drop <item>, inventory, examine <thing>, use <item>, talk, quit"); return; }
+            if (v === "look" || v === "l") return look();
+            if (v === "inventory" || v === "i" || v === "inv") return print(st.inv.length ? "You carry: " + st.inv.join(", ") : "You carry nothing.");
+            const dirs = { n: "north", s: "south", e: "east", w: "west" }; let dir = v === "go" || v === "walk" ? (dirs[noun] || noun) : dirs[v] || (["north", "south", "east", "west"].includes(v) ? v : null);
+            if (dir) { const ex = { ...ROOMS[st.room].exits }; if (st.room === "gate" && st.gate) ex.north = "vault"; if (st.room === "gate" && dir === "north" && !st.gate) return print("The Bubble Gate is sealed shut. A keyhole glints in the glass."); if (!ex[dir]) return print("You can't go that way."); st.room = ex[dir]; look(); if (st.room === "vault") print("(Take the bubble to finish!)", "dim"); return; }
+            if (v === "take" || v === "get" || v === "grab") { const here = st.items[st.room], i = here.findIndex(x => noun && (x === noun || x.includes(noun))); if (i < 0) return print("There is no such thing here."); const it = here.splice(i, 1)[0]; st.inv.push(it); print(`Taken: ${it}.`, "ok");
+                if (it === "bubble") { print("The Great Bubble lands in your hands and shimmers! You win in " + st.moves + " moves!", "ok"); try { parent.aeroFX?.burst(parent.innerWidth / 2, parent.innerHeight / 2, 40); parent.aeroSound?.play("chime"); } catch {} mode = null; } return; }
+            if (v === "drop") { const i = st.inv.findIndex(x => noun && x.includes(noun)); if (i < 0) return print("You don't have that."); st.items[st.room].push(st.inv.splice(i, 1)[0]); return print("Dropped."); }
+            if (v === "examine" || v === "x" || v === "search" || v === "lift" || v === "push") {
+                if (/rock|stone/.test(noun) && st.room === "garden") { if (!st.rock) { st.rock = true; st.items.garden.push("glass key"); return print("You roll the rock aside. Under it lies a small glass key!", "ok"); } return print("Just a rock. You already moved it."); }
+                if (/gate|keyhole/.test(noun) && st.room === "gate") return print(st.gate ? "The gate stands open." : "A keyhole shaped like a tiny flower.");
+                if (/bot|gardener/.test(noun) && st.room === "greenhouse") return print("The bot's chest panel is cracked. It needs a clear lens to see again.");
+                if (/pond|water/.test(noun) && st.room === "pond") return print("You spot a pretty shell near the edge.");
+                return print("You see nothing special.");
+            }
+            if (v === "talk" || v === "speak") { if (st.room === "greenhouse") { if (st.bot) return print("Bot: 'Thank you again! The key opens the gate. Don't forget it.'"); return print("Bot: 'My eyes are foggy. Bring me a clear lens and I'll help you.'"); } return print("Nobody to talk to here."); }
+            if (v === "use" || v === "give") {
+                const it = st.inv.find(x => noun && x.includes(noun.split(" ")[0])); if (!it) return print("You don't have that.");
+                if (it === "glass key" && st.room === "gate") { st.gate = true; print("The key turns. The Bubble Gate swings open to the north!", "ok"); return; }
+                if (it === "lens" && st.room === "greenhouse") { st.bot = true; st.inv = st.inv.filter(x => x !== "lens"); print("The bot clicks and whirrs. 'I can see! Look for something under the rock in the garden.'", "ok"); return; }
+                return print("Nothing happens.");
+            }
+            print("I don't understand. Type 'help'.");
+        };
+    }
+    commands.adventure = adventure; commands.play = adventure;
+
     commands.dir = commands.ls; commands.type = commands.cat; commands.cls = commands.clear; commands.md = commands.mkdir; commands.del = commands.rm; commands.start = commands.open;
 
+    let mode = null;
     function run(line) {
         print(ps.textContent + " " + line, "prompt");
+        if (mode) { try { mode(line); } catch (e) { print("Error: " + e.message, "err"); mode = null; } return; }
         const parts = line.trim().split(/\s+/).filter(Boolean);
         if (!parts.length) return;
         history.push(line); hi = history.length;

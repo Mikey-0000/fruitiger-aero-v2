@@ -483,7 +483,7 @@
 
             const name = l.split(/\s+/)[1];
 
-            if (!["aqua", "meadow", "sunset", "night", "sakura", "winter"].includes(name)) { fail("Themes: aqua, meadow, sunset, night, sakura, winter."); return false; }
+            if (!["aqua", "meadow", "sunset", "night", "sakura", "winter", "cyberpunk", "vaporwave"].includes(name)) { fail("Themes: aqua, meadow, sunset, night, sakura, winter, cyberpunk, vaporwave."); return false; }
 
             try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings(), theme: name })); } catch { /* ignore */ }
 

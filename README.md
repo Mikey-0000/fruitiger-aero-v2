@@ -150,3 +150,17 @@ The lock password is a convenience lock for the toy desktop, not real security.
 Not testable from the build environment: real YouTube playback and radio streams (network is blocked there).
 
 **v2.6.1 - Aero Tube 3D**: the screen tilts toward your pointer with a moving highlight and a glowing floor, a Spin button flips it around, and the queue can be a vertical 3D coverflow (scroll, click the front card to play). Ambient glow takes its colours from the video's thumbnail. Also: Cinema dimming, Loop, Shuffle, playback speed, sleep timer, and keys (Space, arrows, N, M). Toggle 3D with the 🧊 button.
+
+## v2.6.5 - Physical glass
+
+- **Window physics:** windows wobble as you drag, keep their momentum when released, and bubbles pop where they land. Throw one at the left or right edge to snap it to half the screen, flick it upwards to maximise. Turn it off in settings (`physics: false`) or with reduced motion.
+- **Depth of field:** the wallpaper softly blurs when a window is maximised, and icons drift with the pointer.
+- **Live previews:** hover a taskbar button for a live snapshot of that app; the window switcher shows snapshots too.
+- **Weather you can see and hear:** rain runs down the glass, lightning lights every window, and an Ambience slider in the mixer adds wind, water, rain, birds by day and crickets at night. `weather storm` in the Run box tries it.
+- **Companion:** the aquarium fish comments on what you open and what the sky is doing.
+- **New apps:** Beat Maker (16-step drum machine and piano), Block Builder (isometric 3D blocks you orbit), Photo Lab (filters, crop, rotate, save to Pictures).
+- **Terminal:** `calc`, a tiny scripting language (`script demo`, then `run demo.aero`) and a text adventure (`adventure`).
+- **Games:** Pong, Breakout and a bubble shooter.
+- **Shell:** Ctrl+K command palette (apps, files, notes, events, contacts, themes, calculations), drag a window onto another's title bar to tab them (double-click a tab to pull it out), clipboard history (Ctrl+Alt+V), dock icons magnify on hover, and Start search can search everything.
+- **Look:** Cyberpunk and Vaporwave themes with wallpapers, a more cinematic boot and shutdown.
+- **Gamepad:** D-pad or stick = arrow keys, A = Enter, X = Space, B = Escape, Y = Flip 3D, bumpers switch windows, Start = Start menu, Back = palette.

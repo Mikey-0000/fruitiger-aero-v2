@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = int(os.environ.get("PORT", "8123"))
 APPS = ["terminal", "taskmgr", "photos", "paint", "games", "clock", "mail", "calc", "todo", "recorder", "chat",
         "notepad", "explorer", "media-player", "aero-net", "settings",
-        "tube", "radio", "calendar", "contacts", "notes", "viewer", "weather"]
+        "tube", "radio", "calendar", "contacts", "notes", "viewer", "weather", "synth", "blocks", "photolab"]
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -85,7 +85,7 @@ def main():
         # ---- v2.6 features
         page.wait_for_timeout(1200)
         page.click("#mixer-button")
-        check("mixer opens with four sliders", page.locator("#mixer-panel input[type=range]").count() == 4)
+        check("mixer opens with five sliders", page.locator("#mixer-panel input[type=range]").count() == 5)
         page.evaluate("(() => { const i = document.querySelectorAll('#mixer-panel input')[2]; i.value = 40; i.dispatchEvent(new Event('input')); })()")
         check("mixer writes tube volume", abs(page.evaluate("JSON.parse(localStorage.getItem('aeroMixerV1')).tube") - 0.4) < 0.01)
         page.keyboard.press("Escape")
@@ -190,6 +190,89 @@ def main():
         # sync link round trip
         link = page.evaluate("aeroSync.copy ? (async()=>{ const orig = navigator.clipboard; return await aeroSync.copy(); })() : ''")
         check("sync link produced", isinstance(link, str) and "#sync=" in link, str(link)[:60])
+
+        # ---- v2.6.5: physics, thumbnails, alive, shell, new apps
+        page.evaluate("aeroApps.open('notepad')")
+        page.wait_for_timeout(600)
+        page.evaluate("aeroPhysics.fling(document.getElementById('notepad-window'), -30, 0)")
+        page.wait_for_timeout(900)
+        w = page.evaluate("document.getElementById('notepad-window').getBoundingClientRect().width")
+        check("throwing a window at the edge snaps it", 400 < w < 760, str(w))
+        page.evaluate("aeroApps.open('notes')")
+        page.wait_for_timeout(900)
+        thumb = page.evaluate("aeroThumbs.get('notes')")
+        check("live thumbnail snapshot", isinstance(thumb, str) and thumb.startswith("data:image"), str(thumb)[:30])
+        page.evaluate("document.documentElement.dataset.weather='rain'")
+        page.wait_for_timeout(1200)
+        check("rain falls on the glass", page.evaluate("aeroAlive.rain && aeroAlive.rain.count ? aeroAlive.rain.count() > 0 : !!document.getElementById('glass-rain')"))
+        page.evaluate("document.documentElement.dataset.weather='clear'")
+        page.wait_for_timeout(2700)
+        page.evaluate("aeroAlive.speak('Smoke hello')")
+        check("companion speaks", "Smoke hello" in page.locator("#fish-say").inner_text())
+
+        page.keyboard.press("Control+k")
+        page.keyboard.type("12*(3+4)")
+        page.wait_for_timeout(250)
+        check("palette calculates", "84" in page.locator(".pal-row").first.inner_text())
+        page.keyboard.press("Escape")
+        page.keyboard.press("Control+k")
+        page.keyboard.type("dropped")
+        page.wait_for_timeout(250)
+        check("palette finds files", "dropped.txt" in page.locator("#pal-list").inner_text())
+        page.keyboard.press("Escape")
+
+        page.evaluate("aeroClipboard.add('smoke clip')")
+        page.keyboard.press("Control+Alt+v")
+        check("clipboard history lists copies", page.locator(".cp-item").count() >= 1)
+        page.keyboard.press("Escape")
+        page.mouse.click(640, 420)
+
+        page.evaluate("aeroApps.open('clock'); aeroApps.open('calc')")
+        page.wait_for_timeout(700)
+        page.evaluate("aeroTabs.join('clock-window','calc-window')")
+        page.wait_for_timeout(300)
+        check("windows group into tabs", page.locator(".win-tab").count() == 2 and page.locator(".app-window.tab-hidden").count() == 1)
+        page.evaluate("aeroTabs.ungroup('clock-window')")
+
+        page.evaluate("navigator.getGamepads = () => [{connected:true,id:'Mock',axes:[0,0],buttons:Array.from({length:17},(_, i)=>({pressed:i===9&&window.__start===1,value:0}))}]")
+        page.evaluate("window.__start = 1")
+        page.wait_for_timeout(250)
+        page.evaluate("window.__start = 0")
+        page.wait_for_timeout(200)
+        check("gamepad Start button works", page.evaluate("getComputedStyle(document.getElementById('start-menu')).display") != "none")
+        page.mouse.click(640, 420)
+
+        t = page.frame_locator("#terminal-browser")
+        page.evaluate("aeroApps.open('terminal')")
+        page.wait_for_timeout(700)
+        inp = t.locator("input").first
+        for c in ["script demo", "run demo.aero"]:
+            inp.fill(c); inp.press("Enter"); page.wait_for_timeout(150)
+        check("terminal script runs", "running total = 55" in t.locator("body").inner_text())
+        for c in ["adventure", "go east", "go east", "take lens", "use lens", "go west", "examine rock", "take key", "go west", "use key", "go north", "take bubble"]:
+            inp.fill(c); inp.press("Enter"); page.wait_for_timeout(100)
+        check("text adventure is winnable", "You win" in t.locator("body").inner_text())
+
+        page.evaluate("aeroApps.open('games')")
+        page.wait_for_timeout(500)
+        g = page.frame_locator("#games-browser")
+        for tab, probe in [("png", "__pong.state().over===false"), ("brk", "__brk.state().lives===3"), ("bub", "__bub.state().count>30")]:
+            g.locator(f"[data-g={tab}]").click(); page.wait_for_timeout(400)
+            check(f"arcade game {tab} runs", page.evaluate(f"document.getElementById('games-browser').contentWindow.{probe}"))
+
+        page.evaluate("aeroApps.open('synth')")
+        page.wait_for_timeout(900)
+        page.frame_locator("#synth-browser").locator("#play").click()
+        page.wait_for_timeout(900)
+        check("beat maker sequencer advances", page.frame_locator("#synth-browser").locator(".pad.now").count() >= 1)
+        page.frame_locator("#synth-browser").locator("#play").click()
+        page.evaluate("aeroApps.open('blocks')")
+        page.wait_for_timeout(900)
+        page.frame_locator("#blocks-browser").locator("#demo").click()
+        check("block builder example builds", page.evaluate("document.getElementById('blocks-browser').contentWindow.__blocks.count()") > 20)
+        page.evaluate("aeroRun.execute('theme vaporwave')")
+        check("vaporwave theme applies", page.evaluate("document.documentElement.dataset.theme") == "vaporwave")
+        page.evaluate("aeroRun.execute('theme aqua')")
 
         # profiles are isolated
         page.evaluate("__aeroProfile.add('Guest')")

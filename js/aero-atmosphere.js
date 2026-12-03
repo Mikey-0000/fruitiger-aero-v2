@@ -27,7 +27,9 @@
         "assets/wallpapers/night-bay.webp",
         "assets/wallpapers/sakura-sky.webp",
         "assets/wallpapers/winter-glass.webp",
-        "assets/wallpapers/deep-aqua.webp"
+        "assets/wallpapers/deep-aqua.webp",
+        "assets/wallpapers/cyberpunk.webp",
+        "assets/wallpapers/vaporwave.webp"
     ];
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -43,7 +45,7 @@
        THEMES
        ==================================== */
 
-    const THEMES = ["aqua", "meadow", "sunset", "night", "sakura", "winter"];
+    const THEMES = ["aqua", "meadow", "sunset", "night", "sakura", "winter", "cyberpunk", "vaporwave"];
 
     function applyTheme() {
 

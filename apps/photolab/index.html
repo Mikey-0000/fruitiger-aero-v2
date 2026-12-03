@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Photo Lab</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#123f5c;background:#0a1f33}
+body{display:grid;grid-template-columns:1fr 220px;grid-template-rows:auto 1fr}
+.bar{grid-column:1/3;display:flex;gap:6px;padding:6px 10px;background:linear-gradient(#e6f6ff,#c8e5f6);border-bottom:1px solid #9cc4dc;flex-wrap:wrap}
+.btn{padding:4px 11px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.go{background:linear-gradient(#efffd0,#a9e56a 48%,#5cb52b 50%,#b8f07e)}.btn.on{background:linear-gradient(#7fd4ff,#1f8fd8);color:#fff}
+#stage{position:relative;overflow:auto;display:grid;place-items:center;min-height:0}#wrapc{position:relative;line-height:0}canvas{max-width:100%;max-height:100%;box-shadow:0 8px 28px rgba(0,0,0,.6);background:#fff}
+#sel{position:absolute;border:2px dashed #ffe36a;background:rgba(255,227,106,.15);pointer-events:none;display:none}
+aside{background:linear-gradient(#dff1fb,#c4e0f2);border-left:1px solid #9cc4dc;padding:10px;overflow:auto}aside label{display:block;margin-top:8px;font-size:12px}aside input[type=range]{width:100%}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}.presets .btn{font-size:11px;padding:4px}
+.empty{color:#9fd8f5;text-align:center;line-height:1.8;padding:30px}.empty b{display:block;font:300 24px "Segoe UI",sans-serif;color:#fff}
+#pics{display:none;position:absolute;inset:0;background:rgba(6,24,42,.92);overflow:auto;padding:12px;grid-template-columns:repeat(auto-fill,120px);gap:10px;align-content:start}#pics.on{display:grid}#pics img{width:120px;height:80px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent}#pics img:hover{border-color:#7fd4ff}
+</style></head><body>
+<div class="bar"><button class="btn" id="open">Open…</button><button class="btn" id="fromfs">From Pictures</button><button class="btn" id="undo">↶ Undo</button><button class="btn" id="rotl">⟲</button><button class="btn" id="rotr">⟳</button><button class="btn" id="flip">⇋ Flip</button><button class="btn" id="cropb">✂ Crop</button><button class="btn go" id="save">💾 Save to Pictures</button><button class="btn" id="png">⬇ PNG</button></div>
+<div id="stage"><div class="empty" id="empty"><b>Photo Lab</b>Open a picture, drag one in, or choose one from your Pictures folder.</div><div id="wrapc" hidden><canvas id="cv"></canvas><div id="sel"></div></div><div id="pics"></div></div>
+<aside><b>Filters</b><div class="presets" id="presets"></div><label>Brightness <input type="range" id="br" min="40" max="180" value="100"></label><label>Contrast <input type="range" id="co" min="40" max="200" value="100"></label><label>Saturation <input type="range" id="sa" min="0" max="250" value="100"></label><label>Hue <input type="range" id="hu" min="0" max="360" value="0"></label><label>Blur <input type="range" id="bl" min="0" max="8" value="0"></label><button class="btn go" id="apply" style="width:100%;margin-top:10px">Apply adjustments</button><button class="btn" id="reset" style="width:100%;margin-top:5px">Reset sliders</button></aside>
+<input type="file" id="pick" accept="image/*" hidden>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), cv = $("cv"), g = cv.getContext("2d"), FS = "aeroFileSystemV1";
+  let base = null, hist = [], cropMode = false, sel = null; // base = offscreen canvas of the committed image
+  const PRESETS = { Mono: "grayscale(1)", Sepia: "sepia(.9)", Vintage: "sepia(.5) contrast(1.1) saturate(1.3) hue-rotate(-10deg)", Invert: "invert(1)", Cool: "hue-rotate(160deg) saturate(1.2)", Warm: "sepia(.35) saturate(1.5) brightness(1.05)", Pop: "contrast(1.3) saturate(1.8)", Dream: "blur(1px) brightness(1.15) saturate(1.3)" };
+  Object.entries(PRESETS).forEach(([n, f]) => { const b = document.createElement("button"); b.className = "btn"; b.textContent = n; b.onclick = () => { commit(); filterBase(f); }; $("presets").appendChild(b); });
+  const clone = c => { const o = document.createElement("canvas"); o.width = c.width; o.height = c.height; o.getContext("2d").drawImage(c, 0, 0); return o; };
+  function commit() { if (base) { hist.push(clone(base)); if (hist.length > 15) hist.shift(); } }
+  function show() { if (!base) return; cv.width = base.width; cv.height = base.height; g.filter = liveFilter(); g.drawImage(base, 0, 0); g.filter = "none"; $("empty").hidden = true; $("wrapc").hidden = false; }
+  const liveFilter = () => `brightness(${$("br").value}%) contrast(${$("co").value}%) saturate(${$("sa").value}%) hue-rotate(${$("hu").value}deg) blur(${$("bl").value}px)`;
+  function filterBase(f) { const o = document.createElement("canvas"); o.width = base.width; o.height = base.height; const c = o.getContext("2d"); c.filter = f; c.drawImage(base, 0, 0); base = o; show(); }
+  function load(src) { const img = new Image(); img.onload = () => { const max = 1600, k = Math.min(1, max / Math.max(img.width, img.height)); base = document.createElement("canvas"); base.width = Math.round(img.width * k); base.height = Math.round(img.height * k); base.getContext("2d").drawImage(img, 0, 0, base.width, base.height); hist = []; resetSliders(); show(); $("pics").classList.remove("on"); }; img.src = src; }
+  const fromFile = f => { if (!f || !/^image\//.test(f.type)) return; const r = new FileReader(); r.onload = () => load(r.result); r.readAsDataURL(f); };
+  $("open").onclick = () => $("pick").click(); $("pick").onchange = () => fromFile($("pick").files[0]);
+  addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); fromFile(e.dataTransfer.files[0]); });
+  $("fromfs").onclick = async () => { await (parent.aeroApps?.ensureFS?.() ?? null); let files = []; try { files = JSON.parse(localStorage.getItem(FS) || "[]").filter(f => f.type === "image" && f.content); } catch {} const box = $("pics"); box.replaceChildren(); if (!files.length) box.innerHTML = '<div class="empty" style="grid-column:1/-1">No pictures yet. Save a painting or screenshot first.</div>'; files.forEach(f => { const i = new Image(); i.src = f.content; i.title = f.name; i.onclick = () => load(f.content); box.appendChild(i); }); box.classList.add("on"); };
+  function resetSliders() { ["br", "co", "sa"].forEach(i => $(i).value = 100); $("hu").value = 0; $("bl").value = 0; }
+  ["br", "co", "sa", "hu", "bl"].forEach(i => $(i).oninput = show);
+  $("reset").onclick = () => { resetSliders(); show(); };
+  $("apply").onclick = () => { if (!base) return; commit(); const o = document.createElement("canvas"); o.width = base.width; o.height = base.height; const c = o.getContext("2d"); c.filter = liveFilter(); c.drawImage(base, 0, 0); base = o; resetSliders(); show(); };
+  $("undo").onclick = () => { const p = hist.pop(); if (p) { base = p; show(); } };
+  function turn(dir) { if (!base) return; commit(); const o = document.createElement("canvas"); o.width = base.height; o.height = base.width; const c = o.getContext("2d"); c.translate(o.width / 2, o.height / 2); c.rotate(dir * Math.PI / 2); c.drawImage(base, -base.width / 2, -base.height / 2); base = o; show(); }
+  $("rotl").onclick = () => turn(-1); $("rotr").onclick = () => turn(1);
+  $("flip").onclick = () => { if (!base) return; commit(); const o = document.createElement("canvas"); o.width = base.width; o.height = base.height; const c = o.getContext("2d"); c.translate(o.width, 0); c.scale(-1, 1); c.drawImage(base, 0, 0); base = o; show(); };
+  // crop: drag a rectangle, press Crop again to cut
+  $("cropb").onclick = () => { if (!base) return; if (!cropMode) { cropMode = true; $("cropb").classList.add("on"); $("cropb").textContent = "✂ Drag, then press to cut"; return; }
+    if (sel && sel.w > 4 && sel.h > 4) { commit(); const o = document.createElement("canvas"); o.width = Math.round(sel.w); o.height = Math.round(sel.h); o.getContext("2d").drawImage(base, sel.x, sel.y, sel.w, sel.h, 0, 0, o.width, o.height); base = o; show(); }
+    cropMode = false; sel = null; $("sel").style.display = "none"; $("cropb").classList.remove("on"); $("cropb").textContent = "✂ Crop"; };
+  let d0 = null; const toImg = e => { const r = cv.getBoundingClientRect(); return { x: Math.max(0, Math.min(cv.width, (e.clientX - r.left) * cv.width / r.width)), y: Math.max(0, Math.min(cv.height, (e.clientY - r.top) * cv.height / r.height)), k: r.width / cv.width, r }; };
+  cv.addEventListener("pointerdown", e => { if (!cropMode) return; d0 = toImg(e); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => { if (!d0) return; const p = toImg(e); sel = { x: Math.min(d0.x, p.x), y: Math.min(d0.y, p.y), w: Math.abs(p.x - d0.x), h: Math.abs(p.y - d0.y) }; const s = $("sel"), cr = cv.getBoundingClientRect(), wr = $("wrapc").getBoundingClientRect(); s.style.display = "block"; s.style.left = cr.left - wr.left + sel.x * p.k + "px"; s.style.top = cr.top - wr.top + sel.y * p.k + "px"; s.style.width = sel.w * p.k + "px"; s.style.height = sel.h * p.k + "px"; });
+  cv.addEventListener("pointerup", () => { d0 = null; });
+  $("png").onclick = () => { if (!base) return; const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "photo.png"; a.click(); };
+  $("save").onclick = async () => { if (!base) return; try { await (parent.aeroApps?.ensureFS?.() ?? null); const files = JSON.parse(localStorage.getItem(FS) || "[]"); let n = 1; const names = new Set(files.filter(f => f.parent === "pictures").map(f => f.name)); while (names.has(`Edited photo ${n}.webp`)) n++; files.push({ id: "img" + Date.now().toString(36), name: `Edited photo ${n}.webp`, type: "image", parent: "pictures", content: cv.toDataURL("image/webp", .88) }); localStorage.setItem(FS, JSON.stringify(files)); parent.postMessage({ aero: "refresh-explorer" }, location.origin); parent.postMessage({ aero: "notify", title: "Photo Lab", text: `Saved Edited photo ${n}.webp to Pictures.` }, location.origin); } catch { parent.postMessage({ aero: "notify", title: "Photo Lab", text: "Not enough storage space to save." }, location.origin); } };
+  addEventListener("message", e => { if (e.origin === location.origin && e.data?.aero === "open" && e.data.detail?.fileId) { try { const f = JSON.parse(localStorage.getItem(FS) || "[]").find(x => x.id === e.data.detail.fileId); if (f?.content) load(f.content); } catch {} } });
+  window.__lab = { load, has: () => !!base, size: () => base && [base.width, base.height] };
+})();
+</script></body></html>

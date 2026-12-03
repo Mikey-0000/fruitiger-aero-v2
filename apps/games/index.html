@@ -8,7 +8,7 @@
 <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; font: 14px "Segoe UI", sans-serif; color: #123f5c; background: radial-gradient(ellipse at 20% 0%, #fff, transparent 50%), linear-gradient(160deg, #a9e4ff, #e6f8ff 55%, #cfeec8); overflow: auto; }
-    nav { display: flex; gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid #8bbbd7; background: linear-gradient(#e6f6ff, #bfe0f3); position: sticky; top: 0; z-index: 5; }
+    nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid #8bbbd7; background: linear-gradient(#e6f6ff, #bfe0f3); position: sticky; top: 0; z-index: 5; }
     nav button { padding: 7px 16px; color: #1d5b82; font: inherit; background: linear-gradient(#fff, #d6eefb); border: 1px solid #8bbbd7; border-bottom: 0; border-radius: 8px 8px 0 0; cursor: pointer; }
     nav button.on { background: #fff; font-weight: 600; box-shadow: 0 -2px 8px rgba(90, 200, 255, .5); }
     section { display: none; padding: 14px; text-align: center; }
@@ -45,7 +45,7 @@
 </style>
 </head>
 <body>
-<nav><button class="on" data-g="mines">💣 Minesweeper</button><button data-g="sol">🃏 Solitaire</button><button data-g="snk">🐍 Snake</button><button data-g="g48">🔢 2048</button><button data-g="chs">♞ Chess</button></nav>
+<nav><button class="on" data-g="mines">💣 Minesweeper</button><button data-g="sol">🃏 Solitaire</button><button data-g="snk">🐍 Snake</button><button data-g="g48">🔢 2048</button><button data-g="chs">♞ Chess</button><button data-g="png">🏓 Pong</button><button data-g="brk">🧱 Breakout</button><button data-g="bub">🫧 Bubbles</button></nav>
 
 <section id="mines-s" class="on">
     <div class="bar"><span class="stat">💣 <b id="m-left">10</b></span><button class="btn" id="m-new">New game</button><button class="btn" id="m-flag">🚩 Flag mode</button><span class="stat">⏱ <b id="m-time">0</b></span></div>
@@ -74,6 +74,10 @@
     <div id="chess"></div><div style="margin-top:8px;color:#4a7ea0;font-size:12px">You play white. Pawns promote to queens. No castling or en passant.</div>
 </section>
 
+<section id="png-s"><div class="bar"><span class="stat">You <b id="p-you">0</b> : <b id="p-cpu">0</b> Computer</span><button class="btn" id="p-new">New match</button></div><canvas id="pong" width="520" height="340" class="arc"></canvas><div class="hint">Move the mouse or use ↑ ↓. First to 7 wins.</div></section>
+<section id="brk-s"><div class="bar"><span class="stat">Score <b id="b-score">0</b></span><span class="stat">Lives <b id="b-lives">3</b></span><button class="btn" id="b-new">New game</button></div><canvas id="brick" width="520" height="360" class="arc"></canvas><div class="hint">Move the mouse or use ← →. Click or Space to launch.</div></section>
+<section id="bub-s"><div class="bar"><span class="stat">Score <b id="u-score">0</b></span><button class="btn" id="u-new">New game</button></div><canvas id="bubble" width="400" height="460" class="arc"></canvas><div class="hint">Aim with the mouse (or ← →), click or Space to shoot. Match 3 or more.</div></section>
+<style>.arc{border-radius:12px;border:1px solid #fff;background:linear-gradient(#0e3b63,#0a2540);box-shadow:0 6px 18px rgba(0,60,110,.35);max-width:100%;touch-action:none}.hint{margin-top:8px;color:#3a6d8d;font-size:12px}</style>
 <script src="../../js/app-base.js"></script>
 <script>
 (() => {
@@ -237,6 +241,115 @@
     }
     function reset() { load(); turn = "w"; sel = moves = last = null; done = false; $("c-status").textContent = "Your move (white)"; draw(); }
     $("c-new").onclick = reset; reset();
+})();
+</script>
+
+<script>
+(() => {
+    const $ = id => document.getElementById(id), on = id => $(id).classList.contains("on");
+    const keys = {}; addEventListener("keydown", e => { keys[e.key] = 1; if (/^Arrow|^ $/.test(e.key) && (on("png-s") || on("brk-s") || on("bub-s"))) e.preventDefault(); }); addEventListener("keyup", e => { keys[e.key] = 0; });
+    const rel = (c, e) => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height }; };
+    const beep = (f, d = .06) => { try { parent.aeroSound?.play("click"); } catch {} };
+
+    /* ---- Pong ---- */
+    (() => {
+        const c = $("pong"), g = c.getContext("2d"); let you, cpu, ball, ys, cs, over, py;
+        function serve(dir) { ball = { x: 260, y: 170, vx: 4.2 * dir, vy: (Math.random() * 4 - 2) }; }
+        function reset() { ys = cs = 0; py = 170; cpu = 170; over = false; serve(1); score(); }
+        const score = () => { $("p-you").textContent = ys; $("p-cpu").textContent = cs; };
+        c.addEventListener("pointermove", e => { py = rel(c, e).y; });
+        $("p-new").onclick = reset;
+        function step() {
+            if (keys.ArrowUp) py -= 6; if (keys.ArrowDown) py += 6; py = Math.max(35, Math.min(305, py));
+            cpu += Math.max(-3.4, Math.min(3.4, ball.y - cpu)); cpu = Math.max(35, Math.min(305, cpu));
+            if (!over) {
+                ball.x += ball.vx; ball.y += ball.vy;
+                if (ball.y < 6 || ball.y > 334) { ball.vy *= -1; ball.y = Math.max(6, Math.min(334, ball.y)); }
+                if (ball.vx < 0 && ball.x < 30 && ball.x > 14 && Math.abs(ball.y - py) < 36) { ball.vx = Math.min(10, -ball.vx * 1.06); ball.vy += (ball.y - py) * .12; beep(); }
+                if (ball.vx > 0 && ball.x > 490 && ball.x < 506 && Math.abs(ball.y - cpu) < 36) { ball.vx = -ball.vx * 1.04; ball.vy += (ball.y - cpu) * .1; beep(); }
+                if (ball.x < 0) { cs++; score(); serve(1); } if (ball.x > 520) { ys++; score(); serve(-1); }
+                if (ys >= 7 || cs >= 7) over = true;
+            }
+            g.clearRect(0, 0, 520, 340); g.strokeStyle = "rgba(160,220,255,.35)"; g.setLineDash([8, 10]); g.beginPath(); g.moveTo(260, 0); g.lineTo(260, 340); g.stroke(); g.setLineDash([]);
+            g.fillStyle = "#7fe3ff"; g.fillRect(14, py - 34, 10, 68); g.fillStyle = "#ffb86b"; g.fillRect(496, cpu - 34, 10, 68);
+            g.beginPath(); g.fillStyle = "#fff"; g.arc(ball.x, ball.y, 7, 0, 7); g.fill();
+            if (over) { g.fillStyle = "#fff"; g.font = "700 28px Segoe UI"; g.textAlign = "center"; g.fillText(ys > cs ? "You win!" : "Computer wins", 260, 170); }
+        }
+        (function loop() { if (on("png-s")) step(); requestAnimationFrame(loop); })(); reset();
+        window.__pong = { state: () => ({ ys, cs, over, ball }), setBall: (x, y, vx, vy) => { ball.x = x; ball.y = y; ball.vx = vx; ball.vy = vy; } };
+    })();
+
+    /* ---- Breakout ---- */
+    (() => {
+        const c = $("brick"), g = c.getContext("2d"); let px, ball, bricks, score, lives, live, over;
+        const COL = ["#ff6b6b", "#ffb86b", "#ffe66b", "#6bff9a", "#6bd5ff", "#b48aff"];
+        function reset() { px = 260; score = 0; lives = 3; over = false; bricks = []; for (let r = 0; r < 6; r++) for (let q = 0; q < 10; q++) bricks.push({ x: 10 + q * 50, y: 34 + r * 20, c: COL[r], on: 1 }); serveBall(); hud(); }
+        function serveBall() { live = false; ball = { x: px, y: 330, vx: 0, vy: 0 }; }
+        const hud = () => { $("b-score").textContent = score; $("b-lives").textContent = lives; };
+        function launch() { if (!live && !over) { live = true; ball.vx = 3 * (Math.random() < .5 ? -1 : 1); ball.vy = -5; } }
+        c.addEventListener("pointermove", e => { px = rel(c, e).x; }); c.addEventListener("pointerdown", launch);
+        addEventListener("keydown", e => { if (e.key === " " && on("brk-s")) launch(); });
+        $("b-new").onclick = reset;
+        function step() {
+            if (keys.ArrowLeft) px -= 7; if (keys.ArrowRight) px += 7; px = Math.max(40, Math.min(480, px));
+            if (!live) { ball.x = px; ball.y = 330; } else if (!over) {
+                ball.x += ball.vx; ball.y += ball.vy;
+                if (ball.x < 6 || ball.x > 514) { ball.vx *= -1; ball.x = Math.max(6, Math.min(514, ball.x)); } if (ball.y < 6) ball.vy = Math.abs(ball.vy);
+                if (ball.vy > 0 && ball.y > 326 && ball.y < 342 && Math.abs(ball.x - px) < 42) { ball.vy = -Math.abs(ball.vy); ball.vx = (ball.x - px) * .17; beep(); }
+                for (const b of bricks) if (b.on && ball.x > b.x - 4 && ball.x < b.x + 54 && ball.y > b.y - 4 && ball.y < b.y + 24) { b.on = 0; ball.vy *= -1; score += 10; hud(); beep(); try { parent.aeroFX?.burst(innerWidth / 2, 120, 3); } catch {} break; }
+                if (!bricks.some(b => b.on)) { over = true; }
+                if (ball.y > 370) { lives--; hud(); if (lives <= 0) over = true; else serveBall(); }
+            }
+            g.clearRect(0, 0, 520, 360);
+            bricks.forEach(b => { if (!b.on) return; g.fillStyle = b.c; g.beginPath(); g.roundRect(b.x, b.y, 46, 16, 4); g.fill(); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(b.x + 3, b.y + 2, 40, 4); });
+            g.fillStyle = "#7fe3ff"; g.beginPath(); g.roundRect(px - 40, 338, 80, 10, 5); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(ball.x, ball.y, 6, 0, 7); g.fill();
+            if (over) { g.fillStyle = "#fff"; g.font = "700 28px Segoe UI"; g.textAlign = "center"; g.fillText(bricks.some(b => b.on) ? "Game over" : "You cleared it!", 260, 220); }
+        }
+        (function loop() { if (on("brk-s")) step(); requestAnimationFrame(loop); })(); reset();
+        window.__brk = { state: () => ({ score, lives, live, over, bricks: bricks.filter(b => b.on).length }), launch };
+    })();
+
+    /* ---- Bubble shooter ---- */
+    (() => {
+        const c = $("bubble"), g = c.getContext("2d"), R = 18, W = 400, COLS = 11, COL = ["#ff6b8b", "#ffd24a", "#5be0a0", "#5bb8ff", "#b48aff"];
+        let grid, cur, next, ang, shot, score, over, rowsAdded;
+        const pos = (r, q) => ({ x: R + q * R * 2 + (r % 2 ? R : 0), y: R + r * (R * 1.74) });
+        const rnd = () => COL[Math.floor(Math.random() * COL.length)];
+        function reset() { grid = []; for (let r = 0; r < 5; r++) grid.push(Array.from({ length: COLS - (r % 2 ? 1 : 0) }, () => rnd())); cur = rnd(); next = rnd(); ang = -Math.PI / 2; shot = null; score = 0; over = false; hud(); }
+        const hud = () => { $("u-score").textContent = score; };
+        const nbrs = (r, q) => (r % 2 ? [[r, q - 1], [r, q + 1], [r - 1, q], [r - 1, q + 1], [r + 1, q], [r + 1, q + 1]] : [[r, q - 1], [r, q + 1], [r - 1, q - 1], [r - 1, q], [r + 1, q - 1], [r + 1, q]]);
+        const at = (r, q) => grid[r] && grid[r][q] !== undefined ? grid[r][q] : undefined;
+        function fire() { if (shot || over) return; shot = { x: W / 2, y: 430, vx: Math.cos(ang) * 11, vy: Math.sin(ang) * 11, col: cur }; cur = next; next = rnd(); }
+        c.addEventListener("pointermove", e => { const p = rel(c, e); ang = Math.max(-Math.PI + .2, Math.min(-.2, Math.atan2(p.y - 430, p.x - W / 2))); });
+        c.addEventListener("pointerdown", fire); addEventListener("keydown", e => { if (e.key === " " && on("bub-s")) fire(); });
+        $("u-new").onclick = reset;
+        function land() {
+            let best = null, bd = 1e9;
+            for (let r = 0; r < 14; r++) for (let q = 0; q < COLS - (r % 2 ? 1 : 0); q++) { if (at(r, q)) continue; const p = pos(r, q), d = Math.hypot(p.x - shot.x, p.y - shot.y); const attached = r === 0 || nbrs(r, q).some(([a, b]) => at(a, b)); if (attached && d < bd) { bd = d; best = [r, q]; } }
+            if (!best) { shot = null; return; } const [r, q] = best; while (grid.length <= r) grid.push(Array.from({ length: COLS - (grid.length % 2 ? 1 : 0) }, () => null)); grid[r][q] = shot.col;
+            const seen = new Set([r + "," + q]), st = [[r, q]]; while (st.length) { const [a, b] = st.pop(); nbrs(a, b).forEach(([x, y]) => { if (at(x, y) === shot.col && !seen.has(x + "," + y)) { seen.add(x + "," + y); st.push([x, y]); } }); }
+            if (seen.size >= 3) { seen.forEach(k => { const [a, b] = k.split(",").map(Number); grid[a][b] = null; }); score += seen.size * 10; beep();
+                const ok = new Set(), s2 = []; (grid[0] || []).forEach((v, i) => { if (v) { ok.add("0," + i); s2.push([0, i]); } }); while (s2.length) { const [a, b] = s2.pop(); nbrs(a, b).forEach(([x, y]) => { if (at(x, y) && !ok.has(x + "," + y)) { ok.add(x + "," + y); s2.push([x, y]); } }); }
+                grid.forEach((row, a) => row.forEach((v, b) => { if (v && !ok.has(a + "," + b)) { grid[a][b] = null; score += 20; } })); hud();
+                try { const p = pos(r, q); parent.aeroFX?.burst(innerWidth / 2, 200, 8); } catch {} }
+            if (grid.some((row, a) => a >= 11 && row.some(Boolean))) over = true; shot = null;
+        }
+        function step() {
+            if (keys.ArrowLeft) ang = Math.max(-Math.PI + .2, ang - .04); if (keys.ArrowRight) ang = Math.min(-.2, ang + .04);
+            if (shot) { for (let k = 0; k < 2 && shot; k++) { shot.x += shot.vx / 2; shot.y += shot.vy / 2; if (shot.x < R || shot.x > W - R) { shot.vx *= -1; shot.x = Math.max(R, Math.min(W - R, shot.x)); } if (shot.y < R) { land(); break; }
+                outer: for (let r = 0; r < grid.length; r++) for (let q = 0; q < grid[r].length; q++) if (grid[r][q]) { const p = pos(r, q); if (Math.hypot(p.x - shot.x, p.y - shot.y) < R * 1.8) { land(); break outer; } } } }
+            g.clearRect(0, 0, W, 460);
+            const bub = (x, y, col) => { const gr = g.createRadialGradient(x - 5, y - 6, 2, x, y, R); gr.addColorStop(0, "#fff"); gr.addColorStop(.25, col); gr.addColorStop(1, col); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R - 1, 0, 7); g.fill(); g.strokeStyle = "rgba(255,255,255,.6)"; g.stroke(); };
+            grid.forEach((row, r) => row.forEach((v, q) => { if (v) { const p = pos(r, q); bub(p.x, p.y, v); } }));
+            g.strokeStyle = "rgba(255,255,255,.25)"; g.beginPath(); g.moveTo(0, 400); g.lineTo(W, 400); g.stroke();
+            g.strokeStyle = "rgba(255,255,255,.5)"; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(W / 2, 430); g.lineTo(W / 2 + Math.cos(ang) * 70, 430 + Math.sin(ang) * 70); g.stroke(); g.setLineDash([]);
+            bub(W / 2, 430, cur); bub(W - 40, 435, next); if (shot) bub(shot.x, shot.y, shot.col);
+            if (over) { g.fillStyle = "rgba(0,20,40,.7)"; g.fillRect(0, 170, W, 90); g.fillStyle = "#fff"; g.font = "700 28px Segoe UI"; g.textAlign = "center"; g.fillText("Game over", W / 2, 224); }
+            else if (!grid.some(row => row.some(Boolean))) { g.fillStyle = "#fff"; g.font = "700 28px Segoe UI"; g.textAlign = "center"; g.fillText("You cleared it!", W / 2, 224); }
+        }
+        (function loop() { if (on("bub-s")) step(); requestAnimationFrame(loop); })(); reset();
+        window.__bub = { state: () => ({ score, over, shot: !!shot, count: grid.flat().filter(Boolean).length }), fire, aim: a => { ang = a; } };
+    })();
 })();
 </script>
 </body>

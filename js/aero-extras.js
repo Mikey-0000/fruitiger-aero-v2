@@ -30,17 +30,17 @@
     const mixerBtn = make("button", "", "🔊"); mixerBtn.id = "mixer-button"; mixerBtn.title = "Volume mixer"; mixerBtn.setAttribute("aria-label", "Volume mixer");
     const tray = document.getElementById("system-tray"); taskbar.insertBefore(mixerBtn, tray);
     const mixPanel = panel("mixer-panel", "x-bottom");
-    function mixState() { const s = read(SETTINGS_KEY, {}), m = read(MIXER_KEY, {}); return { system: s.sounds === false ? 0 : (s.soundVolume ?? 50), media: Math.round((read("aeroMediaVolume", 0.7) || 0) * 100), tube: Math.round((m.tube ?? 1) * 100), radio: Math.round((m.radio ?? 1) * 100) }; }
+    function mixState() { const s = read(SETTINGS_KEY, {}), m = read(MIXER_KEY, {}); return { system: s.sounds === false ? 0 : (s.soundVolume ?? 50), media: Math.round((read("aeroMediaVolume", 0.7) || 0) * 100), tube: Math.round((m.tube ?? 1) * 100), radio: Math.round((m.radio ?? 1) * 100), ambient: Math.round((m.ambient ?? 0) * 100) }; }
     function drawMixer() {
         const st = mixState(); mixPanel.replaceChildren(make("h4", "", "Volume mixer"));
-        [["system", "System sounds", "🔔"], ["media", "Media Player", "🎵"], ["tube", "Aero Tube", "▶️"], ["radio", "Aero Radio", "📻"]].forEach(([k, label, icon]) => {
+        [["system", "System sounds", "🔔"], ["media", "Media Player", "🎵"], ["tube", "Aero Tube", "▶️"], ["radio", "Aero Radio", "📻"], ["ambient", "Ambience", "🌿"]].forEach(([k, label, icon]) => {
             const row = make("label", "mix-row", `<span>${icon} ${label}</span><input type="range" min="0" max="100" value="${st[k]}" aria-label="${label} volume"><b>${st[k]}</b>`);
             const slider = row.querySelector("input"), out = row.querySelector("b");
             slider.addEventListener("input", () => {
                 const v = +slider.value; out.textContent = v;
                 if (k === "system") { const s = read(SETTINGS_KEY, {}); s.soundVolume = v; s.sounds = v > 0 ? s.sounds !== false || true : s.sounds; write(SETTINGS_KEY, s); }
                 else if (k === "media") { write("aeroMediaVolume", v / 100); tell("media-player", { aero: "mixer" }); }
-                else { const m = read(MIXER_KEY, {}); m[k] = v / 100; write(MIXER_KEY, m); tell(k, { aero: "mixer" }); }
+                else { const m = read(MIXER_KEY, {}); m[k] = v / 100; write(MIXER_KEY, m); if (k === "ambient") window.aeroAlive?.ambience.update(); else tell(k, { aero: "mixer" }); }
                 mixerBtn.textContent = v === 0 && k === "system" ? "🔇" : "🔊";
             });
             slider.addEventListener("change", () => { if (k === "system") sound("bloop"); });
@@ -146,6 +146,7 @@
         w.style.left = `${a.l + c[0] * a.w + g}px`; w.style.top = `${a.t + c[1] * a.h + g}px`; w.style.width = `${c[2] * a.w - g * 2}px`; w.style.height = `${c[3] * a.h - g * 2}px`;
         window.bringToFront?.(id); sound("bloop");
     }
+    window.aeroSnapLayout = applySnap;
     document.addEventListener("mouseover", e => {
         const b = e.target.closest?.('.window-controls button[id$="-maximise"]'); if (!b) return;
         clearTimeout(snapTimer); snapTimer = setTimeout(() => openSnap(b, b.id.replace(/-maximise$/, "")), 650);
@@ -159,6 +160,44 @@
     document.addEventListener("pointerdown", e => { if (!e.target.closest("#snap-flyout")) snapFly.hidden = true; clearTimeout(snapTimer); }, true);
     snapFly.addEventListener("mouseleave", () => { setTimeout(() => { if (!snapFly.matches(":hover")) snapFly.hidden = true; }, 250); });
 
+
+    /* ---------- Live thumbnails: apps draw a picture of themselves on request ---------- */
+    const thumbCache = {}, thumbWait = {};
+    let thumbSeq = 0;
+    window.addEventListener("message", e => {
+        if (e.origin !== location.origin || e.data?.aero !== "snapshot" || !thumbWait[e.data.id]) return;
+        thumbWait[e.data.id](e.data.url); delete thumbWait[e.data.id];
+    });
+    function thumb(appId) {
+        const hit = thumbCache[appId]; if (hit && Date.now() - hit.t < 2500) return Promise.resolve(hit.url);
+        const frame = document.getElementById(`${appId}-browser`);
+        if (!frame?.contentWindow || document.getElementById(`${appId}-window`)?.style.display === "none") return Promise.resolve(hit?.url || null);
+        return new Promise(resolve => {
+            const id = ++thumbSeq; const done = url => { if (url) thumbCache[appId] = { url, t: Date.now() }; resolve(url || hit?.url || null); };
+            thumbWait[id] = done; setTimeout(() => { if (thumbWait[id]) { delete thumbWait[id]; done(null); } }, 1500);
+            try { frame.contentWindow.postMessage({ aero: "snapshot-request", id, width: 320 }, location.origin); } catch { done(null); }
+        });
+    }
+    window.aeroThumbs = { get: thumb };
+
+    // Taskbar hover preview
+    const prev = make("div", ""); prev.id = "task-preview"; prev.hidden = true; document.body.appendChild(prev);
+    let prevTimer = 0, prevFor = "";
+    function showPreview(btn, appId) {
+        const title = btn.textContent.trim() || appId; prevFor = appId;
+        prev.innerHTML = `<div class="tp-title">${esc(title)}</div><div class="tp-pic"><i>Loading…</i></div>`; prev.hidden = false;
+        const r = btn.getBoundingClientRect(); prev.style.left = `${Math.max(6, Math.min(innerWidth - 346, r.left + r.width / 2 - 170))}px`; prev.style.bottom = `${innerHeight - r.top + 8}px`;
+        thumb(appId).then(url => { if (prevFor !== appId || prev.hidden) return; const pic = prev.querySelector(".tp-pic"); if (!pic) return; pic.replaceChildren(); if (url) { const im = new Image(); im.src = url; im.alt = ""; pic.appendChild(im); } else pic.innerHTML = "<i>No preview</i>"; });
+    }
+    document.addEventListener("mouseover", e => {
+        const btn = e.target.closest?.(".taskbar-app"); if (!btn || !btn.id.endsWith("-task")) return;
+        clearTimeout(prevTimer); const appId = btn.id.replace(/-task$/, ""); prevTimer = setTimeout(() => showPreview(btn, appId), 350);
+    });
+    document.addEventListener("mouseout", e => { if (e.target.closest?.(".taskbar-app, #task-preview")) { clearTimeout(prevTimer); prevTimer = setTimeout(() => { if (!prev.matches(":hover")) prev.hidden = true; }, 250); } });
+    prev.addEventListener("mouseleave", () => { prev.hidden = true; });
+    prev.addEventListener("click", () => { prev.hidden = true; window.openApplication?.(prevFor); window.bringToFront?.(prevFor); });
+    document.addEventListener("pointerdown", () => { prev.hidden = true; clearTimeout(prevTimer); }, true);
+
     /* ---------- Window switcher (Ctrl+Alt+Tab) ---------- */
     const sw = make("div", ""); sw.id = "x-switcher"; sw.hidden = true; sw.setAttribute("role", "dialog"); sw.setAttribute("aria-label", "Switch windows"); document.body.appendChild(sw);
     let swList = [], swIdx = 0;
@@ -169,6 +208,7 @@
             const icon = a.task?.children?.[0]?.textContent || "🗔";
             const c = make("button", "sw-card" + (i === swIdx ? " on" : ""), `<span class="sw-ico">${esc(icon)}</span><b>${esc(title)}</b><small>${a.window.classList.contains("maximised") ? "Maximised" : a.window.style.display === "none" ? "Minimised" : "Open"}</small>`);
             c.addEventListener("click", () => pick(i)); sw.appendChild(c);
+            thumb(a.id).then(url => { if (url && !sw.hidden) { c.style.backgroundImage = `linear-gradient(rgba(10,45,75,0),rgba(10,45,75,.85)), url(${url})`; c.classList.add("has-pic"); } });
         });
     }
     function pick(i) { const a = swList[i]; sw.hidden = true; if (!a) return; if (a.window.style.display === "none") window.openApplication?.(a.id); window.bringToFront?.(a.id); sound("bloop"); }
@@ -198,6 +238,8 @@
         { id: "switch", label: "Switch windows", def: "Ctrl+Alt+Tab", run: () => openSw(1) },
         { id: "lock", label: "Lock", def: "Ctrl+Alt+L", run: () => window.aeroSystem?.lock?.() },
         { id: "sticky", label: "New sticky note", def: "Ctrl+Alt+N", run: () => window.aeroSticky?.create?.() },
+        { id: "palette", label: "Command palette", def: "Ctrl+K", run: () => window.aeroPalette?.open() },
+        { id: "clip", label: "Clipboard history", def: "Ctrl+Alt+V", run: () => window.aeroClipboard?.open() },
         { id: "mixer", label: "Volume mixer", def: "", run: () => mixerBtn.click() }
     ];
     function combo(e) {
@@ -288,5 +330,5 @@
     const addIcons = () => { try { localStorage.setItem("aeroDesktopAppsV1", "1"); } catch { /* ignore */ } location.reload(); };
     window.aeroAddDesktopIcons = addIcons;
     const words = { icons: addIcons, "add icons": addIcons, hotkeys: openKeys, keyboard: openKeys, widgets: () => toggleBoard(true), mixer: () => mixerBtn.click(), sync: () => window.aeroSync.copy(), switch: () => openSw(1) };
-    window.aeroRunExtra = l => { if (!words[l]) return false; setTimeout(words[l], 120); return true; };
+    window.aeroRunExtra = l => { if (window.aeroRunExtra2?.(l) || window.aeroRunExtra3?.(l)) return true; if (!words[l]) return false; setTimeout(words[l], 120); return true; };
 })();

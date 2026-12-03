@@ -556,7 +556,9 @@
             "assets/wallpapers/night-bay.webp",
             "assets/wallpapers/sakura-sky.webp",
             "assets/wallpapers/winter-glass.webp",
-            "assets/wallpapers/deep-aqua.webp"
+            "assets/wallpapers/deep-aqua.webp",
+            "assets/wallpapers/cyberpunk.webp",
+            "assets/wallpapers/vaporwave.webp"
         ];
 
         const current = desktop.style.backgroundImage || "";

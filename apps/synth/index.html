@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Beat Maker</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:linear-gradient(#0b2a44,#06182a);overflow:auto}
+body{display:flex;flex-direction:column;gap:10px;padding:12px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{padding:6px 14px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.go{background:linear-gradient(#efffd0,#a9e56a 48%,#5cb52b 50%,#b8f07e)}.btn.stop{background:linear-gradient(#ffe0e0,#ff8a8a 48%,#e04848 50%,#ffb0b0)}
+.top label{display:flex;gap:6px;align-items:center}input[type=range]{accent-color:#4fd0ff}
+#grid{display:grid;gap:5px}.row{display:grid;grid-template-columns:64px repeat(16,1fr);gap:4px;align-items:center}.row b{font-weight:500;color:#8fc4e0;font-size:12px}
+.pad{height:30px;border-radius:6px;border:1px solid #1d5b82;background:linear-gradient(#17466b,#0e3250);cursor:pointer;padding:0;transition:transform .05s}.pad:nth-child(4n+2){border-color:#2f7fb0}
+.pad.on{background:linear-gradient(#bff4ff,#37c8ff);box-shadow:0 0 12px #37c8ff;border-color:#fff}.pad.now{outline:2px solid #ffe36a}.pad.hit{transform:scale(.9)}
+.keys{display:flex;height:96px;margin-top:4px;user-select:none}.key{flex:1;border:1px solid #223;border-radius:0 0 6px 6px;background:linear-gradient(#fff,#cfe9f7);color:#123f5c;font-size:10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;cursor:pointer}.key.black{background:linear-gradient(#345,#012);color:#9cf;margin:0 -9px;z-index:2;height:60px;flex:.6}.key.down{background:#7fd4ff}.key.black.down{background:#2a8fd8}
+.vis{height:54px;border-radius:8px;background:#04101c;border:1px solid #1d5b82;display:block;width:100%}
+.hint{color:#8fc4e0;font-size:11px}
+</style></head><body>
+<div class="top"><button class="btn go" id="play">▶ Play</button><label>Tempo <input type="range" id="bpm" min="60" max="180" value="104"><b id="bpmv">104</b></label><label>Swing <input type="range" id="swing" min="0" max="40" value="0"></label><label>Volume <input type="range" id="vol" min="0" max="100" value="70"></label><button class="btn" id="rand">🎲 Random</button><button class="btn" id="clear">Clear</button></div>
+<canvas class="vis" id="vis" width="800" height="54"></canvas>
+<div id="grid"></div>
+<div class="keys" id="keys" aria-label="Keyboard: use A W S E D F T G Y H U J K"></div>
+<div class="hint">Click pads to build a 16-step pattern. Play the keys with your mouse or the keyboard (A S D F G H J K, W E T Y U for sharps). Your pattern is saved.</div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), KEY = "aeroBeatV1";
+  const VOICES = ["Kick", "Snare", "Hat", "Clap", "Tom", "Bell", "Bass"];
+  let st = { pat: VOICES.map(() => Array(16).fill(0)), bpm: 104, swing: 0, vol: 70 };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s?.pat?.length === VOICES.length) st = s; } catch {}
+  st.pat[0] = st.pat[0].length === 16 ? st.pat[0] : Array(16).fill(0);
+  if (!localStorage.getItem(KEY)) { [0, 4, 8, 12].forEach(i => st.pat[0][i] = 1); [4, 12].forEach(i => st.pat[1][i] = 1); [2, 6, 10, 14].forEach(i => st.pat[2][i] = 1); [0, 3, 8, 10].forEach(i => st.pat[6][i] = 1); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+  let ctx, master, analyser, playing = false, step = 0, nextT = 0, timer = 0;
+  const mixer = () => { try { return JSON.parse(localStorage.getItem("aeroMixerV1") || "{}").synth ?? 1; } catch { return 1; } };
+  function audio() { if (ctx) { if (ctx.state === "suspended") ctx.resume(); return ctx; } const A = window.AudioContext || window.webkitAudioContext; ctx = new A(); master = ctx.createGain(); analyser = ctx.createAnalyser(); analyser.fftSize = 256; master.connect(analyser); analyser.connect(ctx.destination); vol(); return ctx; }
+  function vol() { if (master) master.gain.value = st.vol / 100 * mixer(); }
+  function env(g, t, a, d, peak) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+  function noise(c, dur) { const b = c.createBuffer(1, c.sampleRate * dur, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; }
+  const NOTES = [0, 3, 5, 7, 10, 12, 15];     // minor pentatonic-ish for the bell row
+  function voice(i, t, pitch) {
+    const c = ctx, g = c.createGain(); g.connect(master);
+    if (i === 0) { const o = c.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); env(g, t, 0.005, 0.32, 1); o.connect(g); o.start(t); o.stop(t + 0.4); }
+    else if (i === 1) { const n = noise(c, .3), f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1500; env(g, t, 0.002, 0.16, .7); n.connect(f); f.connect(g); n.start(t); const o = c.createOscillator(); o.type = "triangle"; o.frequency.value = 190; const og = c.createGain(); env(og, t, 0.002, .09, .5); og.connect(master); o.connect(og); o.start(t); o.stop(t + .15); }
+    else if (i === 2) { const n = noise(c, .1), f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7000; env(g, t, 0.001, 0.05, .35); n.connect(f); f.connect(g); n.start(t); }
+    else if (i === 3) { for (let k = 0; k < 3; k++) { const n = noise(c, .1), f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1400; const gg = c.createGain(); env(gg, t + k * 0.012, 0.001, 0.06, .5); gg.connect(master); n.connect(f); f.connect(gg); n.start(t + k * 0.012); } }
+    else if (i === 4) { const o = c.createOscillator(); o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(90, t + .2); env(g, t, .004, .3, .8); o.connect(g); o.start(t); o.stop(t + .4); }
+    else if (i === 5) { const f = 440 * Math.pow(2, (pitch ?? 0) / 12); [1, 2.76].forEach((m, k) => { const o = c.createOscillator(); o.type = "sine"; o.frequency.value = f * m; const gg = c.createGain(); env(gg, t, .004, 0.6 / (k + 1), .4 / (k + 1)); gg.connect(master); o.connect(gg); o.start(t); o.stop(t + 0.8); }); }
+    else if (i === 6) { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = 55 * Math.pow(2, (pitch ?? 0) / 12); const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(140, t + .25); env(g, t, .005, .28, .55); o.connect(f); f.connect(g); o.start(t); o.stop(t + .35); }
+  }
+  function tick() {
+    const spb = 60 / st.bpm / 4;
+    while (nextT < ctx.currentTime + 0.12) {
+      const s = step, sw = s % 2 ? spb * st.swing / 100 : 0;
+      st.pat.forEach((row, i) => { if (row[s]) voice(i, nextT + sw, NOTES[(s + i) % NOTES.length]); });
+      const when = (nextT - ctx.currentTime) * 1000; setTimeout(() => mark(s), Math.max(0, when));
+      nextT += spb; step = (step + 1) % 16;
+    }
+  }
+  function mark(s) { document.querySelectorAll(".pad.now").forEach(p => p.classList.remove("now")); document.querySelectorAll(`.pad[data-s="${s}"]`).forEach(p => { p.classList.add("now"); if (p.classList.contains("on")) { p.classList.add("hit"); setTimeout(() => p.classList.remove("hit"), 80); } }); }
+  function play(on) { playing = on; $("play").textContent = on ? "■ Stop" : "▶ Play"; $("play").className = "btn " + (on ? "stop" : "go"); clearInterval(timer); if (on) { audio(); step = 0; nextT = ctx.currentTime + 0.05; timer = setInterval(tick, 25); try { parent.postMessage({ aero: "now-playing", source: "synth", playing: true }, location.origin); } catch {} } else { document.querySelectorAll(".pad.now").forEach(p => p.classList.remove("now")); try { parent.postMessage({ aero: "now-playing", source: "synth", playing: false }, location.origin); } catch {} } }
+  function build() {
+    const g = $("grid"); g.replaceChildren();
+    VOICES.forEach((v, i) => { const r = document.createElement("div"); r.className = "row"; const b = document.createElement("b"); b.textContent = v; r.appendChild(b);
+      for (let s = 0; s < 16; s++) { const p = document.createElement("button"); p.className = "pad" + (st.pat[i][s] ? " on" : ""); p.dataset.s = s; p.setAttribute("aria-label", `${v} step ${s + 1}`); p.onclick = () => { st.pat[i][s] ^= 1; p.classList.toggle("on"); save(); if (st.pat[i][s]) { audio(); voice(i, ctx.currentTime, NOTES[(s + i) % NOTES.length]); } }; r.appendChild(p); }
+      g.appendChild(r); });
+  }
+  // keyboard
+  const WHITE = [["A", 0], ["S", 2], ["D", 4], ["F", 5], ["G", 7], ["H", 9], ["J", 11], ["K", 12]], BLACK = { A: ["W", 1], S: ["E", 3], F: ["T", 6], G: ["Y", 8], H: ["U", 10] };
+  const keyEls = {};
+  function note(semi) { audio(); const t = ctx.currentTime, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = "sawtooth"; o.frequency.value = 261.63 * Math.pow(2, semi / 12); f.type = "lowpass"; f.frequency.value = 2200; env(g, t, .01, .7, .35); o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + .8); }
+  WHITE.forEach(([k, s]) => { const e = document.createElement("div"); e.className = "key"; e.textContent = k; e.onpointerdown = () => hit(k, s); $("keys").appendChild(e); keyEls[k] = e;
+    if (BLACK[k]) { const [bk, bs] = BLACK[k]; const b = document.createElement("div"); b.className = "key black"; b.textContent = bk; b.onpointerdown = ev => { ev.stopPropagation(); hit(bk, bs); }; $("keys").appendChild(b); keyEls[bk] = b; } });
+  function hit(k, s) { note(s); keyEls[k]?.classList.add("down"); setTimeout(() => keyEls[k]?.classList.remove("down"), 150); }
+  const map = {}; WHITE.forEach(([k, s]) => map[k] = s); Object.values(BLACK).forEach(([k, s]) => map[k] = s);
+  addEventListener("keydown", e => { if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return; const k = e.key.toUpperCase(); if (map[k] !== undefined) { hit(k, map[k]); } else if (e.code === "Space" && !(e.target.tagName === "BUTTON")) { e.preventDefault(); play(!playing); } });
+  // visualiser
+  const cv = $("vis"), g2 = cv.getContext("2d");
+  (function draw() { requestAnimationFrame(draw); g2.clearRect(0, 0, cv.width, cv.height); if (!analyser) return; const d = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(d); const w = cv.width / d.length * 1.6; for (let i = 0; i < d.length / 1.6; i++) { const h = d[i] / 255 * cv.height; g2.fillStyle = `hsl(${190 + i * 1.2},90%,${50 + d[i] / 8}%)`; g2.fillRect(i * w, cv.height - h, w - 1, h); } })();
+  $("play").onclick = () => play(!playing);
+  $("bpm").value = st.bpm; $("bpmv").textContent = st.bpm; $("bpm").oninput = () => { st.bpm = +$("bpm").value; $("bpmv").textContent = st.bpm; save(); };
+  $("swing").value = st.swing; $("swing").oninput = () => { st.swing = +$("swing").value; save(); };
+  $("vol").value = st.vol; $("vol").oninput = () => { st.vol = +$("vol").value; save(); vol(); };
+  $("clear").onclick = () => { st.pat = VOICES.map(() => Array(16).fill(0)); save(); build(); };
+  $("rand").onclick = () => { st.pat = VOICES.map((_, i) => Array.from({ length: 16 }, (_, s) => (i === 0 ? s % 4 === 0 : i === 2 ? s % 2 === 0 : Math.random() < (i === 1 ? .12 : .18)) ? 1 : 0)); st.pat[1][4] = st.pat[1][12] = 1; save(); build(); };
+  addEventListener("message", e => { if (e.origin === location.origin && e.data?.aero === "mixer") vol(); });
+  addEventListener("storage", e => { if (e.key === "aeroMixerV1") vol(); });
+  addEventListener("pagehide", () => play(false));
+  window.__beat = { play, st: () => st, ctx: () => ctx && ctx.state };
+  build();
+})();
+</script></body></html>

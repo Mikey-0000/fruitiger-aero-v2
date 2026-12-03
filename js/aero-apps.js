@@ -39,6 +39,9 @@
         { id: "contacts", title: "Contacts", icon: "👤", src: "apps/contacts/index.html", w: 640, h: 440, aliases: ["people", "addressbook"] },
         { id: "notes", title: "Notebook", icon: "📓", src: "apps/notes/index.html", w: 760, h: 500, aliases: ["notebook", "note"] },
         { id: "viewer", title: "Viewer", icon: "📄", src: "apps/viewer/index.html", w: 760, h: 540, aliases: ["pdf", "image", "view"] },
+        { id: "synth", title: "Beat Maker", icon: "🥁", src: "apps/synth/index.html", w: 760, h: 500, aliases: ["beats", "beat", "drums", "piano", "music maker"] },
+        { id: "blocks", title: "Block Builder", icon: "🧱", src: "apps/blocks/index.html", w: 720, h: 520, aliases: ["voxel", "3d", "builder", "minecraft"] },
+        { id: "photolab", title: "Photo Lab", icon: "🎞️", src: "apps/photolab/index.html", w: 820, h: 560, aliases: ["photoshop", "filters", "edit photo", "lab"] },
         { id: "weather", title: "Weather", icon: "⛅", src: "apps/weather/index.html", w: 520, h: 520, aliases: ["forecast", "wx"] }
     ];
 

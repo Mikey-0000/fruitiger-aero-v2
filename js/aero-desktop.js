@@ -1295,10 +1295,10 @@
 
     const WALLS = {
         paradise: "default", aqua: "american-aqua", grass: "green-grass", fish: "fish-family",
-        sunset: "sunset-meadow", night: "night-bay", sakura: "sakura-sky", winter: "winter-glass", deep: "deep-aqua"
+        sunset: "sunset-meadow", night: "night-bay", sakura: "sakura-sky", winter: "winter-glass", deep: "deep-aqua", cyberpunk: "cyberpunk", vaporwave: "vaporwave"
     };
 
-    const THEMES = ["aqua", "meadow", "sunset", "night", "sakura", "winter"];
+    const THEMES = ["aqua", "meadow", "sunset", "night", "sakura", "winter", "cyberpunk", "vaporwave"];
 
     function shareLink() {
 
