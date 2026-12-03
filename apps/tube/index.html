@@ -32,6 +32,7 @@ body{display:flex;flex-direction:column}
 .mini-only{display:none;position:absolute;right:6px;top:6px;z-index:4}.mini-only button{border:0;border-radius:6px;padding:3px 8px;background:rgba(0,20,40,.7);color:#fff;cursor:pointer}
 
 /* 3D mode */
+#tiltpad{display:none;position:absolute;z-index:3;left:8%;right:8%;top:16%;bottom:24%;cursor:pointer}body.m3d:not(.is-mini) #tiltpad{display:block}
 .stage{perspective:1300px;overflow:hidden}
 #wrap{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out}
 body.m3d #wrap{box-shadow:0 30px 60px rgba(0,0,0,.65),0 0 0 1px rgba(160,220,255,.25)}
@@ -53,7 +54,7 @@ body.cinema .bar,body.cinema .side{opacity:.12;transition:opacity .4s}body.cinem
 </style></head><body>
 <div class="bar"><input id="url" placeholder="Paste a YouTube link, playlist link or video ID" autocomplete="off" spellcheck="false"><button class="btn go" id="play">▶ Play</button><button class="btn" id="queue">＋ Queue</button><button class="btn" id="later">🕒 Later</button><button class="btn" id="b3d" title="3D tilt mode">🧊 3D</button><button class="btn" id="mini" title="Float a mini player over the desktop">⧉ Mini</button></div>
 <div class="main">
- <div class="stage" id="stage"><div class="glow"></div><div id="wrap"><div id="player"></div><div class="empty" id="empty"><div><b>Aero Tube</b>Paste a YouTube link above to watch it in a glass window.<br>Playback, captions and quality use YouTube's own controls.</div></div></div><div class="floor"></div><div class="tools" id="tools">
+ <div class="stage" id="stage"><div class="glow"></div><div id="wrap"><div id="player"></div><div id="tiltpad" title="Click to play or pause"></div><div class="empty" id="empty"><div><b>Aero Tube</b>Paste a YouTube link above to watch it in a glass window.<br>Playback, captions and quality use YouTube's own controls.</div></div></div><div class="floor"></div><div class="tools" id="tools">
  <button class="btn" id="tspin" title="Spin the screen">🔄 Spin</button><button class="btn" id="tcin" title="Dim the interface">🎬 Cinema</button><button class="btn" id="tloop" title="Loop the queue">🔁 Loop</button><button class="btn" id="tshuf" title="Shuffle next">🔀 Shuffle</button>
  <select id="tspd" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
  <select id="tsleep" aria-label="Sleep timer"><option value="0">Sleep: off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select><span class="sp"></span><small>Space, ←/→ seek, N next, M mute</small></div><div class="msg" id="msg"></div><div class="mini-only"><button id="unmini" title="Back to full size">⤢</button></div></div>
@@ -178,6 +179,7 @@ body.cinema .bar,body.cinema .side{opacity:.12;transition:opacity .4s}body.cinem
     });
   }
   stage.addEventListener("pointermove", tilt);
+  $("tiltpad").addEventListener("click", () => { if (!ready || !player) return; try { player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo(); } catch {} });
   stage.addEventListener("pointerleave", () => { wrapEl.style.setProperty("--rx", "0deg"); wrapEl.style.setProperty("--ry", "0deg"); });
   $("b3d").onclick = () => { db.m3d = !db.m3d; save(); apply3d(); };
   $("tspin").onclick = () => { wrapEl.classList.remove("spin"); void wrapEl.offsetWidth; wrapEl.classList.add("spin"); };
