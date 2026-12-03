@@ -1168,3 +1168,4 @@ document.getElementById("lock-clear").addEventListener("click", () => {
 document.getElementById("sync-copy")?.addEventListener("click", () => window.parent.aeroSync?.copy());
 document.getElementById("keys-open")?.addEventListener("click", () => window.parent.aeroKeys?.open());
 document.getElementById("user-switch")?.addEventListener("click", () => window.parent.aeroSystem?.lock?.());
+document.getElementById("add-icons")?.addEventListener("click", () => window.parent.aeroAddDesktopIcons?.());

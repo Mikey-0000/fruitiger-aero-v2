@@ -285,6 +285,8 @@
     }
 
     /* ---------- Run box words ---------- */
-    const words = { hotkeys: openKeys, keyboard: openKeys, widgets: () => toggleBoard(true), mixer: () => mixerBtn.click(), sync: () => window.aeroSync.copy(), switch: () => openSw(1) };
+    const addIcons = () => { try { localStorage.setItem("aeroDesktopAppsV1", "1"); } catch { /* ignore */ } location.reload(); };
+    window.aeroAddDesktopIcons = addIcons;
+    const words = { icons: addIcons, "add icons": addIcons, hotkeys: openKeys, keyboard: openKeys, widgets: () => toggleBoard(true), mixer: () => mixerBtn.click(), sync: () => window.aeroSync.copy(), switch: () => openSw(1) };
     window.aeroRunExtra = l => { if (!words[l]) return false; setTimeout(words[l], 120); return true; };
 })();
