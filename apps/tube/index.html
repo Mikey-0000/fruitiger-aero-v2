@@ -50,14 +50,14 @@ body.cinema .bar,body.cinema .side{opacity:.12;transition:opacity .4s}body.cinem
 .fcard span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:10px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fcard.now::before{content:"▶";position:absolute;top:4px;right:6px;color:#8ff0c0;font-size:12px;z-index:2;text-shadow:0 0 6px #000}
 .fhint{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;color:#5f86a0;pointer-events:none}
-@media (prefers-reduced-motion:reduce){#wrap,.fcard{transition:none}#wrap.spin{animation:none}}
+@media (prefers-reduced-motion:reduce){.fcard{transition:none}#wrap.spin{animation:none}}
 </style></head><body>
 <div class="bar"><input id="url" placeholder="Paste a YouTube link, playlist link or video ID" autocomplete="off" spellcheck="false"><button class="btn go" id="play">▶ Play</button><button class="btn" id="queue">＋ Queue</button><button class="btn" id="later">🕒 Later</button><button class="btn" id="b3d" title="3D tilt mode">🧊 3D</button><button class="btn" id="mini" title="Float a mini player over the desktop">⧉ Mini</button></div>
 <div class="main">
  <div class="stage" id="stage"><div class="glow"></div><div id="wrap"><div id="player"></div><div id="tiltpad" title="Click to play or pause"></div><div class="empty" id="empty"><div><b>Aero Tube</b>Paste a YouTube link above to watch it in a glass window.<br>Playback, captions and quality use YouTube's own controls.</div></div></div><div class="floor"></div><div class="tools" id="tools">
  <button class="btn" id="tspin" title="Spin the screen">🔄 Spin</button><button class="btn" id="tcin" title="Dim the interface">🎬 Cinema</button><button class="btn" id="tloop" title="Loop the queue">🔁 Loop</button><button class="btn" id="tshuf" title="Shuffle next">🔀 Shuffle</button>
  <select id="tspd" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
- <select id="tsleep" aria-label="Sleep timer"><option value="0">Sleep: off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select><span class="sp"></span><small>Space, ←/→ seek, N next, M mute</small></div><div class="msg" id="msg"></div><div class="mini-only"><button id="unmini" title="Back to full size">⤢</button></div></div>
+ <select id="tsleep" aria-label="Sleep timer"><option value="0">Sleep: off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select><span class="sp"></span><small>3D tilt: move over the picture · Space, ←/→ seek, N next, M mute · v2.6.2</small></div><div class="msg" id="msg"></div><div class="mini-only"><button id="unmini" title="Back to full size">⤢</button></div></div>
  <aside class="side"><div class="tabs" id="tabs"><button data-t="queue" class="on">Queue</button><button data-t="later">Later</button><button data-t="lists">Playlists</button></div><div class="list" id="list"></div><div class="sidebtns" id="sb"></div></aside>
 </div>
 <script src="../../js/app-base.js"></script>
@@ -169,12 +169,12 @@ body.cinema .bar,body.cinema .side{opacity:.12;transition:opacity .4s}body.cinem
   db.m3d = db.m3d !== false; db.view = db.view || "list"; db.loop = !!db.loop; db.shuffle = !!db.shuffle;
   const stage = $("stage"), wrapEl = $("wrap"); let raf = 0, flowSel = 0, sleepT = 0;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function apply3d() { document.body.classList.toggle("m3d", db.m3d && !reduce); $("b3d").classList.toggle("on", db.m3d); if (!db.m3d) { wrapEl.style.removeProperty("--rx"); wrapEl.style.removeProperty("--ry"); } }
+  function apply3d() { document.body.classList.toggle("m3d", db.m3d); $("b3d").classList.toggle("on", db.m3d); if (!db.m3d) { wrapEl.style.removeProperty("--rx"); wrapEl.style.removeProperty("--ry"); } }
   function tilt(e) {
     if (!db.m3d || document.body.classList.contains("is-mini")) return;
     const r = stage.getBoundingClientRect(), nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = ((e.clientY - r.top) / r.height) * 2 - 1;
     cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-      wrapEl.style.setProperty("--ry", (nx * 13).toFixed(2) + "deg"); wrapEl.style.setProperty("--rx", (-ny * 9).toFixed(2) + "deg");
+      wrapEl.style.setProperty("--ry", (nx * (reduce ? 5 : 13)).toFixed(2) + "deg"); wrapEl.style.setProperty("--rx", (-ny * (reduce ? 3 : 9)).toFixed(2) + "deg");
       wrapEl.style.setProperty("--mx", ((nx + 1) * 50).toFixed(1) + "%"); wrapEl.style.setProperty("--my", ((ny + 1) * 50).toFixed(1) + "%");
     });
   }

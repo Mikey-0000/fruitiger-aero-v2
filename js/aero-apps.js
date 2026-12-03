@@ -33,7 +33,7 @@
         { id: "recorder", title: "Sound Recorder", icon: "🎙️", src: "apps/recorder/index.html", w: 440, h: 520, aliases: ["record", "voice", "mic"] },
         { id: "chat", title: "Bloop Helper", icon: "🫧", src: "apps/chat/index.html", w: 420, h: 540, aliases: ["help", "bloop", "assistant"] },
         { id: "clock", title: "Clock", icon: "⏰", src: "apps/clock/index.html", w: 560, h: 480, aliases: ["alarm", "alarms", "stopwatch"] },
-        { id: "tube", title: "Aero Tube", icon: "▶️", src: "apps/tube/index.html", w: 900, h: 560, aliases: ["youtube", "video", "videos"] },
+        { id: "tube", title: "Aero Tube", icon: "▶️", src: "apps/tube/index.html?v=262", w: 900, h: 560, aliases: ["youtube", "video", "videos"] },
         { id: "radio", title: "Aero Radio", icon: "📻", src: "apps/radio/index.html", w: 420, h: 560, aliases: ["fm", "stations"] },
         { id: "calendar", title: "Calendar", icon: "📅", src: "apps/calendar/index.html", w: 780, h: 520, aliases: ["events", "agenda", "cal"] },
         { id: "contacts", title: "Contacts", icon: "👤", src: "apps/contacts/index.html", w: 640, h: 440, aliases: ["people", "addressbook"] },
