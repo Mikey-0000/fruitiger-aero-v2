@@ -101,3 +101,21 @@ The lock password is a convenience lock for the toy desktop, not real security.
 - **Keyboard everything**: F1 shortcut sheet, arrow keys in menus
 - **Accessibility**: high contrast, larger text, reduce glass
 - **Backup and restore** the whole desktop as one file, and **share links** (`?theme=sakura&wall=night`)
+
+## v2.5 - Make it feel alive
+
+- **All Programs** in the Start menu: folders, recent items, and pin or unpin extra apps to the taskbar (right-click an entry)
+- **App-specific window animations**: Terminal glitches in, Games bounces, Task Manager fades, Mail unfolds, and more
+- **Moon and stars** that follow the real sky (the sun and flare already do), with the occasional shooting star
+- **Pet fish aquarium**: click the water to feed, click a fish to say hi (right-click the desktop to hide or show it)
+- **New apps**: Aero Mail (themed inbox, replies, notifications), Calculator, To-Do, Sound Recorder (saves to Music and plays in Media Player), Bloop Helper chat
+- **Screenshots** (Ctrl+Alt+S, the camera in the tray, or `snip` in Run) saved to Pictures with a shutter click; optional real screen capture in Settings
+- **Sticky note doodles** (the pencil on a note; Shift+click clears)
+- **Real file handling**: copy, cut, paste, F2 inline rename, drag between Explorer and the desktop, files on the Desktop folder show as icons, Recycle Bin restore
+- **Drag-and-drop uploads**: drop images, audio or text files onto the desktop or an Explorer folder
+- **UAC-style prompt** for system changes (restoring a backup, restoring defaults)
+- **Startup programs** and an optional **boot log**; a **different wallpaper per virtual desktop**
+- **Theme Editor** with live preview, corner radius and saved named themes
+- **Language packs**: English, Espanol, Francais, Deutsch (Settings > Accessibility, Language & Backup)
+- **Install AERO OS** button with an offline-saving progress dialog, and **Performance mode** (automatic on slow devices)
+- **Smoke test**: `python tests/smoke.py` boots the site, opens every app and checks for errors; a GitHub Action runs it on every push

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Bloop Helper</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px "Segoe UI",sans-serif;color:#123f5c;background:linear-gradient(180deg,#f3fbff,#d4eaf7)}
+body{display:flex;flex-direction:column}
+#log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:84%;padding:9px 13px;border-radius:14px;line-height:1.4;animation:in .25s ease;overflow-wrap:anywhere}
+@keyframes in{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.bot{align-self:flex-start;background:linear-gradient(#fff,#e3f4fd);border:1px solid #a8cde2;border-bottom-left-radius:4px;box-shadow:0 2px 6px rgba(0,60,110,.15)}
+.me{align-self:flex-end;color:#fff;background:linear-gradient(#6fd0ff,#1f8fd8);border:1px solid #1478c0;border-bottom-right-radius:4px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts button,.chips button{padding:4px 11px;border-radius:14px;border:1px solid #5d96b8;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);color:#123f5c;font:inherit;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #b6d4e6;background:#e3f3fc}
+input{flex:1;padding:8px 12px;border-radius:18px;border:1px solid #6aa5c9;background:#fff;font:inherit;color:inherit}
+.send{padding:7px 16px;border-radius:18px;border:1px solid #3a8f1f;background:linear-gradient(#efffd0,#a9e56a 48%,#5cb52b 50%,#b8f07e);cursor:pointer;font:inherit;color:#123f5c}
+.typing{opacity:.6;font-style:italic}
+</style></head><body>
+<div id="log"></div><div class="chips" id="chips"></div>
+<form id="f"><input id="q" placeholder="Ask how to do something..." autocomplete="off" maxlength="200"><button class="send">Ask</button></form>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const KB = [
+    { k: ["screenshot","snip","capture","print screen"], a: "Press Ctrl+Alt+S or use the 📸 button in the tray. The shot goes to Pictures with a shutter click.", act: [["Open Pictures","photos"]] },
+    { k: ["task manager","end task","freeze","stuck","running"], a: "Ctrl+Shift+Esc opens Task Manager. Select an app and press End task.", act: [["Task Manager","taskmgr"]] },
+    { k: ["run","open app","command"], a: "Ctrl+Alt+R (or Win+R) opens Run. Try notepad, paint, mail, aero://music or lock.", act: [] },
+    { k: ["virtual","desktop","workspace"], a: "Use the 1 2 3 buttons by the clock, or Ctrl+Alt+1/2/3 and Ctrl+Alt+Arrows. Each desktop can have its own wallpaper (right-click the desktop).", act: [] },
+    { k: ["theme","colour","color","glass","look"], a: "Settings > Themes & Effects has six themes, and the Theme Editor lets you build your own glass colour, blur and corners.", act: [["Open Settings","settings"]] },
+    { k: ["wallpaper","background"], a: "Right-click the desktop for Next wallpaper, or pick one in Settings > Desktop. Photo Viewer can set any picture as your wallpaper.", act: [["Photo Viewer","photos"]] },
+    { k: ["paint","draw","doodle"], a: "Aero Paint has layers and a bubble brush. Save to Pictures to keep your art. Sticky notes also have a ✏️ doodle mode.", act: [["Aero Paint","paint"]] },
+    { k: ["sticky","note"], a: "Right-click the desktop > New sticky note. Drag by the top bar, change colour with the dot, and tap ✏️ to doodle.", act: [] },
+    { k: ["voice","record","microphone","mic"], a: "Sound Recorder records from your mic. Save to Music and the recording shows up in Media Player.", act: [["Sound Recorder","recorder"],["Media Player","media-player"]] },
+    { k: ["mail","email","inbox"], a: "Aero Mail has a themed inbox. Reply to any message and you may get an answer later.", act: [["Open Mail","mail"]] },
+    { k: ["lock","password"], a: "Alt+L or Win+L locks the screen. Set a password in Settings.", act: [] },
+    { k: ["shortcut","keyboard","hotkey","keys"], a: "Press F1 for the full shortcut sheet.", act: [] },
+    { k: ["backup","export","import","restore","save my"], a: "Settings > Accessibility & Backup downloads one file with your desktop, files and notes, and restores it too.", act: [["Open Settings","settings"]] },
+    { k: ["game","play","bored","minesweeper","snake","solitaire"], a: "Games has Minesweeper, Solitaire and Snake.", act: [["Games","games"]] },
+    { k: ["calculator","calc","maths","math"], a: "The Calculator works with the keyboard too.", act: [["Calculator","calc"]] },
+    { k: ["todo","to-do","task list","reminder","alarm","timer"], a: "To-Do keeps a checklist. For alarms, timers and a stopwatch use the Clock app.", act: [["To-Do","todo"],["Clock","clock"]] },
+    { k: ["fish","aquarium","pet","feed"], a: "The little aquarium on your desktop reacts to clicks. Click the water to drop food, and the fish will chase it.", act: [] },
+    { k: ["language","spanish","french","german","idioma"], a: "Settings > Language switches the interface to English, Español, Français or Deutsch.", act: [["Open Settings","settings"]] },
+    { k: ["slow","lag","performance","fast","battery"], a: "Turn on Performance mode in Settings > Accessibility & Backup, or Reduce glass. AERO also does this automatically on slow devices.", act: [["Open Settings","settings"]] },
+    { k: ["install","app","offline","pwa"], a: "Use the Install AERO OS button in the Start menu, or your browser's install icon, to run it like a real app, even offline.", act: [] },
+    { k: ["terminal","cmd","command line"], a: "Aero Terminal has ls, cd, cat, theme, joke and more. Type help.", act: [["Terminal","terminal"]] },
+    { k: ["hello","hi","hey","bloop"], a: "Bloop! 🫧 Ask me how to do almost anything in AERO OS.", act: [] },
+    { k: ["thank"], a: "Anytime! 🫧", act: [] }
+  ];
+  const log = document.getElementById("log"), q = document.getElementById("q");
+  const open = id => { try { parent.aeroApps.open(id) || parent.openApplication(id); } catch {} };
+  function say(text, who, acts) {
+    const d = document.createElement("div"); d.className = "m " + who; d.textContent = text;
+    if (acts && acts.length) { const a = document.createElement("div"); a.className = "acts"; acts.forEach(([label, id]) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => open(id); a.appendChild(b); }); d.appendChild(a); }
+    log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+  }
+  function answer(text) {
+    const t = text.toLowerCase(); let best = null, score = 0;
+    KB.forEach(e => { const s = e.k.filter(k => t.includes(k)).length; if (s > score) { score = s; best = e; } });
+    return best || { a: "Hmm, I'm not sure about that one. Try asking about screenshots, themes, virtual desktops, sticky notes, voice recording, or shortcuts.", act: [] };
+  }
+  function ask(text) {
+    if (!text.trim()) return; say(text, "me");
+    const typing = say("Bloop is thinking...", "bot typing");
+    setTimeout(() => { typing.remove(); const r = answer(text); say(r.a, "bot", r.act); try { parent.aeroSound?.play("bloop"); } catch {} }, 450);
+  }
+  document.getElementById("f").onsubmit = e => { e.preventDefault(); ask(q.value); q.value = ""; };
+  const chips = document.getElementById("chips");
+  ["How do I take a screenshot?", "Change the theme", "Record my voice", "Show shortcuts"].forEach(c => { const b = document.createElement("button"); b.textContent = c; b.onclick = () => ask(c); chips.appendChild(b); });
+  say("Hi, I'm Bloop! 🫧 Ask me how to do something in AERO OS.", "bot");
+})();
+</script></body></html>

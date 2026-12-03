@@ -38,6 +38,14 @@ const defaults = {
     largeText: false,
     reduceGlass: false,
     doNotDisturb: false,
+    language: "en",
+    startupApps: [],
+    bootLog: false,
+    perfMode: "auto",
+    skyBodies: true,
+    petFish: true,
+    snipReal: false,
+    windowRadius: 10,
     rain: false,
     caustics: true,
     liveClouds: false,
@@ -688,14 +696,25 @@ function updateControls() {
 // ========================================
 
 document.getElementById("reset-button")
-    .addEventListener("click", () => {
+    .addEventListener("click", async () => {
 
-        const confirmed = confirm(
-
+        const message =
             "Restore default AERO OS settings? " +
-            "Your documents and other application data will not be deleted."
+            "Your documents and other application data will not be deleted.";
 
-        );
+        let confirmed;
+
+        try {
+
+            confirmed = window.parent.aeroUAC
+                ? await window.parent.aeroUAC.ask({ program: "AERO Settings", text: message, yes: "Restore", no: "Cancel" })
+                : confirm(message);
+
+        } catch {
+
+            confirmed = confirm(message);
+
+        }
 
         if (!confirmed) return;
 
@@ -871,6 +890,196 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
     });
 
 });
+
+// ---- v2.5: language, performance, startup programs, theme editor
+
+[
+    ["lang-select", "language"],
+    ["perf-mode", "perfMode"]
+].forEach(([id, key]) => {
+
+    const select = document.getElementById(id);
+
+    select.value = settings[key] || select.options[0].value;
+
+    select.addEventListener("change", () => { settings[key] = select.value; saveSettings(); setTimeout(() => window.__aeroI18n?.apply(), 80); });
+
+});
+
+[
+    ["fx-sky", "skyBodies", true],
+    ["fx-fish", "petFish", true],
+    ["fx-bootlog", "bootLog", false],
+    ["fx-snipreal", "snipReal", false]
+].forEach(([id, key, fallback]) => {
+
+    const box = document.getElementById(id);
+
+    box.checked = settings[key] ?? fallback;
+
+    box.addEventListener("change", () => { settings[key] = box.checked; saveSettings(); });
+
+});
+
+(function buildStartupList() {
+
+    const holder = document.getElementById("startup-list");
+
+    let apps = [];
+
+    try {
+
+        apps = [
+            ["notepad", "📝 Notepad"], ["explorer", "📂 File Explorer"], ["media-player", "🎵 Media Player"], ["aero-net", "🌐 Aero Net"],
+            ...window.parent.aeroApps.apps.map(app => [app.id, `${app.icon} ${app.title}`])
+        ];
+
+    } catch {
+
+        apps = [["notepad", "📝 Notepad"], ["explorer", "📂 File Explorer"], ["media-player", "🎵 Media Player"], ["aero-net", "🌐 Aero Net"]];
+
+    }
+
+    const chosen = new Set(Array.isArray(settings.startupApps) ? settings.startupApps : []);
+
+    apps.forEach(([id, label]) => {
+
+        const row = document.createElement("label");
+
+        row.className = "checkbox-label";
+
+        const box = document.createElement("input");
+
+        box.type = "checkbox";
+        box.checked = chosen.has(id);
+
+        box.addEventListener("change", () => {
+
+            box.checked ? chosen.add(id) : chosen.delete(id);
+
+            settings.startupApps = [...chosen];
+
+            saveSettings();
+
+        });
+
+        row.append(box, document.createTextNode(" " + label));
+
+        holder.appendChild(row);
+
+    });
+
+})();
+
+(function themeEditor() {
+
+    const $ = id => document.getElementById(id);
+
+    const KEY = "aeroThemesV1";
+
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch { return []; } };
+
+    const FIELDS = [
+        ["ed-colour", "colour", v => v],
+        ["ed-opacity", "opacity", Number],
+        ["ed-blur", "blur", Number],
+        ["ed-radius", "windowRadius", Number],
+        ["ed-theme", "theme", v => v]
+    ];
+
+    function preview() {
+
+        const hex = settings.colour || "#7fc8f0";
+
+        const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+
+        const box = $("ed-preview");
+
+        box.style.setProperty("--pv-glass", `rgba(${r}, ${g}, ${b}, ${Math.max(0.2, (settings.opacity ?? 70) / 100)})`);
+        box.style.setProperty("--pv-radius", `${settings.windowRadius ?? 10}px`);
+        box.style.setProperty("--pv-blur", `${settings.blur ?? 15}px`);
+
+        $("ed-opacity-v").textContent = `${settings.opacity ?? 70}%`;
+        $("ed-blur-v").textContent = `${settings.blur ?? 15}px`;
+        $("ed-radius-v").textContent = `${settings.windowRadius ?? 10}px`;
+
+    }
+
+    function load() {
+
+        FIELDS.forEach(([id, key]) => { const el = $(id); const value = settings[key]; if (value !== undefined) el.value = value; });
+
+        preview();
+
+    }
+
+    FIELDS.forEach(([id, key, cast]) => $(id).addEventListener("input", event => { settings[key] = cast(event.target.value); saveSettings(); preview(); }));
+
+    function drawSaved() {
+
+        const holder = $("ed-saved");
+
+        holder.replaceChildren();
+
+        read().forEach((theme, index) => {
+
+            const row = document.createElement("div");
+
+            row.className = "ed-row";
+
+            const swatch = document.createElement("i");
+
+            swatch.style.background = theme.colour;
+
+            const name = document.createElement("span");
+
+            name.textContent = theme.name;
+
+            const apply = document.createElement("button");
+
+            apply.textContent = "Apply";
+
+            apply.addEventListener("click", () => { Object.assign(settings, { colour: theme.colour, opacity: theme.opacity, blur: theme.blur, windowRadius: theme.windowRadius, theme: theme.theme }); saveSettings(); load(); });
+
+            const del = document.createElement("button");
+
+            del.textContent = "Delete";
+
+            del.addEventListener("click", () => { const list = read(); list.splice(index, 1); localStorage.setItem(KEY, JSON.stringify(list)); drawSaved(); });
+
+            row.append(swatch, name, apply, del);
+
+            holder.appendChild(row);
+
+        });
+
+    }
+
+    $("ed-save").addEventListener("click", () => {
+
+        const name = $("ed-name").value.trim();
+
+        if (!name) { $("ed-name").focus(); return; }
+
+        const list = read().filter(theme => theme.name.toLowerCase() !== name.toLowerCase());
+
+        list.push({ name, colour: settings.colour, opacity: settings.opacity, blur: settings.blur, windowRadius: settings.windowRadius ?? 10, theme: settings.theme || "aqua" });
+
+        localStorage.setItem(KEY, JSON.stringify(list.slice(-12)));
+
+        $("ed-name").value = "";
+
+        drawSaved();
+
+        status.textContent = `Saved theme "${name}"`;
+
+    });
+
+    load();
+
+    drawSaved();
+
+})();
 
 const shellCall = (name, ...args) => {
 

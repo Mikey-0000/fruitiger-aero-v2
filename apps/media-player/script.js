@@ -1264,6 +1264,31 @@ audio.addEventListener("error", () => {
 // INITIALISE
 // ========================================
 
+// Voice memos saved by the Sound Recorder appear as extra songs
+
+function syncRecordings() {
+
+    try {
+
+        const files = JSON.parse(localStorage.getItem("aeroFileSystemV1") || "[]");
+
+        for (let i = songs.length - 1; i >= 0; i--) if (songs[i].id.startsWith("rec-")) songs.splice(i, 1);
+
+        files.filter(file => file.type === "audio" && typeof file.content === "string" && file.content.startsWith("data:audio/"))
+            .forEach(file => songs.push({ id: "rec-" + file.id, title: file.name.replace(/\.[a-z0-9]+$/i, ""), artist: "Voice Memo", file: file.content, cover: fallbackCover }));
+
+    } catch { /* storage unavailable */ }
+
+}
+
+syncRecordings();
+
+window.addEventListener("message", event => {
+
+    if (event.origin === location.origin && event.data?.aero === "refresh-media") { syncRecordings(); renderLibrary(); }
+
+});
+
 playbackQueue = songs.map(song => song.id);
 
 loadSong(songs[0]);

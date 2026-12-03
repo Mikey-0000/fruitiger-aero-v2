@@ -512,6 +512,8 @@ function renderFiles() {
 
         item.setAttribute("aria-label", file.name);
 
+        item.dataset.fileId = file.id;
+
         if (selectedFile && selectedFile.id === file.id) {
 
             item.classList.add("selected");

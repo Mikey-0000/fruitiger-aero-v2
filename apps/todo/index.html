@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>To-Do</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px "Segoe UI",sans-serif;color:#123f5c;background:linear-gradient(180deg,#f3fbff,#d4eaf7)}
+body{display:flex;flex-direction:column}
+header{padding:14px 16px 10px;background:linear-gradient(#e6f6ff,#c8e5f6);border-bottom:1px solid #9cc4dc}
+h1{margin:0 0 8px;font:300 22px "Segoe UI",sans-serif;letter-spacing:1px}
+form{display:flex;gap:8px}input[type=text]{flex:1;padding:8px 12px;border-radius:8px;border:1px solid #6aa5c9;background:linear-gradient(#fff,#eaf8ff);font:inherit;color:inherit}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}
+nav{display:flex;gap:6px;padding:8px 16px}nav button{padding:4px 12px;border-radius:14px;border:1px solid #8bbbd7;background:#fff;color:#1d5b82;cursor:pointer;font:inherit}nav button.on{background:linear-gradient(#7fd4ff,#1f8fd8);color:#fff;border-color:#1478c0}
+ul{flex:1;margin:0;padding:4px 16px;list-style:none;overflow:auto}
+li{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.8);border:1px solid #fff;box-shadow:0 2px 6px rgba(0,60,110,.12);animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+li.done span{text-decoration:line-through;color:#7a9cb3}li span{flex:1;overflow-wrap:anywhere}
+li button{border:0;background:transparent;color:#a33;cursor:pointer;font-size:16px;opacity:.5}li:hover button{opacity:1}
+footer{display:flex;justify-content:space-between;padding:8px 16px;border-top:1px solid #b6d4e6;background:#e3f3fc;color:#4a7ea0}
+.empty{padding:30px;text-align:center;color:#5f86a0;font-style:italic}
+</style></head><body>
+<header><h1>✅ To-Do</h1><form id="f"><input type="text" id="t" placeholder="Add a task and press Enter" maxlength="120" autocomplete="off"><button class="btn">Add</button></form></header>
+<nav id="nav"><button data-f="all" class="on">All</button><button data-f="open">Open</button><button data-f="done">Done</button></nav>
+<ul id="l"></ul>
+<footer><span id="c"></span><button class="btn" id="clear">Clear completed</button></footer>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const KEY = "aeroTodoV1"; let items = [], filter = "all";
+  try { items = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch {}
+  if (!items.length && !localStorage.getItem(KEY)) items = [{ id: 1, text: "Try the Run box (Ctrl+Alt+R)", done: false }, { id: 2, text: "Feed the fish", done: false }];
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} };
+  const l = document.getElementById("l");
+  function draw() {
+    l.innerHTML = ""; const shown = items.filter(i => filter === "all" || (filter === "done") === i.done);
+    if (!shown.length) l.innerHTML = '<div class="empty">Nothing here. Enjoy the calm.</div>';
+    shown.forEach(i => { const li = document.createElement("li"); if (i.done) li.className = "done"; const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = i.done; cb.onchange = () => { i.done = cb.checked; save(); draw(); if (i.done) try { parent.aeroSound?.play("tink"); } catch {} }; const sp = document.createElement("span"); sp.textContent = i.text; const x = document.createElement("button"); x.textContent = "×"; x.title = "Delete"; x.onclick = () => { items = items.filter(z => z !== i); save(); draw(); }; li.append(cb, sp, x); l.appendChild(li); });
+    document.getElementById("c").textContent = `${items.filter(i => !i.done).length} open · ${items.length} total`;
+  }
+  document.getElementById("f").onsubmit = e => { e.preventDefault(); const t = document.getElementById("t"); if (!t.value.trim()) return; items.unshift({ id: Date.now(), text: t.value.trim(), done: false }); t.value = ""; save(); draw(); };
+  document.getElementById("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; [...e.currentTarget.children].forEach(x => x.classList.toggle("on", x === b)); draw(); };
+  document.getElementById("clear").onclick = () => { items = items.filter(i => !i.done); save(); draw(); };
+  draw();
+})();
+</script></body></html>

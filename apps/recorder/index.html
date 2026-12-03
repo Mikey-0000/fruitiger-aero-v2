@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sound Recorder</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#123f5c;background:linear-gradient(180deg,#f3fbff,#d4eaf7)}
+body{display:flex;flex-direction:column}
+.top{padding:16px;text-align:center;background:linear-gradient(#0b3a5c,#06223a);color:#fff}
+.time{font:300 44px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+canvas{width:100%;height:56px;display:block}
+.rec{width:62px;height:62px;margin:6px auto;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 28%,#ffb0a0,#e0452f 60%,#a01d10);box-shadow:0 0 0 3px rgba(224,69,47,.35),0 6px 14px rgba(0,0,0,.45);cursor:pointer;transition:transform .15s}
+.rec:hover{transform:scale(1.06)}.rec.on{animation:pulse 1.1s infinite;border-radius:16px}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(224,69,47,.1),0 6px 14px rgba(0,0,0,.45)}}
+.msg{min-height:18px;color:#9fd8f5;font-size:12px}
+ul{flex:1;margin:0;padding:10px 12px;list-style:none;overflow:auto}
+li{display:grid;grid-template-columns:1fr auto;gap:6px;padding:9px 12px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.85);border:1px solid #fff;box-shadow:0 2px 6px rgba(0,60,110,.12)}
+li audio{grid-column:1/3;width:100%;height:32px}li small{color:#4a7ea0}li .b{display:flex;gap:6px}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}
+.empty{padding:24px;text-align:center;color:#5f86a0;font-style:italic}
+</style></head><body>
+<div class="top"><div class="time" id="t">00:00</div><canvas id="v" width="400" height="56"></canvas><button class="rec" id="r" title="Record"></button><div class="msg" id="m">Press the red button to start recording</div></div>
+<ul id="l"></ul>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), g = $("v").getContext("2d");
+  let rec = null, stream = null, chunks = [], t0 = 0, timer = 0, ac = null, an = null, raf = 0, items = [];
+  const notify = (t, x) => { try { parent.postMessage({ aero: "notify", title: t, text: x }, location.origin); } catch {} };
+  const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  function meter() {
+    raf = requestAnimationFrame(meter); if (!an) return;
+    const d = new Uint8Array(an.frequencyBinCount); an.getByteTimeDomainData(d); g.clearRect(0, 0, 400, 56); g.strokeStyle = "#7fe0ff"; g.lineWidth = 2; g.beginPath();
+    d.forEach((v, i) => { const x = i / d.length * 400, y = v / 255 * 56; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+  }
+  async function start() {
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch { $("m").textContent = "Microphone not available. Check your browser's permission."; return; }
+    ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an);
+    chunks = []; rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onstop = () => { const type = rec.mimeType || "audio/webm"; const blob = new Blob(chunks, { type }); const fr = new FileReader(); fr.onload = () => { items.unshift({ url: fr.result, blob, dur: (Date.now() - t0) / 1000, name: "Recording " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) }); draw(); }; fr.readAsDataURL(blob); };
+    rec.start(); t0 = Date.now(); $("r").classList.add("on"); $("m").textContent = "Recording..."; meter();
+    timer = setInterval(() => { $("t").textContent = fmt((Date.now() - t0) / 1000); if (Date.now() - t0 > 180000) stop(); }, 200);
+  }
+  function stop() { clearInterval(timer); cancelAnimationFrame(raf); try { rec.stop(); } catch {} stream?.getTracks().forEach(t => t.stop()); ac?.close(); an = null; $("r").classList.remove("on"); $("m").textContent = "Saved to the list below. Keep it or save to Music."; g.clearRect(0, 0, 400, 56); }
+  $("r").onclick = () => $("r").classList.contains("on") ? stop() : start();
+  function draw() {
+    const l = $("l"); l.innerHTML = items.length ? "" : '<div class="empty">No recordings yet.</div>';
+    items.forEach((it, i) => { const li = document.createElement("li"); li.innerHTML = `<div><b></b><br><small>${fmt(it.dur)}</small></div><div class="b"><button class="btn s">Save to Music</button><button class="btn x">×</button></div><audio controls></audio>`; li.querySelector("b").textContent = it.name; li.querySelector("audio").src = it.url;
+      li.querySelector(".x").onclick = () => { items.splice(i, 1); draw(); };
+      li.querySelector(".s").onclick = async () => { try { await (parent.aeroApps?.ensureFS?.()); const FS = "aeroFileSystemV1"; const f = JSON.parse(localStorage.getItem(FS) || "[]"); f.push({ id: "au" + Date.now().toString(36), name: it.name + (it.blob.type.includes("ogg") ? ".ogg" : ".webm"), type: "audio", parent: "music", content: it.url }); localStorage.setItem(FS, JSON.stringify(f)); parent.postMessage({ aero: "refresh-explorer" }, location.origin); parent.postMessage({ aero: "refresh-media" }, location.origin); notify("Sound Recorder", "Saved to Music. Play it in Media Player."); li.querySelector(".s").textContent = "Saved ✔"; li.querySelector(".s").disabled = true; } catch { notify("Sound Recorder", "Not enough storage space to save."); } };
+      l.appendChild(li); });
+  }
+  draw();
+})();
+</script></body></html>

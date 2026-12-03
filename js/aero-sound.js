@@ -201,6 +201,14 @@
 
         startup(t) { sounds.chime(t); },
 
+        shutter(t) {
+
+            noiseBurst(t, 0.04, 0.28, 2000, 9000);
+            tone(1800, t + 0.05, 0.05, 0.05, "square");
+            noiseBurst(t + 0.09, 0.06, 0.22, 1500, 7000);
+
+        },
+
         shutdown(t) {
 
             [783.99, 659.25, 523.25, 392.0, 261.63].forEach((f, i) => {

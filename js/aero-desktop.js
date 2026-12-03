@@ -116,6 +116,20 @@
 
     }
 
+    // First empty cell reading down each column from the left, like a real desktop
+
+    function firstFreeCell(except) {
+
+        const { cols, rows } = gridSize();
+
+        const used = taken(except);
+
+        for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) if (!used.has(`${c},${r}`)) return { c, r };
+
+        return { c: 0, r: 0 };
+
+    }
+
     function place(el, animate = false) {
 
         const cell = layout[iconId(el)];
@@ -191,13 +205,54 @@
 
             if (event.button !== 0) return;
 
-            dragIcon = { el, x: event.clientX, y: event.clientY, startLeft: parseFloat(el.style.left) || 0, startTop: parseFloat(el.style.top) || 0, moving: false };
+            dragIcon = { el, id: event.pointerId, x: event.clientX, y: event.clientY, startLeft: parseFloat(el.style.left) || 0, startTop: parseFloat(el.style.top) || 0, moving: false };
 
         });
 
     }
 
+    const lastPointer = { x: 0, y: 0 };
+
+    function moveToExplorer(item) {
+
+        const frame = document.getElementById("explorer-browser");
+
+        let target = null;
+
+        try { target = frame.contentWindow.eval("currentLocation"); } catch { /* explorer not loaded */ }
+
+        if (!target || target === "recycle" || target === "computer" || target === "desktop") return;
+
+        const files = readJSON(FS_KEY, []);
+
+        const file = files.find(entry => entry.id === item.fsId);
+
+        if (!file || file.id === target) return;
+
+        // A folder cannot move into itself or its own children
+
+        let node = files.find(entry => entry.id === target);
+
+        while (node) { if (node.id === file.id) return; node = files.find(entry => entry.id === node.parent); }
+
+        if (files.some(entry => entry.parent === target && entry.id !== file.id && entry.name.toLowerCase() === file.name.toLowerCase())) { window.aeroNotify?.("Move", `"${file.name}" already exists there.`); return; }
+
+        file.parent = target;
+
+        writeJSON(FS_KEY, files);
+
+        syncFsItems();
+
+        window.aeroApps?.refreshExplorer();
+
+        window.aeroNotify?.("Moved", `${file.name} is now in the open Explorer folder.`);
+
+    }
+
     document.addEventListener("pointermove", event => {
+
+        lastPointer.x = event.clientX;
+        lastPointer.y = event.clientY;
 
         if (!dragIcon) return;
 
@@ -209,6 +264,10 @@
         if (!dragIcon.moving) {
 
             dragIcon.moving = true;
+
+            // Capture so the drop still arrives when the pointer crosses an app iframe
+
+            try { dragIcon.el.setPointerCapture(dragIcon.id); } catch { /* ignore */ }
 
             dragIcon.el.classList.add("icon-dragging");
 
@@ -232,6 +291,28 @@
         if (!moving) return;
 
         el.classList.remove("icon-dragging");
+
+        const dropped = items.find(entry => entry.id === el.dataset.iconId);
+
+        if (dropped?.fsId) {
+
+            el.style.pointerEvents = "none";
+
+            const hit = document.elementFromPoint(lastPointer.x, lastPointer.y)?.closest("#explorer-window");
+
+            el.style.pointerEvents = "";
+
+            if (hit) {
+
+                moveToExplorer(dropped);
+
+                place(el, true);
+
+                return;
+
+            }
+
+        }
 
         const left = parseFloat(el.style.left) - MARGIN;
         const top = parseFloat(el.style.top) - MARGIN;
@@ -259,6 +340,14 @@
     function itemEmoji(item) {
 
         if (item.kind === "folder") return "📁";
+
+        if (item.kind === "file") {
+
+            const file = readJSON(FS_KEY, []).find(entry => entry.id === item.fsId);
+
+            return { image: "🖼️", audio: "🎵", text: "📄" }[file?.type] || "📃";
+
+        }
 
         if (item.kind === "site") return SITE_ICONS[item.target.replace("aero://", "")] || "🌐";
 
@@ -295,6 +384,16 @@
         if (item.kind === "folder") {
 
             callFrame("explorer", win => typeof win.navigateTo === "function" ? (win.navigateTo(item.fsId), true) : false);
+
+        } else if (item.kind === "file") {
+
+            const file = readJSON(FS_KEY, []).find(entry => entry.id === item.fsId);
+
+            if (!file) return;
+
+            if (file.type === "image") window.aeroApps?.open("photos", { fileId: file.id });
+            else if (file.type === "audio") window.aeroApps?.open("media-player");
+            else callFrame("explorer", win => { try { win.eval(`navigateTo("desktop"); openFile(files.find(f => f.id === ${JSON.stringify(file.id)}))`); return true; } catch { return false; } });
 
         } else if (item.kind === "site") {
 
@@ -358,9 +457,11 @@
 
         writeJSON(FS_KEY, files);
 
-        window.aeroApps?.refreshExplorer();
+        pendingAt = at;
 
-        addItem({ id: uid(), kind: "folder", label: fsName, fsId, target: fsId }, at);
+        syncFsItems();
+
+        window.aeroApps?.refreshExplorer();
 
     }
 
@@ -407,7 +508,7 @@
 
         const cell = at
             ? freeCellNear(Math.round((at.x - MARGIN - CELL / 2) / CELL), Math.round((at.y - MARGIN - CELL / 2) / CELL), el)
-            : freeCellNear(cols - 1, 0, el);
+            : firstFreeCell(el);
 
         layout[item.id] = cell;
 
@@ -424,6 +525,18 @@
     }
 
     function removeItem(item) {
+
+        if (item.fsId) {
+
+            // Deleting a desktop file or folder sends it to the Recycle Bin
+
+            const files = readJSON(FS_KEY, []);
+
+            const file = files.find(entry => entry.id === item.fsId);
+
+            if (file && file.parent === "desktop") { file.originalParent = "desktop"; file.parent = "recycle"; writeJSON(FS_KEY, files); window.aeroApps?.refreshExplorer(); }
+
+        }
 
         items = items.filter(entry => entry.id !== item.id);
 
@@ -449,7 +562,7 @@
 
         iconBox.querySelector(`[data-icon-id="${item.id}"] .di-label`).textContent = name;
 
-        if (item.kind === "folder") {
+        if (item.fsId) {
 
             const files = readJSON(FS_KEY, []);
 
@@ -460,6 +573,74 @@
         }
 
     }
+
+    /* ---------- Desktop folder <-> file system sync ---------- */
+
+    let pendingAt = null;
+
+    function syncFsItems() {
+
+        const files = readJSON(FS_KEY, []);
+
+        const onDesk = files.filter(file => file.parent === "desktop" && file.type !== "drive");
+
+        // Drop icons whose file left the desktop
+
+        items.filter(item => item.fsId && !onDesk.some(file => file.id === item.fsId)).forEach(item => {
+
+            items = items.filter(entry => entry.id !== item.id);
+
+            delete layout[item.id];
+
+            iconBox.querySelector(`[data-icon-id="${item.id}"]`)?.remove();
+
+        });
+
+        onDesk.forEach(file => {
+
+            let item = items.find(entry => entry.fsId === file.id);
+
+            if (!item) {
+
+                item = { id: "f" + file.id, kind: file.type === "folder" ? "folder" : "file", label: file.name, fsId: file.id, target: file.id };
+
+                items.push(item);
+
+                const el = makeIcon(item);
+
+                const { cols } = gridSize();
+
+                layout[item.id] = pendingAt
+                    ? freeCellNear(Math.round((pendingAt.x - MARGIN - CELL / 2) / CELL), Math.round((pendingAt.y - MARGIN - CELL / 2) / CELL), el)
+                    : firstFreeCell(el);
+
+                pendingAt = null;
+
+                place(el);
+
+                window.aeroFX?.burst?.(MARGIN + layout[item.id].c * CELL + CELL / 2, MARGIN + layout[item.id].r * CELL + CELL / 2, 6);
+
+            } else if (item.label !== file.name) {
+
+                item.label = file.name;
+
+                const label = iconBox.querySelector(`[data-icon-id="${item.id}"] .di-label`);
+
+                if (label) label.textContent = file.name;
+
+            }
+
+        });
+
+        saveItems();
+
+        saveLayout();
+
+    }
+
+    window.addEventListener("storage", event => { if (event.key === FS_KEY) syncFsItems(); });
+
+    window.aeroDesk = { sync: syncFsItems, openItem, items: () => items };
 
     /* ---------- Icon + desktop context menus ---------- */
 
@@ -562,6 +743,8 @@
 
     allIcons().forEach(bindDrag);
 
+    syncFsItems();
+
     arrange();
 
     new ResizeObserver(() => { arrange(); }).observe(desktop);
@@ -588,7 +771,7 @@
 
             el.dataset.note = note.id;
 
-            el.innerHTML = `<div class="st-head"><button class="st-colour" title="Change colour">●</button><span></span><button class="st-x" title="Delete note">×</button></div><div class="st-body" contenteditable="plaintext-only" spellcheck="false"></div>`;
+            el.innerHTML = `<div class="st-head"><button class="st-colour" title="Change colour">●</button><button class="st-pen" title="Doodle (Shift+click clears)">✏️</button><span></span><button class="st-x" title="Delete note">×</button></div><div class="st-body" contenteditable="plaintext-only" spellcheck="false"></div><canvas class="st-doodle" width="380" height="252"></canvas>`;
 
             desktop.appendChild(el);
 
@@ -659,6 +842,84 @@
             });
 
             body.textContent = note.text || "";
+
+            // Doodle layer: pointer drawing over the text, saved with the note
+
+            const canvas = el.querySelector(".st-doodle");
+
+            const pen = el.querySelector(".st-pen");
+
+            const g = canvas.getContext("2d");
+
+            g.lineCap = "round";
+            g.lineJoin = "round";
+            g.lineWidth = 5;
+            g.strokeStyle = "#2a4a6a";
+
+            if (note.doodle) { const image = new Image(); image.onload = () => g.drawImage(image, 0, 0); image.src = note.doodle; }
+
+            let drawing = false;
+
+            pen.addEventListener("click", event => {
+
+                if (event.shiftKey) { g.clearRect(0, 0, canvas.width, canvas.height); note.doodle = ""; saveNotes(); return; }
+
+                el.classList.toggle("doodling");
+
+                pen.classList.toggle("on", el.classList.contains("doodling"));
+
+            });
+
+            const at = event => {
+
+                const rect = canvas.getBoundingClientRect();
+
+                return [(event.clientX - rect.left) / rect.width * canvas.width, (event.clientY - rect.top) / rect.height * canvas.height];
+
+            };
+
+            canvas.addEventListener("pointerdown", event => {
+
+                if (!el.classList.contains("doodling")) return;
+
+                drawing = true;
+
+                canvas.setPointerCapture(event.pointerId);
+
+                const [x, y] = at(event);
+
+                g.beginPath();
+                g.moveTo(x, y);
+                g.lineTo(x + 0.1, y);
+                g.stroke();
+
+            });
+
+            canvas.addEventListener("pointermove", event => {
+
+                if (!drawing) return;
+
+                const [x, y] = at(event);
+
+                g.lineTo(x, y);
+                g.stroke();
+
+            });
+
+            const end = () => {
+
+                if (!drawing) return;
+
+                drawing = false;
+
+                try { note.doodle = canvas.toDataURL("image/png"); } catch { /* ignore */ }
+
+                saveNotes();
+
+            };
+
+            canvas.addEventListener("pointerup", end);
+            canvas.addEventListener("pointercancel", end);
 
         }
 
@@ -785,6 +1046,8 @@
         applyDesk(direction);
 
         window.aeroSound?.play?.("whoosh");
+
+        window.dispatchEvent(new CustomEvent("aero:desktop-switch", { detail: index }));
 
     }
 

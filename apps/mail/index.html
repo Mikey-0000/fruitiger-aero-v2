@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Mail</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#123f5c;background:#eef8fe}
+body{display:grid;grid-template-columns:150px 250px 1fr;grid-template-rows:auto 1fr}
+.bar{grid-column:1/4;display:flex;gap:8px;padding:8px 10px;background:linear-gradient(#e6f6ff,#c8e5f6);border-bottom:1px solid #9cc4dc}
+.btn{padding:6px 14px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}
+.btn.go{background:linear-gradient(#efffd0,#a9e56a 48%,#5cb52b 50%,#b8f07e)}
+aside{padding:8px;background:linear-gradient(#dff1fb,#c4e0f2);border-right:1px solid #9cc4dc}
+aside button{display:flex;justify-content:space-between;width:100%;padding:8px 10px;margin-bottom:3px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}
+aside button.on{background:linear-gradient(#fff,#bfe3f7);border-color:#7fb6d5;font-weight:600}
+aside b{color:#fff;background:#e0452f;border-radius:9px;padding:0 6px;font-size:11px}
+#list{overflow:auto;border-right:1px solid #b6d4e6;background:#fff}
+.row{padding:9px 12px;border-bottom:1px solid #e3f0f8;cursor:pointer}.row:hover{background:#eef8ff}.row.on{background:linear-gradient(#eaf8ff,#b5ddf4)}
+.row.unread .s{font-weight:700}.row .f{color:#4a7ea0;font-size:12px;display:flex;justify-content:space-between}
+.row .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#view{overflow:auto;padding:16px 20px;background:linear-gradient(180deg,#fff,#f3fbff)}
+#view h2{margin:0 0 4px;font:400 19px "Segoe UI",sans-serif}#view .meta{color:#4a7ea0;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #d3e6f2}
+#view .body{white-space:pre-wrap;line-height:1.55}
+.empty{padding:30px;text-align:center;color:#5f86a0;font-style:italic}
+.compose{display:grid;gap:8px}.compose input,.compose textarea{padding:8px 10px;border-radius:8px;border:1px solid #6aa5c9;font:inherit;color:inherit;background:#fff;width:100%}.compose textarea{min-height:170px;resize:vertical}
+.actions{display:flex;gap:8px;margin-top:14px}
+</style></head><body>
+<div class="bar"><button class="btn go" id="new">✉ New mail</button><button class="btn" id="reply" disabled>↩ Reply</button><button class="btn" id="del" disabled>🗑 Delete</button></div>
+<aside id="folders"></aside><div id="list"></div><div id="view"><div class="empty">Select a message to read it.</div></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const KEY = "aeroMailV1", now = Date.now();
+  const SEED = [
+    { id: "m1", from: "Aero Team <welcome@aero.os>", subj: "Welcome to AERO OS 💧", body: "Hi!\n\nThanks for setting up your desktop. Here are three things to try:\n\n1. Right-click the desktop and add a sticky note.\n2. Press Ctrl+Alt+R and type paint.\n3. Click the little aquarium and feed the fish.\n\nHave fun,\nThe Aero Team", t: now - 3600e3 },
+    { id: "m2", from: "Bloop <bloop@aero.os>", subj: "Psst. I live in the corner now", body: "Bloop! 🫧\n\nIf you ever get stuck, open Bloop Helper from the Start menu and ask me anything. I know all the shortcuts.\n\n(I also know a few jokes. Ask nicely.)", t: now - 2 * 3600e3 },
+    { id: "m3", from: "Aero Themes <themes@aero.os>", subj: "Your six themes, and how to make a seventh", body: "Aqua, Meadow, Sunset, Night, Sakura, Winter.\n\nOpen Settings > Themes & Effects and try the Theme Editor to build your own glass colour, blur and corner shape. Save it by name and it'll be there next time.", t: now - 5 * 3600e3 },
+    { id: "m4", from: "Mikey <mikey@aero.os>", subj: "A note from the maker", body: "Hello from the person who built this desktop.\n\nEverything runs in your browser. Your files, notes, mail and settings stay on your device. If you want to move them, use Settings > Accessibility & Backup.\n\nReply if you like. I read everything.", t: now - 9 * 3600e3 }
+  ];
+  const REPLIES = {
+    "welcome@aero.os": "Thanks for writing! We're glad you're here. Tip: press F1 to see every keyboard shortcut.",
+    "bloop@aero.os": "Bloop bloop! 🫧 That's the nicest thing anyone's said to me today. Did you know jellyfish have no brain? Just like a very relaxed desktop.",
+    "themes@aero.os": "Great idea! Try Night theme with the Sakura wallpaper. It looks lovely after dark.",
+    "mikey@aero.os": "Thanks for the message! Glad you're enjoying AERO OS. More is on the way."
+  };
+  let db; try { db = JSON.parse(localStorage.getItem(KEY) || "null"); } catch {}
+  if (!db || !Array.isArray(db.msgs)) db = { msgs: SEED.map(m => ({ ...m, folder: "inbox", read: false })) };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+  let folder = "inbox", sel = null;
+  const $ = id => document.getElementById(id);
+  const notify = (t, x) => { try { parent.postMessage({ aero: "notify", title: t, text: x }, location.origin); } catch {} };
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function drawFolders() {
+    const unread = db.msgs.filter(m => m.folder === "inbox" && !m.read).length;
+    $("folders").innerHTML = [["inbox", "📥 Inbox", unread], ["sent", "📤 Sent", 0], ["trash", "🗑 Trash", 0]].map(([id, n, c]) => `<button data-f="${id}" class="${id === folder ? "on" : ""}"><span>${n}</span>${c ? `<b>${c}</b>` : ""}</button>`).join("");
+  }
+  function drawList() {
+    const rows = db.msgs.filter(m => m.folder === folder).sort((a, b) => b.t - a.t);
+    $("list").innerHTML = rows.length ? "" : '<div class="empty">No messages.</div>';
+    rows.forEach(m => { const d = document.createElement("div"); d.className = "row" + (m.read ? "" : " unread") + (sel === m.id ? " on" : ""); d.innerHTML = `<div class="f"><span>${esc(m.from.replace(/<.*>/, "").trim() || m.from)}</span><span>${new Date(m.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></div><div class="s">${esc(m.subj)}</div>`; d.onclick = () => open(m.id); $("list").appendChild(d); });
+    $("reply").disabled = $("del").disabled = !sel;
+  }
+  function open(id) {
+    const m = db.msgs.find(x => x.id === id); if (!m) return; sel = id; m.read = true; save();
+    $("view").innerHTML = `<h2>${esc(m.subj)}</h2><div class="meta">${folder === "sent" ? "To: " : "From: "}${esc(m.from)} · ${new Date(m.t).toLocaleString()}</div><div class="body">${esc(m.body)}</div>`;
+    drawFolders(); drawList();
+  }
+  function compose(to = "", subj = "", quote = "") {
+    sel = null; drawList();
+    $("view").innerHTML = `<form class="compose" id="cf"><input id="to" placeholder="To" value="${esc(to)}" autocomplete="off"><input id="sj" placeholder="Subject" value="${esc(subj)}" maxlength="100"><textarea id="bd" placeholder="Write your message...">${esc(quote)}</textarea><div class="actions"><button class="btn go">Send</button><button type="button" class="btn" id="cx">Discard</button></div></form>`;
+    $("cx").onclick = () => { $("view").innerHTML = '<div class="empty">Select a message to read it.</div>'; };
+    $("cf").onsubmit = e => {
+      e.preventDefault(); const raw = $("to").value.trim(); if (!raw) { $("to").focus(); return; }
+      const addr = (raw.match(/<(.+)>/)?.[1] || raw).toLowerCase();
+      db.msgs.push({ id: "s" + Date.now(), from: raw, subj: $("sj").value || "(no subject)", body: $("bd").value, t: Date.now(), folder: "sent", read: true }); save();
+      const reply = REPLIES[addr]; const subj = $("sj").value || "(no subject)";
+      setTimeout(() => {
+        const r = reply ? { from: `${addr.split("@")[0]} <${addr}>`, body: reply } : { from: "Mail Delivery <postmaster@aero.os>", body: `Your message to ${raw} could not be delivered. AERO Mail can only reach people who live inside AERO OS. Try bloop@aero.os!` };
+        db.msgs.push({ id: "r" + Date.now(), from: r.from, subj: "Re: " + subj, body: r.body, t: Date.now(), folder: "inbox", read: false }); save(); drawFolders(); if (folder === "inbox") drawList();
+        notify("New mail", `${r.from.replace(/<.*>/, "").trim()}: Re: ${subj}`);
+      }, 6000 + Math.random() * 6000);
+      folder = "sent"; drawFolders(); drawList(); $("view").innerHTML = '<div class="empty">Message sent ✔</div>';
+      try { parent.aeroSound?.play("tink"); } catch {}
+    };
+    setTimeout(() => (to ? $("bd") : $("to")).focus(), 30);
+  }
+  $("new").onclick = () => compose();
+  $("reply").onclick = () => { const m = db.msgs.find(x => x.id === sel); if (!m) return; const to = m.from.match(/<(.+)>/)?.[1] || m.from; compose(to, m.subj.startsWith("Re:") ? m.subj : "Re: " + m.subj, "\n\n---\n" + m.body.split("\n").map(l => "> " + l).join("\n")); };
+  $("del").onclick = () => { const m = db.msgs.find(x => x.id === sel); if (!m) return; if (m.folder === "trash") db.msgs = db.msgs.filter(x => x !== m); else m.folder = "trash"; sel = null; save(); $("view").innerHTML = '<div class="empty">Select a message to read it.</div>'; drawFolders(); drawList(); };
+  $("folders").onclick = e => { const b = e.target.closest("button"); if (!b) return; folder = b.dataset.f; sel = null; drawFolders(); drawList(); $("view").innerHTML = '<div class="empty">Select a message to read it.</div>'; };
+  addEventListener("storage", e => { if (e.key === KEY) { try { db = JSON.parse(e.newValue); drawFolders(); drawList(); } catch {} } });
+  drawFolders(); drawList();
+})();
+</script></body></html>

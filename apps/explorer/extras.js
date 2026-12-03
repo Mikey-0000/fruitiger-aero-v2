@@ -200,3 +200,296 @@
     renderFiles();
 
 })();
+
+// ========================================
+// v2.5: live sync, copy / cut / paste, inline rename, drag and drop
+// ========================================
+
+(() => {
+
+    "use strict";
+
+    const KEY = "aeroFileSystemV1";
+
+    function reloadFromStorage() {
+
+        try {
+
+            const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+
+            if (Array.isArray(saved) && saved.length) {
+
+                files = saved;
+
+                if (selectedFile) selectedFile = files.find(file => file.id === selectedFile.id) || null;
+
+                renderFiles();
+
+            }
+
+        } catch { /* ignore */ }
+
+    }
+
+    window.addEventListener("storage", event => { if (event.key === KEY) reloadFromStorage(); });
+
+    window.addEventListener("message", event => {
+
+        if (event.origin === location.origin && event.data?.aero === "reload-files") reloadFromStorage();
+
+    });
+
+    // ---- Clipboard
+
+    let clip = null;
+
+    const bar = document.querySelector(".command-bar");
+
+    const copyButton = document.createElement("button");
+    const cutButton = document.createElement("button");
+    const pasteButton = document.createElement("button");
+
+    copyButton.textContent = "⧉ Copy";
+    cutButton.textContent = "✂ Cut";
+    pasteButton.textContent = "📋 Paste";
+
+    pasteButton.disabled = true;
+
+    bar?.insertBefore(pasteButton, document.getElementById("rename-file"));
+    bar?.insertBefore(cutButton, pasteButton);
+    bar?.insertBefore(copyButton, cutButton);
+
+    function uniqueName(name) {
+
+        const dot = name.lastIndexOf(".");
+        const base = dot > 0 ? name.slice(0, dot) : name;
+        const ext = dot > 0 ? name.slice(dot) : "";
+
+        let candidate = `${base} - Copy${ext}`;
+        let n = 2;
+
+        while (nameExists(candidate)) candidate = `${base} - Copy (${n++})${ext}`;
+
+        return candidate;
+
+    }
+
+    function isInside(id, ancestorID) {
+
+        let node = getFile(id);
+
+        while (node) {
+
+            if (node.id === ancestorID) return true;
+
+            node = getFile(node.parent);
+
+        }
+
+        return false;
+
+    }
+
+    function setClip(mode) {
+
+        if (!selectedFile || protectedFiles.has(selectedFile.id) || currentLocation === "recycle") return;
+
+        clip = { mode, id: selectedFile.id };
+
+        pasteButton.disabled = false;
+
+        document.querySelectorAll(".file-item").forEach(item => item.classList.toggle("is-cut", mode === "cut" && item.dataset.fileId === clip.id));
+
+    }
+
+    function cloneTree(file, parentID) {
+
+        const copy = { ...file, id: generateID() + Math.random().toString(36).slice(2, 5), parent: parentID };
+
+        delete copy.originalParent;
+
+        files.push(copy);
+
+        files.filter(child => child.parent === file.id).forEach(child => cloneTree(child, copy.id));
+
+        return copy;
+
+    }
+
+    function paste() {
+
+        if (!clip || currentLocation === "recycle" || currentLocation === "computer") return;
+
+        const source = getFile(clip.id);
+
+        if (!source) { clip = null; pasteButton.disabled = true; return; }
+
+        if (isInside(currentLocation, source.id)) { alert("You cannot paste a folder into itself."); return; }
+
+        const before = JSON.stringify(files);
+
+        if (clip.mode === "cut") {
+
+            if (source.parent === currentLocation) { clip = null; pasteButton.disabled = true; return; }
+
+            if (nameExists(source.name, source.id)) { alert("A file with that name already exists here."); return; }
+
+            source.parent = currentLocation;
+
+            clip = null;
+
+            pasteButton.disabled = true;
+
+        } else {
+
+            const copy = cloneTree(source, currentLocation);
+
+            if (nameExists(copy.name, copy.id)) copy.name = uniqueName(source.name);
+
+        }
+
+        if (!saveFiles()) { files = JSON.parse(before); return; }
+
+        renderFiles();
+
+        try { parent.postMessage({ aero: "refresh-desktop" }, location.origin); } catch { /* standalone */ }
+
+    }
+
+    copyButton.addEventListener("click", () => setClip("copy"));
+    cutButton.addEventListener("click", () => setClip("cut"));
+    pasteButton.addEventListener("click", paste);
+
+    // ---- Inline rename
+
+    function inlineRename() {
+
+        if (!selectedFile || protectedFiles.has(selectedFile.id) || currentLocation === "recycle") return;
+
+        const item = fileGrid.querySelector(`.file-item[data-file-id="${CSS.escape(selectedFile.id)}"]`);
+
+        const label = item?.querySelector(".file-name");
+
+        if (!label) return;
+
+        const file = selectedFile;
+
+        const input = document.createElement("input");
+
+        input.className = "inline-rename";
+        input.value = file.name;
+        input.maxLength = 60;
+
+        label.replaceWith(input);
+
+        input.focus();
+        input.setSelectionRange(0, file.name.lastIndexOf(".") > 0 ? file.name.lastIndexOf(".") : file.name.length);
+
+        let done = false;
+
+        const finish = commit => {
+
+            if (done) return;
+
+            done = true;
+
+            const name = input.value.trim();
+
+            if (commit && name && name !== file.name) {
+
+                if (!validName(name) || nameExists(name, file.id)) {
+
+                    alert(!validName(name) ? "Invalid file name." : "A file with that name already exists.");
+
+                } else {
+
+                    const old = file.name;
+
+                    file.name = name;
+
+                    if (!saveFiles()) file.name = old;
+
+                    try { parent.postMessage({ aero: "refresh-desktop" }, location.origin); } catch { /* standalone */ }
+
+                }
+
+            }
+
+            renderFiles();
+
+        };
+
+        input.addEventListener("keydown", event => {
+
+            event.stopPropagation();
+
+            if (event.key === "Enter") finish(true);
+            if (event.key === "Escape") finish(false);
+
+        });
+
+        input.addEventListener("blur", () => finish(true));
+        input.addEventListener("click", event => event.stopPropagation());
+        input.addEventListener("dblclick", event => event.stopPropagation());
+
+    }
+
+    document.addEventListener("keydown", event => {
+
+        if (event.target.matches?.("input, textarea")) return;
+
+        const mod = event.ctrlKey || event.metaKey;
+
+        if (event.key === "F2") { event.preventDefault(); inlineRename(); }
+
+        if (mod && event.key.toLowerCase() === "c") { event.preventDefault(); setClip("copy"); }
+        if (mod && event.key.toLowerCase() === "x") { event.preventDefault(); setClip("cut"); }
+        if (mod && event.key.toLowerCase() === "v") { event.preventDefault(); paste(); }
+
+        if (event.key === "Delete") { event.preventDefault(); deleteSelectedFile(); }
+
+    });
+
+    // ---- Drag items out (to the desktop) and in (from the desktop or from a real computer)
+
+    fileGrid.addEventListener("dragstart", event => {
+
+        const item = event.target.closest?.(".file-item");
+
+        if (!item?.dataset.fileId || protectedFiles.has(item.dataset.fileId)) { event.preventDefault(); return; }
+
+        event.dataTransfer.setData("application/x-aero-file", item.dataset.fileId);
+        event.dataTransfer.effectAllowed = "move";
+
+    });
+
+    new MutationObserver(() => {
+
+        fileGrid.querySelectorAll(".file-item:not([draggable])").forEach(item => {
+
+            if (!protectedFiles.has(item.dataset.fileId)) item.draggable = true;
+
+        });
+
+    }).observe(fileGrid, { childList: true });
+
+    const READABLE = { "text/plain": "text", "text/markdown": "text", "application/json": "text" };
+
+    fileGrid.addEventListener("dragover", event => { if (event.dataTransfer.types.includes("Files") && currentLocation !== "recycle" && currentLocation !== "computer") { event.preventDefault(); fileGrid.classList.add("drop-ready"); } });
+    fileGrid.addEventListener("dragleave", () => fileGrid.classList.remove("drop-ready"));
+
+    fileGrid.addEventListener("drop", event => {
+
+        fileGrid.classList.remove("drop-ready");
+
+        if (!event.dataTransfer.files?.length) return;
+
+        event.preventDefault();
+
+        try { window.parent.aeroSystem2?.importFiles(event.dataTransfer.files, currentLocation); } catch { /* standalone */ }
+
+    });
+
+    void READABLE;
+
+})();

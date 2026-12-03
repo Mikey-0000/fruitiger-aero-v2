@@ -49,6 +49,10 @@
                 🔊 System Sounds
             </button>
 
+            <button data-page="editor">
+                🎨 Theme Editor
+            </button>
+
             <button data-page="access">
                 ♿ Accessibility &amp; Backup
             </button>
@@ -347,6 +351,40 @@
 
             </section>
 
+            <!-- Theme editor -->
+
+            <section id="editor" class="settings-page" hidden>
+
+                <h2>Theme Editor</h2>
+
+                <p>Shape your own glass. Changes apply live to every window.</p>
+
+                <div class="ed-preview" id="ed-preview"><div class="ed-bar"><span>Preview</span><i></i><i></i></div><div class="ed-body">Your glass looks like this.</div></div>
+
+                <div class="setting-group">
+                    <label>Glass colour <input type="color" id="ed-colour"></label>
+                    <label>Glass opacity <span id="ed-opacity-v"></span></label>
+                    <input type="range" id="ed-opacity" min="20" max="100" step="1">
+                    <label>Blur <span id="ed-blur-v"></span></label>
+                    <input type="range" id="ed-blur" min="0" max="30" step="1">
+                    <label>Corner radius <span id="ed-radius-v"></span></label>
+                    <input type="range" id="ed-radius" min="0" max="28" step="1">
+                    <label for="ed-theme">Base theme</label>
+                    <select id="ed-theme">
+                        <option value="aqua">Aqua</option><option value="meadow">Meadow</option><option value="sunset">Sunset</option>
+                        <option value="night">Night</option><option value="sakura">Sakura</option><option value="winter">Winter</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label for="ed-name">Save this look</label>
+                    <input type="text" id="ed-name" maxlength="24" placeholder="Name your theme">
+                    <button id="ed-save">💾 Save theme</button>
+                    <div id="ed-saved"></div>
+                </div>
+
+            </section>
+
             <!-- Accessibility, backup, sharing -->
 
             <section id="access" class="settings-page" hidden>
@@ -357,6 +395,28 @@
                     <label class="checkbox-label"><input type="checkbox" id="a11y-contrast"> High contrast</label>
                     <label class="checkbox-label"><input type="checkbox" id="a11y-large"> Larger text</label>
                     <label class="checkbox-label"><input type="checkbox" id="a11y-flat"> Reduce glass (no blur, calmer motion)</label>
+                </div>
+
+                <div class="setting-group">
+                    <label for="lang-select">Language</label>
+                    <select id="lang-select">
+                        <option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option>
+                    </select>
+                    <label for="perf-mode">Performance mode</label>
+                    <select id="perf-mode">
+                        <option value="auto">Automatic (trim effects on slow devices)</option>
+                        <option value="on">Always on</option>
+                        <option value="off">Off</option>
+                    </select>
+                    <label class="checkbox-label"><input type="checkbox" id="fx-sky"> Moon and stars at night</label>
+                    <label class="checkbox-label"><input type="checkbox" id="fx-fish"> Pet fish aquarium</label>
+                    <label class="checkbox-label"><input type="checkbox" id="fx-bootlog"> Show the boot log at startup</label>
+                    <label class="checkbox-label"><input type="checkbox" id="fx-snipreal"> Screenshots use real screen capture (the browser asks permission)</label>
+                </div>
+
+                <div class="setting-group">
+                    <label>Open these programs at login</label>
+                    <div id="startup-list"></div>
                 </div>
 
                 <div class="setting-group">
@@ -554,5 +614,6 @@
 
     <script src="script.js"></script>
 
+    <script src="../../js/app-base.js"></script>
 </body>
 </html>

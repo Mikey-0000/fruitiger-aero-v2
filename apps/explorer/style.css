@@ -529,3 +529,8 @@ dialog::backdrop {
 
 .file-icon.has-thumb { display: grid; place-items: center; }
 .file-icon.has-thumb img { width: 56px; height: 42px; object-fit: cover; border-radius: 4px; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0, 40, 80, 0.35); }
+
+.file-item.is-cut { opacity: 0.45; }
+.file-item[draggable="true"] { cursor: grab; }
+#file-grid.drop-ready { outline: 3px dashed rgba(60, 160, 230, 0.8); outline-offset: -6px; background: rgba(150, 215, 250, 0.25); }
+.inline-rename { width: 100%; max-width: 110px; padding: 2px 4px; font: inherit; text-align: center; color: #123f5c; border: 1px solid #3a8fd0; border-radius: 4px; background: #fff; box-shadow: 0 0 0 3px rgba(110, 200, 255, 0.5); }

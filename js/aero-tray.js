@@ -423,7 +423,7 @@
 
     function fillSuggestions() {
 
-        const names = ["notepad", "explorer", "media", "net", "settings", "terminal", "taskmgr", "paint", "photos", "games", "clock", "aero://music", "aero://paint", "aero://calculator", "aero://todo", "aero://pixels", "lock", "restart", "shutdown", "help"];
+        const names = ["snip", "bootlog", "notepad", "explorer", "media", "net", "settings", "terminal", "taskmgr", "paint", "photos", "games", "clock", "mail", "calc", "todo", "recorder", "chat", "snip", "aero://music", "aero://paint", "aero://calculator", "aero://todo", "aero://pixels", "lock", "restart", "shutdown", "help"];
 
         run.querySelector("#run-suggest").innerHTML = [...new Set([...runHistory, ...names])].map(name => `<option value="${name.replace(/"/g, "")}">`).join("");
 
@@ -474,6 +474,8 @@
         if (!t) return false;
 
         if (l === "help" || l === "?") { runMsg.textContent = "Try: notepad, paint, games, clock, terminal, taskmgr, aero://music, lock, theme sakura"; return false; }
+
+        if (l === "snip" || l === "screenshot") { closeRun(); setTimeout(() => window.aeroSnip?.take(), 250); return true; }
 
         if (["lock", "restart", "shutdown"].includes(l)) { closeRun(); window.aeroSystem?.[l]?.(); return true; }
 
@@ -576,6 +578,14 @@
     }
 
     window.aeroRun = { open: openRun, execute };
+
+    // A closed or minimised app keeps keyboard focus inside its hidden frame; take it back so shortcuts work
+
+    ["aero:window-close", "aero:window-minimise"].forEach(type => window.addEventListener(type, () => {
+
+        setTimeout(() => { if (document.activeElement?.tagName === "IFRAME") { document.activeElement.blur(); window.focus(); } }, 50);
+
+    }));
 
     /* ====================================
        TASK MANAGER SHORTCUT + F1 SHEET
@@ -736,6 +746,10 @@
             const parsed = JSON.parse(await file.text());
 
             if (!parsed || parsed.app !== "AERO OS" || typeof parsed.data !== "object") throw new Error("not a backup");
+
+            const allowed = await (window.aeroUAC ? window.aeroUAC.ask({ program: "AERO Backup", text: "Restoring replaces your desktop, files, notes and settings with this backup. Continue?", yes: "Restore", no: "Cancel" }) : true);
+
+            if (!allowed) return false;
 
             let count = 0;
 

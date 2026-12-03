@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Calculator</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px "Segoe UI",sans-serif;color:#123f5c;background:linear-gradient(180deg,#f3fbff,#cfe8f7)}
+body{display:flex;flex-direction:column;padding:12px;gap:10px;user-select:none}
+.screen{padding:10px 14px;text-align:right;border-radius:12px;background:linear-gradient(#0b3a5c,#06223a);border:1px solid #5d96b8;box-shadow:inset 0 2px 10px rgba(0,0,0,.6);min-height:84px}
+.expr{min-height:20px;color:#7fc9ee;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.val{color:#fff;font:300 40px "Segoe UI",sans-serif;overflow:hidden;text-overflow:ellipsis}
+.pad{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;min-height:0}
+.pad button{font:500 20px "Segoe UI",sans-serif;color:#123f5c;border-radius:12px;border:1px solid #6aa5c9;background:linear-gradient(#fff,#d6eefb 48%,#a9d8ee 50%,#dff6ff);cursor:pointer;box-shadow:0 2px 4px rgba(0,60,110,.25)}
+.pad button:hover{filter:brightness(1.06)}.pad button:active{transform:translateY(1px) scale(.98)}
+.pad .op{background:linear-gradient(#e9f7ff,#9bd5f5 48%,#5dbbee 50%,#aee4ff)}
+.pad .eq{background:linear-gradient(#efffd0,#a9e56a 48%,#5cb52b 50%,#b8f07e);grid-row:span 2}
+.pad .fn{background:linear-gradient(#fff,#fde3d9 48%,#f5b9a5 50%,#ffe6dc)}
+.hist{max-height:64px;overflow:auto;font-size:12px;color:#4a7ea0;text-align:right}
+</style></head><body>
+<div class="hist" id="hist"></div>
+<div class="screen"><div class="expr" id="expr"></div><div class="val" id="val">0</div></div>
+<div class="pad" id="pad"></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const keys = [["C","fn"],["⌫","fn"],["%","op"],["÷","op"],["7"],["8"],["9"],["×","op"],["4"],["5"],["6"],["−","op"],["1"],["2"],["3"],["+","op"],["±","fn"],["0"],[".","" ],["=","eq"]];
+  const pad = document.getElementById("pad"), val = document.getElementById("val"), expr = document.getElementById("expr"), hist = document.getElementById("hist");
+  let cur = "0", acc = null, op = null, fresh = true;
+  keys.forEach(([k, c]) => { const b = document.createElement("button"); b.textContent = k; if (c) b.className = c; b.dataset.k = k; pad.appendChild(b); });
+  const fmt = n => { if (!isFinite(n)) return "Cannot divide by zero"; const s = String(+n.toPrecision(12)); return s; };
+  const apply = (a, b, o) => o === "+" ? a + b : o === "−" ? a - b : o === "×" ? a * b : o === "÷" ? (b === 0 ? NaN : a / b) : b;
+  const show = () => { val.textContent = cur; val.style.fontSize = cur.length > 12 ? "24px" : "40px"; expr.textContent = acc !== null && op ? `${fmt(acc)} ${op}` : ""; };
+  function press(k) {
+    if (/^\d$/.test(k)) { cur = fresh || cur === "0" ? k : cur + k; fresh = false; }
+    else if (k === ".") { if (fresh) { cur = "0."; fresh = false; } else if (!cur.includes(".")) cur += "."; }
+    else if (k === "C") { cur = "0"; acc = null; op = null; fresh = true; }
+    else if (k === "⌫") { cur = cur.length > 1 && !fresh ? cur.slice(0, -1) : "0"; if (cur === "-") cur = "0"; }
+    else if (k === "±") { if (cur !== "0") cur = cur.startsWith("-") ? cur.slice(1) : "-" + cur; }
+    else if (k === "%") { cur = fmt(parseFloat(cur) / 100); fresh = true; }
+    else if (["+", "−", "×", "÷"].includes(k)) {
+      if (acc !== null && op && !fresh) { acc = apply(acc, parseFloat(cur), op); cur = fmt(acc); } else acc = parseFloat(cur);
+      op = k; fresh = true;
+    } else if (k === "=") {
+      if (acc !== null && op) { const b = parseFloat(cur), r = apply(acc, b, op); const line = `${fmt(acc)} ${op} ${fmt(b)} = ${fmt(r)}`; hist.insertAdjacentHTML("afterbegin", `<div>${line}</div>`); cur = fmt(r); acc = null; op = null; fresh = true; }
+    }
+    show();
+  }
+  pad.addEventListener("click", e => { const b = e.target.closest("button"); if (b) press(b.dataset.k); });
+  addEventListener("keydown", e => {
+    const map = { "*": "×", "/": "÷", "-": "−", Enter: "=", "=": "=", Backspace: "⌫", Escape: "C", Delete: "C" };
+    const k = map[e.key] || e.key;
+    if (/^[\d.+%]$/.test(k) || ["×", "÷", "−", "=", "⌫", "C"].includes(k)) { e.preventDefault(); press(k); }
+  });
+  show();
+})();
+</script></body></html>

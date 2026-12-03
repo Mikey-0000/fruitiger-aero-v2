@@ -346,3 +346,244 @@ html[data-a11y~="flat"] .aero-bubble-layer, html[data-a11y~="flat"] #caustics, h
 
 .app-window .window-content.browser-content { padding: 0; overflow: hidden; min-height: 0; }
 iframe.app-frame { display: block; width: 100%; height: 100%; border: 0; }
+
+/* ---------- Sticky doodles ---------- */
+
+.sticky { position: absolute; }
+.st-doodle { position: absolute; left: 0; right: 0; top: 24px; bottom: 0; width: 100%; height: calc(100% - 24px); pointer-events: none; border-radius: 0 0 14px 6px; }
+.sticky.doodling .st-doodle { pointer-events: auto; cursor: crosshair; touch-action: none; }
+.sticky.doodling .st-body { pointer-events: none; }
+.st-pen.on { background: rgba(255, 255, 255, 0.6); border-radius: 5px; }
+
+/* ---------- All Programs ---------- */
+
+#start-menu .sm-body { position: relative; }
+#start-menu .sm-left:not(.searching) > .in-all { display: none; }
+#start-menu .sm-left > button.sm-all { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-weight: 600; }
+#start-menu .sm-left > button.sm-all i { font-style: normal; opacity: 0.7; }
+
+#all-programs {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 52%;
+    min-width: 230px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ffffff, #d9eefb) !important;
+    backdrop-filter: none !important;
+    opacity: 1;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 4px 0 24px rgba(0, 50, 100, 0.3), inset 0 1px 0 #fff;
+    animation: apSlide 0.26s var(--spring, ease) both;
+}
+
+#all-programs[hidden] { display: none; }
+
+@keyframes apSlide { from { opacity: 0; transform: translateX(-18px); } }
+
+#all-programs button { color: #12304a; font: 13px "Segoe UI", sans-serif; }
+.ap-back { display: flex; gap: 6px; align-items: center; padding: 7px 10px; margin-bottom: 4px; cursor: pointer; background: transparent; border: 1px solid transparent; border-radius: 8px; }
+.ap-back:hover { background: rgba(150, 210, 245, 0.5); border-color: rgba(90, 160, 220, 0.5); }
+.ap-back i { font-style: normal; }
+.ap-scroll { flex: 1; overflow-y: auto; min-height: 0; padding-right: 2px; }
+.ap-scroll h4 { margin: 8px 6px 3px; color: #4a7ea0; font: 600 11px "Segoe UI", sans-serif; letter-spacing: 1.5px; text-transform: uppercase; }
+.ap-folder > summary { padding: 6px 8px; cursor: pointer; color: #1d5b82; font: 600 13px "Segoe UI", sans-serif; border-radius: 8px; list-style: none; }
+.ap-folder > summary:hover { background: rgba(150, 210, 245, 0.4); }
+.ap-folder[open] > summary { background: rgba(150, 210, 245, 0.28); }
+.ap-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 10px 6px 14px; text-align: left; cursor: pointer; background: transparent; border: 1px solid transparent; border-radius: 8px; }
+.ap-item:hover, .ap-item:focus-visible { outline: none; background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(160, 215, 250, 0.75)); border-color: rgba(90, 160, 220, 0.6); }
+.ap-ic { display: grid; place-items: center; width: 24px; font-size: 18px; }
+.ap-nm { flex: 1; }
+.ap-pin { font-style: normal; font-size: 11px; opacity: 0.8; }
+.pinned-app.custom-pin span { font-size: 20px; }
+
+/* ---------- Per-app window animations ---------- */
+
+.app-window.maximised[class*="anim-"] { animation: none; }
+
+.app-window.anim-terminal { animation: animGlitch 0.55s steps(1, end); }
+@keyframes animGlitch {
+    0% { opacity: 0; transform: translateX(-14px) skewX(8deg); filter: hue-rotate(90deg) saturate(3); }
+    14% { opacity: 1; transform: translateX(12px) skewX(-6deg); clip-path: inset(18% 0 52% 0); }
+    28% { transform: translateX(-8px); clip-path: inset(60% 0 8% 0); filter: hue-rotate(-60deg); }
+    42% { transform: translateX(6px) skewX(3deg); clip-path: inset(0 0 0 0); }
+    58% { transform: translateX(-3px); filter: hue-rotate(40deg); }
+    74% { transform: none; filter: none; }
+    100% { transform: none; filter: none; clip-path: none; }
+}
+
+.app-window.anim-games { animation: animBounce 0.7s var(--spring, ease); }
+@keyframes animBounce {
+    0% { opacity: 0; transform: translateY(-90px) scale(0.8); }
+    45% { opacity: 1; transform: translateY(10px) scale(1.04, 0.96); }
+    70% { transform: translateY(-6px) scale(0.99, 1.01); }
+    100% { transform: none; }
+}
+
+.app-window.anim-taskmgr { animation: animFade 0.6s ease-out; }
+@keyframes animFade { from { opacity: 0; filter: blur(10px); transform: scale(1.02); } }
+
+.app-window.anim-paint { animation: animDrop 0.6s var(--spring, ease); transform-origin: 50% 0; }
+@keyframes animDrop { from { opacity: 0; transform: translateY(-40px) rotate(-6deg) scale(0.92); } }
+
+.app-window.anim-mail { animation: animLetter 0.55s var(--spring, ease); transform-origin: 100% 0; }
+@keyframes animLetter { from { opacity: 0; transform: translate(60px, -40px) scale(0.5, 0.2) rotate(8deg); } }
+
+.app-window.anim-clock { animation: animSpin 0.65s var(--spring, ease); }
+@keyframes animSpin { from { opacity: 0; transform: rotate(-120deg) scale(0.4); } }
+
+.app-window.anim-calc { animation: animPopUp 0.45s var(--spring, ease); transform-origin: 50% 100%; }
+@keyframes animPopUp { from { opacity: 0; transform: translateY(60px) scale(0.85); } }
+
+.app-window.anim-recorder { animation: animPulseIn 0.7s ease-out; }
+@keyframes animPulseIn { 0% { opacity: 0; transform: scale(0.6); box-shadow: 0 0 0 0 rgba(224, 69, 47, 0.7); } 60% { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 28px rgba(224, 69, 47, 0); } 100% { transform: none; } }
+
+.app-window.anim-chat { animation: animBubble 0.6s var(--spring, ease); transform-origin: 90% 100%; }
+@keyframes animBubble { from { opacity: 0; transform: scale(0.2) translateY(60px); border-radius: 50%; } }
+
+.app-window.anim-photos { animation: animIris 0.7s ease-out; }
+@keyframes animIris { from { clip-path: circle(0% at 50% 50%); opacity: 0.6; } to { clip-path: circle(80% at 50% 50%); } }
+
+.app-window.anim-todo { animation: animSlideDown 0.45s var(--spring, ease); transform-origin: 50% 0; }
+@keyframes animSlideDown { from { opacity: 0; transform: scaleY(0.4) translateY(-20px); } }
+
+.app-window.anim-explorer { animation: animFolder 0.45s var(--spring, ease); transform-origin: 0 50%; }
+@keyframes animFolder { from { opacity: 0; transform: perspective(800px) rotateY(-40deg) scale(0.9); } }
+
+.app-window.anim-media-player { animation: animEq 0.55s ease-out; }
+@keyframes animEq { from { opacity: 0; transform: scaleY(0.1); filter: brightness(2); } 60% { transform: scaleY(1.05); } }
+
+@media (prefers-reduced-motion: reduce) { .app-window[class*="anim-"] { animation: none; } }
+
+/* ---------- Moon and stars ---------- */
+
+#sky-bodies { position: absolute; inset: 0; pointer-events: none; opacity: 1; overflow: hidden; }
+#sky-bodies[hidden] { display: none; }
+.sky-stars { position: absolute; left: 0; top: 0; width: 100%; height: 75%; opacity: calc(var(--night, 0) * 0.95); animation: twinkleA 4.2s ease-in-out infinite; }
+.sky-stars-b { animation: twinkleB 5.7s ease-in-out infinite; }
+@keyframes twinkleA { 50% { opacity: calc(var(--night, 0) * 0.45); } }
+@keyframes twinkleB { 0%, 100% { opacity: calc(var(--night, 0) * 0.35); } 50% { opacity: calc(var(--night, 0) * 1); } }
+
+.sky-moon {
+    position: absolute;
+    width: 74px;
+    height: 74px;
+    margin: -37px 0 0 -37px;
+    border-radius: 50%;
+    opacity: 0;
+    transition: left 20s linear, top 20s linear, opacity 3s ease;
+    background:
+        radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95), transparent 38%),
+        radial-gradient(circle at 62% 58%, rgba(170, 180, 200, 0.55) 0 9%, transparent 10%),
+        radial-gradient(circle at 40% 70%, rgba(170, 180, 200, 0.45) 0 6%, transparent 7%),
+        radial-gradient(circle at 70% 30%, rgba(170, 180, 200, 0.4) 0 5%, transparent 6%),
+        radial-gradient(circle at 40% 40%, #fffbe8, #e7e9f2 70%, #b9c4dc);
+    box-shadow: 0 0 40px 12px rgba(220, 235, 255, 0.55), 0 0 120px 40px rgba(150, 190, 255, 0.28);
+}
+
+.sky-shoot { position: absolute; width: 120px; height: 2px; opacity: 0; background: linear-gradient(90deg, transparent, #fff); border-radius: 2px; transform: rotate(28deg); }
+.sky-shoot.go { animation: shoot 1.1s ease-out; }
+@keyframes shoot { 0% { opacity: 0; transform: translate(0, 0) rotate(28deg); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(260px, 140px) rotate(28deg); } }
+
+/* ---------- Pet fish aquarium ---------- */
+
+#fish-tank {
+    position: absolute;
+    z-index: 3;
+    width: 264px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(200, 235, 252, 0.4));
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 14px 30px rgba(0, 40, 90, 0.4), inset 0 1px 0 #fff;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: stickyIn 0.5s var(--spring, ease) both;
+}
+
+#fish-tank[hidden] { display: none; }
+.ft-head { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 6px 0 10px; color: #123f5c; font: 600 12px "Segoe UI", sans-serif; cursor: grab; touch-action: none; }
+.ft-head span { flex: 1; }
+.ft-fed { font-weight: 500; color: #3d6a88; }
+.ft-x { width: 20px; height: 20px; padding: 0; line-height: 1; color: #4a6a85; background: transparent; border: 0; cursor: pointer; font-size: 15px; }
+.ft-x:hover { color: #000; }
+#fish-tank canvas { display: block; width: 264px; height: 168px; cursor: pointer; touch-action: none; }
+.ft-hint { padding: 3px 10px 5px; color: #4a7ea0; font: 11px "Segoe UI", sans-serif; text-align: center; }
+
+@media (max-width: 700px) { #fish-tank { display: none; } }
+html[data-a11y~="flat"] .sky-stars, html[data-a11y~="flat"] .sky-shoot { animation: none; }
+
+/* ---------- UAC prompt ---------- */
+
+.uac-veil { position: fixed; inset: 0; z-index: 100050; display: grid; place-items: center; background: rgba(0, 10, 30, 0.5); backdrop-filter: grayscale(0.85) brightness(0.7) blur(2px); animation: fadeIn 0.18s ease; }
+.uac-veil.leaving { opacity: 0; transition: opacity 0.2s; }
+.uac { width: 400px; max-width: calc(100vw - 24px); border-radius: 8px; overflow: hidden; color: #12304a; font: 13px "Segoe UI", sans-serif; background: #f4f9fd; border: 1px solid #fff; box-shadow: 0 0 0 1px #2a6a9a, 0 24px 60px rgba(0, 0, 0, 0.7); animation: jlPop 0.28s var(--spring, ease) both; }
+.uac-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: #fff; background: linear-gradient(#3f93d6, #1d5fa0); }
+.uac-shield { font-size: 22px; }
+.uac-body { padding: 16px 18px; }
+.uac-body h3 { margin: 0 0 6px; font: 600 15px "Segoe UI", sans-serif; }
+.uac-body p { margin: 0; color: #3d6a88; line-height: 1.45; }
+.uac-buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; background: #dcebf6; border-top: 1px solid #b6d4e6; }
+.uac-buttons button { min-width: 84px; padding: 6px 14px; color: #12304a; font: inherit; border-radius: 4px; border: 1px solid #5d96b8; background: linear-gradient(#fff, #dbeefa); cursor: pointer; }
+.uac-buttons button:focus-visible { outline: 2px solid #2a8fe0; outline-offset: 2px; }
+.uac-yes { background: linear-gradient(#e9ffd1, #b8ee86) !important; }
+
+/* ---------- Drop hint, screenshot flash, boot log ---------- */
+
+#drop-hint { position: absolute; inset: 14px; z-index: 40; display: grid; place-items: center; text-align: center; pointer-events: none; color: #fff; border: 3px dashed rgba(255, 255, 255, 0.9); border-radius: 22px; background: rgba(40, 140, 220, 0.28); backdrop-filter: blur(3px); text-shadow: 0 2px 8px rgba(0, 40, 90, 0.7); animation: fadeIn 0.15s ease; }
+#drop-hint[hidden] { display: none; }
+#drop-hint span { display: block; font-size: 54px; animation: dropBob 1s ease-in-out infinite; }
+#drop-hint b { display: block; font: 300 26px "Segoe UI", sans-serif; letter-spacing: 1px; }
+#drop-hint small { opacity: 0.85; }
+@keyframes dropBob { 50% { transform: translateY(8px); } }
+
+.snip-flash { position: fixed; inset: 0; z-index: 100060; pointer-events: none; background: #fff; animation: snipFlash 0.45s ease-out forwards; }
+@keyframes snipFlash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+
+#snip-button { width: 34px; height: 34px; padding: 0; font-size: 16px; background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+#snip-button:hover { background: rgba(255, 255, 255, 0.28); border-color: rgba(255, 255, 255, 0.6); }
+
+#boot-log { position: fixed !important; left: 26px !important; bottom: 22px !important; right: auto !important; top: auto !important; transform: none !important; text-align: left; z-index: 6; margin: 0; max-width: 60%; color: rgba(190, 240, 255, 0.85); font: 12px/1.5 "Cascadia Mono", Consolas, monospace; text-shadow: 0 0 6px rgba(80, 200, 255, 0.6); pointer-events: none; white-space: pre; }
+
+/* ---------- Install dialog ---------- */
+
+.install-box { width: 400px; }
+.inst-bar { height: 14px; margin: 6px 0; overflow: hidden; border-radius: 7px; background: #cfe3f1; border: 1px solid #8bbbd7; box-shadow: inset 0 2px 4px rgba(0, 60, 110, 0.25); }
+.inst-bar i { display: block; width: 0; height: 100%; border-radius: 7px; background: linear-gradient(#d6ff9b, #5fba2e 50%, #3f9a1f 52%, #a8e86a); transition: width 0.15s; box-shadow: 0 0 10px rgba(130, 230, 80, 0.8); }
+.inst-msg { min-height: 36px; margin-bottom: 8px; color: #3d6a88; }
+.ad-buttons button:disabled { opacity: 0.5; cursor: default; }
+
+/* ---------- Theme editor look: corner radius ---------- */
+
+.app-window { border-radius: var(--win-radius, 10px); }
+
+/* ---------- Performance mode ---------- */
+
+html[data-perf="on"] * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html[data-perf="on"] .app-window { background: var(--aero-glass-colour, #7fb9dc) !important; }
+html[data-perf="on"] #caustics, html[data-perf="on"] #snow-layer, html[data-perf="on"] .aero-bubble-layer, html[data-perf="on"] .sky-stars-b, html[data-perf="on"] .aurora { display: none !important; }
+html[data-perf="on"] #wallpaper-layer { animation: none !important; }
+
+/* ---------- All Programs: beat the generic Start button styling ---------- */
+
+#start-menu #all-programs button { min-height: 0; height: auto; width: 100%; margin: 0; padding: 6px 10px; display: flex; align-items: center; text-align: left; color: #12304a; background: transparent; border: 1px solid transparent; border-radius: 8px; box-shadow: none; text-shadow: none; filter: none; transform: none; }
+#start-menu #all-programs button::before, #start-menu #all-programs button::after { display: none; }
+#start-menu #all-programs .ap-item { padding-left: 16px; }
+#start-menu #all-programs button:hover, #start-menu #all-programs button:focus-visible { outline: none; background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(160, 215, 250, 0.75)); border-color: rgba(90, 160, 220, 0.6); transform: none; }
+#start-menu #all-programs .ap-back { margin-bottom: 4px; font-weight: 600; }
+
+/* ---------- Desktop icon labels wrap instead of clipping ---------- */
+
+#desktop-icons .desktop-icon > span:last-child, #desktop-icons .desktop-icon .di-label { max-width: 96px; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; text-align: center; overflow: visible; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- Night sky dimming so the stars read ---------- */
+
+.sky-dim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 10, 38, calc(var(--night, 0) * 0.66)) 0%, rgba(8, 18, 60, calc(var(--night, 0) * 0.42)) 55%, rgba(8, 18, 60, calc(var(--night, 0) * 0.2)) 100%); transition: background 3s ease; }
+
+#pinned-apps:has(.custom-pin) { left: calc(50% - 56px); gap: 4px; }
+#pinned-apps:has(.custom-pin) .pinned-app { width: 42px; height: 42px; }

@@ -27,6 +27,11 @@
         { id: "photos", title: "Photo Viewer", icon: "🖼️", src: "apps/photos/index.html", w: 760, h: 520, aliases: ["pictures", "slideshow", "photo"] },
         { id: "paint", title: "Aero Paint", icon: "🎨", src: "apps/paint/index.html", w: 820, h: 560, aliases: ["draw"] },
         { id: "games", title: "Games", icon: "🎮", src: "apps/games/index.html", w: 640, h: 560, aliases: ["game", "minesweeper", "solitaire", "snake"] },
+        { id: "mail", title: "Aero Mail", icon: "✉️", src: "apps/mail/index.html", w: 820, h: 520, aliases: ["email", "inbox"] },
+        { id: "calc", title: "Calculator", icon: "🧮", src: "apps/calc/index.html", w: 320, h: 470, aliases: ["calculator"] },
+        { id: "todo", title: "To-Do", icon: "✅", src: "apps/todo/index.html", w: 460, h: 520, aliases: ["tasks list", "checklist"] },
+        { id: "recorder", title: "Sound Recorder", icon: "🎙️", src: "apps/recorder/index.html", w: 440, h: 520, aliases: ["record", "voice", "mic"] },
+        { id: "chat", title: "Bloop Helper", icon: "🫧", src: "apps/chat/index.html", w: 420, h: 540, aliases: ["help", "bloop", "assistant"] },
         { id: "clock", title: "Clock", icon: "⏰", src: "apps/clock/index.html", w: 560, h: 480, aliases: ["alarm", "alarms", "stopwatch"] }
     ];
 
@@ -190,7 +195,9 @@
 
             const frame = document.getElementById("explorer-browser");
 
-            try { if (frame?.contentWindow?.location) frame.contentWindow.location.reload(); } catch { /* ignore */ }
+            // The Explorer also listens for storage events; this nudges it when the shell wrote the change itself
+
+            try { frame?.contentWindow?.postMessage({ aero: "reload-files" }, location.origin); } catch { /* ignore */ }
 
         },
 
@@ -366,6 +373,8 @@
         if (aero === "notify" && text) window.aeroNotify?.(String(event.data.title || "Aero"), String(text));
 
         if (aero === "refresh-explorer") api.refreshExplorer();
+
+        if (aero === "refresh-desktop") window.aeroDesk?.sync();
 
         if (aero === "open-photo") api.open("photos", { fileId: event.data.fileId });
 
