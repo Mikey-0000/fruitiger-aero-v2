@@ -45,8 +45,8 @@ def main():
             if os.environ.get("CHROME") else p.chromium.launch(args=["--no-sandbox"])
         page = browser.new_context(viewport={"width": 1280, "height": 760}).new_page()
         errors = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.add_init_script("localStorage.setItem('aeroSystemSettingsV1', JSON.stringify({perfMode:'off'}))")
+        page.on("pageerror", lambda e: errors.append(str(e) + " @ " + (e.stack or "")[:300]))
+        page.add_init_script("try { localStorage.setItem('aeroSystemSettingsV1', JSON.stringify({perfMode:'off'})) } catch (e) {}")
         page.goto(f"http://127.0.0.1:{PORT}/index.html?tod=22")
         page.wait_for_selector("#login-button", state="visible", timeout=30000)
         page.click("#login-button")
