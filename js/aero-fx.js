@@ -172,6 +172,112 @@
 
     const sprite = makeSprite(128);
 
+    // Dandelion seed: a fluffy tuft of fine hairs
+
+    function makeSeed(size) {
+
+        const c = document.createElement("canvas");
+
+        c.width = size;
+        c.height = size;
+
+        const g = c.getContext("2d");
+
+        const m = size / 2;
+
+        g.strokeStyle = "rgba(255,255,255,0.85)";
+        g.lineWidth = 1;
+        g.lineCap = "round";
+
+        for (let i = 0; i < 22; i++) {
+
+            const a = (i / 22) * Math.PI * 2;
+
+            const len = m * (0.78 + (i % 3) * 0.08);
+
+            g.beginPath();
+            g.moveTo(m, m);
+            g.lineTo(m + Math.cos(a) * len, m + Math.sin(a) * len);
+            g.stroke();
+
+            g.fillStyle = "rgba(255,255,255,0.95)";
+            g.beginPath();
+            g.arc(m + Math.cos(a) * len, m + Math.sin(a) * len, 1.3, 0, Math.PI * 2);
+            g.fill();
+
+        }
+
+        g.fillStyle = "rgba(255,240,200,0.95)";
+        g.beginPath();
+        g.arc(m, m, 2.2, 0, Math.PI * 2);
+        g.fill();
+
+        return c;
+
+    }
+
+    // One butterfly wing, drawn once and mirrored
+
+    function makeWing(hue) {
+
+        const c = document.createElement("canvas");
+
+        c.width = 64;
+        c.height = 64;
+
+        const g = c.getContext("2d");
+
+        const grad = g.createLinearGradient(0, 0, 60, 40);
+
+        grad.addColorStop(0, `hsla(${hue}, 90%, 75%, 0.95)`);
+        grad.addColorStop(1, `hsla(${hue + 50}, 90%, 60%, 0.75)`);
+
+        g.fillStyle = grad;
+
+        g.beginPath();
+        g.moveTo(2, 32);
+        g.bezierCurveTo(10, 0, 58, 2, 60, 22);
+        g.bezierCurveTo(60, 34, 36, 34, 2, 32);
+        g.fill();
+
+        g.beginPath();
+        g.moveTo(2, 33);
+        g.bezierCurveTo(26, 36, 50, 40, 46, 56);
+        g.bezierCurveTo(40, 66, 12, 52, 2, 33);
+        g.fillStyle = `hsla(${hue + 20}, 90%, 70%, 0.8)`;
+        g.fill();
+
+        g.strokeStyle = "rgba(255,255,255,0.7)";
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.moveTo(2, 32);
+        g.bezierCurveTo(10, 0, 58, 2, 60, 22);
+        g.stroke();
+
+        g.fillStyle = "rgba(255,255,255,0.8)";
+
+        [[40, 14, 3], [30, 20, 2], [26, 44, 2.4]].forEach(([x, y, r]) => {
+
+            g.beginPath();
+            g.arc(x, y, r, 0, Math.PI * 2);
+            g.fill();
+
+        });
+
+        return c;
+
+    }
+
+    const seedSprite = makeSeed(40);
+
+    const wingSprites = [makeWing(150), makeWing(190)];
+
+    let nature = true;
+
+    const seeds = [];
+    const flies = [];
+    const ripples = [];
+
     /* ====================================
        SIMULATION
        ==================================== */
@@ -258,6 +364,88 @@
 
     }
 
+    function spawnSeed(initial) {
+
+        seeds.push({
+
+            x: initial ? Math.random() * width : -30,
+            y: Math.random() * height * 0.8,
+            size: 12 + Math.random() * 12,
+            speed: 14 + Math.random() * 22,
+            bob: 18 + Math.random() * 30,
+            phase: Math.random() * 6.28,
+            spin: (Math.random() - 0.5) * 0.8,
+            angle: Math.random() * 6.28,
+            alpha: 0.55 + Math.random() * 0.4
+
+        });
+
+    }
+
+    function spawnFly(index) {
+
+        flies.push({
+
+            x: Math.random() * width,
+            y: height * (0.25 + Math.random() * 0.4),
+            t: Math.random() * 100,
+            size: 22 + Math.random() * 10,
+            sprite: wingSprites[index % wingSprites.length],
+            speed: 0.18 + Math.random() * 0.12,
+            ox: Math.random() * 1000,
+            oy: Math.random() * 1000
+
+        });
+
+    }
+
+    function setNature(on) {
+
+        nature = on;
+
+        if (on && !seeds.length) {
+
+            for (let i = 0; i < 5; i++) spawnSeed(true);
+
+            spawnFly(0);
+            spawnFly(1);
+
+        }
+
+        if (!on) {
+
+            seeds.length = 0;
+            flies.length = 0;
+
+        }
+
+    }
+
+    // Open windows, cached: bubbles bounce off their edges
+
+    let windowRects = [];
+    let rectStamp = 0;
+
+    function refreshWindowRects(now) {
+
+        if (now - rectStamp < 250) return;
+
+        rectStamp = now;
+
+        const base = desktop.getBoundingClientRect();
+
+        windowRects = [...desktop.querySelectorAll(".app-window")]
+            .filter(el => el.style.display === "flex" && !el.classList.contains("is-leaving"))
+            .map(el => {
+
+                const r = el.getBoundingClientRect();
+
+                return { l: r.left - base.left, t: r.top - base.top, r: r.right - base.left, b: r.bottom - base.top };
+
+            });
+
+    }
+
     const pointer = { x: -9999, y: -9999, active: false };
 
     function step(dt, time) {
@@ -314,6 +502,74 @@
 
         }
 
+        // Bounce bubbles off window edges
+
+        refreshWindowRects(time);
+
+        for (const b of bubbles) {
+
+            for (const w of windowRects) {
+
+                if (b.x + b.r < w.l || b.x - b.r > w.r || b.y + b.r < w.t || b.y - b.r > w.b) continue;
+
+                const overlapLeft = b.x + b.r - w.l;
+                const overlapRight = w.r - (b.x - b.r);
+                const overlapTop = b.y + b.r - w.t;
+                const overlapBottom = w.b - (b.y - b.r);
+
+                const smallest = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
+
+                if (smallest === overlapBottom) { b.y += overlapBottom; b.vy = Math.abs(b.vy) * 0.5 + 8; }
+                else if (smallest === overlapTop) { b.y -= overlapTop; b.vy = -Math.abs(b.vy) - 6; }
+                else if (smallest === overlapLeft) { b.x -= overlapLeft; b.vx = -Math.abs(b.vx) - 60; }
+                else { b.x += overlapRight; b.vx = Math.abs(b.vx) + 60; }
+
+            }
+
+        }
+
+        if (nature) {
+
+            for (let i = seeds.length - 1; i >= 0; i--) {
+
+                const sd = seeds[i];
+
+                sd.x += sd.speed * dt;
+                sd.y += Math.sin(time * 0.0006 + sd.phase) * sd.bob * dt - 3 * dt;
+                sd.angle += sd.spin * dt;
+
+                if (sd.x > width + 40 || sd.y < -40) {
+
+                    seeds.splice(i, 1);
+
+                    spawnSeed(false);
+
+                }
+
+            }
+
+            for (const f of flies) {
+
+                f.t += dt * f.speed;
+
+                const nx = f.x + Math.cos(f.t * 2.1 + f.ox) * 70 * dt + 22 * dt;
+                const ny = f.y + Math.sin(f.t * 3.3 + f.oy) * 55 * dt;
+
+                f.x = nx > width + 60 ? -60 : nx;
+                f.y = Math.max(40, Math.min(height - 120, ny));
+
+            }
+
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+
+            ripples[i].age += dt;
+
+            if (ripples[i].age > 1.3) ripples.splice(i, 1);
+
+        }
+
         for (let i = droplets.length - 1; i >= 0; i--) {
 
             const d = droplets[i];
@@ -360,6 +616,84 @@
             ctx.beginPath();
             ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
             ctx.fill();
+
+        }
+
+        if (nature) {
+
+            for (const sd of seeds) {
+
+                ctx.globalAlpha = sd.alpha;
+
+                ctx.save();
+                ctx.translate(sd.x, sd.y);
+                ctx.rotate(sd.angle);
+                ctx.drawImage(seedSprite, -sd.size / 2, -sd.size / 2, sd.size, sd.size);
+                ctx.restore();
+
+            }
+
+            const clock = performance.now() / 1000;
+
+            for (const f of flies) {
+
+                const flap = Math.abs(Math.cos(clock * 9 + f.ox));
+
+                const heading = Math.cos(f.t * 2.1 + f.ox) > -0.3 ? 1 : -1;
+
+                ctx.globalAlpha = 0.92;
+
+                ctx.save();
+                ctx.translate(f.x, f.y);
+                ctx.scale(heading, 1);
+                ctx.rotate(Math.sin(f.t * 3.3 + f.oy) * 0.25);
+
+                // Two wings, mirrored, squashing as they flap
+
+                ctx.save();
+                ctx.scale(flap * 0.8 + 0.2, 1);
+                ctx.drawImage(f.sprite, 0, -f.size / 2, f.size, f.size);
+                ctx.scale(-1, 1);
+                ctx.drawImage(f.sprite, 0, -f.size / 2, f.size, f.size);
+                ctx.restore();
+
+                ctx.globalAlpha = 1;
+                ctx.strokeStyle = "rgba(20,70,90,0.8)";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, -f.size * 0.3);
+                ctx.lineTo(0, f.size * 0.3);
+                ctx.stroke();
+
+                ctx.restore();
+
+            }
+
+        }
+
+        for (const rp of ripples) {
+
+            const t = rp.age / 1.3;
+
+            const radius = 8 + t * 150;
+
+            ctx.globalAlpha = (1 - t) * 0.7;
+
+            ctx.lineWidth = 2.5 * (1 - t) + 0.5;
+
+            for (let ring = 0; ring < 3; ring++) {
+
+                const rr = radius - ring * 16;
+
+                if (rr <= 2) continue;
+
+                ctx.strokeStyle = ring === 0 ? "rgba(255,255,255,0.95)" : "rgba(170,240,255,0.7)";
+
+                ctx.beginPath();
+                ctx.ellipse(rp.x, rp.y, rr, rr * 0.55, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+            }
 
         }
 
@@ -536,13 +870,29 @@
 
             const b = bubbles[i];
 
+            // Cursor-trail bubbles are decoration, not targets
+
+            if (b.life !== Infinity) continue;
+
             if (Math.hypot(b.x - x, b.y - y) <= b.r) {
 
                 pop(b);
 
-                break;
+                window.dispatchEvent(new CustomEvent("aero:bubble-pop"));
+
+                return;
 
             }
+
+        }
+
+        // Empty water: drop a ripple
+
+        if (ripples.length < 8) {
+
+            ripples.push({ x, y, age: 0 });
+
+            window.aeroSound?.play("bloop");
 
         }
 
@@ -559,6 +909,8 @@
 
     start();
 
-    window.aeroFX = { setQuality, pop: () => bubbles[0] && pop(bubbles[0]) };
+    setNature(true);
+
+    window.aeroFX = { state: { bubbles, ripples, seeds, flies }, setQuality, setNature, pop: () => bubbles[0] && pop(bubbles[0]) };
 
 })();

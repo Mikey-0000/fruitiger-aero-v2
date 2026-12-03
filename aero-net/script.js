@@ -29,7 +29,63 @@ const websites = [
     icon: "🎮",
     file: "sites/games/index.html"
 },
+    {
+        title: "Aero Paint",
+        url: "aero://paint",
+        description: "Draw with glossy brushes, bubbles and sparkles, then save your art.",
+        icon: "🎨",
+        file: "sites/paint/index.html"
+    },
+    {
+        title: "Aero Weather",
+        url: "aero://weather",
+        description: "Animated skies and a five-day forecast for five cities (simulated).",
+        icon: "🌤️",
+        file: "sites/weather/index.html"
+    },
+    {
+        title: "Aero Photos",
+        url: "aero://photos",
+        description: "Browse your wallpaper collection and set one with a click.",
+        icon: "🖼️",
+        file: "sites/photos/index.html"
+    },
+    {
+        title: "Bubble Pop",
+        url: "aero://bubblepop",
+        description: "Pop as many bubbles as you can in 45 seconds. Chase golden ones.",
+        icon: "🫧",
+        file: "sites/bubblepop/index.html"
+    },
 ];
+
+// Quick-link tiles on the homepage
+
+function renderQuickLinks() {
+
+    const nav = document.getElementById("quick-links");
+
+    if (!nav) return;
+
+    nav.innerHTML = "";
+
+    websites.forEach((website, index) => {
+
+        const tile = document.createElement("button");
+
+        tile.className = "quick-tile";
+
+        tile.style.animationDelay = `${index * 60}ms`;
+
+        tile.innerHTML = `<span class="tile-icon">${website.icon}</span><strong>${website.title}</strong><small>${website.description}</small>`;
+
+        tile.addEventListener("click", () => openWebsite(website.url));
+
+        nav.appendChild(tile);
+
+    });
+
+}
 
 // HTML elements
 
@@ -360,3 +416,5 @@ addressBar.addEventListener("keydown", (e) => {
 goHome(false);
 
 updateNavigation();
+
+renderQuickLinks();

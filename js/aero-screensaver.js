@@ -1,0 +1,426 @@
+/* ========================================
+   AERO OS - AQUARIUM SCREENSAVER (v2)
+   Starts after a minute of no input (or Alt + S).
+   Any movement, key or click wakes the desktop.
+   ======================================== */
+
+(() => {
+
+    "use strict";
+
+    const desktop = document.getElementById("desktop");
+
+    if (!desktop) return;
+
+    const SETTINGS_KEY = "aeroSystemSettingsV1";
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function settings() {
+
+        try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {}; }
+        catch { return {}; }
+
+    }
+
+    const overlay = document.createElement("div");
+
+    overlay.id = "screensaver";
+
+    overlay.hidden = true;
+
+    overlay.setAttribute("aria-hidden", "true");
+
+    overlay.innerHTML = `
+        <canvas></canvas>
+        <div class="ss-clock"><strong></strong><span></span></div>
+        <div class="ss-hint">Move the mouse to wake</div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    const canvas = overlay.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    const clockTime = overlay.querySelector(".ss-clock strong");
+    const clockDate = overlay.querySelector(".ss-clock span");
+
+    let width = 0;
+    let height = 0;
+    let running = false;
+    let frame = 0;
+    let startedAt = 0;
+    let idleTimer = 0;
+
+    const fish = [];
+    const bubbles = [];
+    const jellies = [];
+
+    const PALETTE = [
+        ["#ffcf6a", "#ff7a3d"],
+        ["#8cf1ff", "#2b8cff"],
+        ["#d2ff8a", "#3fbf5a"],
+        ["#ffa6dc", "#b04bd8"],
+        ["#fff1a8", "#ffb300"]
+    ];
+
+    function populate() {
+
+        fish.length = 0;
+        bubbles.length = 0;
+        jellies.length = 0;
+
+        const count = Math.max(14, Math.min(34, Math.round(width / 55)));
+
+        for (let i = 0; i < count; i++) {
+
+            const dir = Math.random() < 0.5 ? -1 : 1;
+
+            fish.push({
+                x: Math.random() * width,
+                y: height * (0.12 + Math.random() * 0.72),
+                dir,
+                speed: 30 + Math.random() * 70,
+                size: 12 + Math.random() * 26,
+                colours: PALETTE[i % PALETTE.length],
+                phase: Math.random() * 10,
+                depth: 0.5 + Math.random() * 0.5
+            });
+
+        }
+
+        for (let i = 0; i < 40; i++) {
+
+            bubbles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: 2 + Math.random() * 8,
+                v: 20 + Math.random() * 50,
+                p: Math.random() * 6
+            });
+
+        }
+
+        for (let i = 0; i < 3; i++) {
+
+            jellies.push({
+                x: width * (0.15 + Math.random() * 0.7),
+                y: height * (0.2 + Math.random() * 0.5),
+                r: 26 + Math.random() * 20,
+                p: Math.random() * 6
+            });
+
+        }
+
+    }
+
+    function resize() {
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        populate();
+
+    }
+
+    function drawFish(f, t) {
+
+        const wag = Math.sin(t * 8 + f.phase) * 0.35;
+
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.scale(f.dir, 1);
+        ctx.globalAlpha = 0.55 + f.depth * 0.45;
+
+        const body = ctx.createLinearGradient(0, -f.size, 0, f.size);
+
+        body.addColorStop(0, f.colours[0]);
+        body.addColorStop(1, f.colours[1]);
+
+        ctx.fillStyle = body;
+
+        ctx.beginPath();
+        ctx.ellipse(0, 0, f.size, f.size * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(-f.size * 0.9, 0);
+        ctx.rotate(wag);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-f.size * 0.8, -f.size * 0.6);
+        ctx.lineTo(-f.size * 0.8, f.size * 0.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
+        ctx.beginPath();
+        ctx.ellipse(f.size * 0.1, -f.size * 0.25, f.size * 0.55, f.size * 0.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#06233d";
+        ctx.beginPath();
+        ctx.arc(f.size * 0.55, -f.size * 0.1, f.size * 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+    }
+
+    function drawJelly(j, t) {
+
+        const pulse = 1 + Math.sin(t * 2 + j.p) * 0.08;
+
+        ctx.save();
+        ctx.translate(j.x, j.y + Math.sin(t * 0.8 + j.p) * 20);
+
+        ctx.fillStyle = "rgba(255,190,240,0.35)";
+        ctx.strokeStyle = "rgba(255,255,255,0.6)";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.ellipse(0, 0, j.r * pulse, j.r * 0.8 / pulse, 0, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(255,210,245,0.55)";
+
+        for (let i = -2; i <= 2; i++) {
+
+            ctx.beginPath();
+            ctx.moveTo(i * j.r * 0.35, 0);
+
+            for (let s = 1; s <= 6; s++) {
+
+                ctx.lineTo(i * j.r * 0.35 + Math.sin(t * 2 + s + i) * 6, s * j.r * 0.35);
+
+            }
+
+            ctx.stroke();
+
+        }
+
+        ctx.restore();
+
+    }
+
+    let last = 0;
+
+    function loop(now) {
+
+        if (!running) return;
+
+        const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+
+        last = now;
+
+        const t = (now - startedAt) / 1000;
+
+        const water = ctx.createLinearGradient(0, 0, 0, height);
+
+        water.addColorStop(0, "#5fd6ff");
+        water.addColorStop(0.45, "#1c86d6");
+        water.addColorStop(1, "#06316b");
+
+        ctx.fillStyle = water;
+        ctx.fillRect(0, 0, width, height);
+
+        // Caustic light bands drifting down from the surface
+
+        for (let i = 0; i < 7; i++) {
+
+            const x = ((i * width / 6 + t * 18) % (width + 200)) - 100;
+
+            const shaft = ctx.createLinearGradient(x, 0, x + 120, height);
+
+            shaft.addColorStop(0, "rgba(255,255,255,0.20)");
+            shaft.addColorStop(1, "rgba(255,255,255,0)");
+
+            ctx.fillStyle = shaft;
+
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x + 70, 0);
+            ctx.lineTo(x + 260, height);
+            ctx.lineTo(x + 60, height);
+            ctx.fill();
+
+        }
+
+        for (const j of jellies) drawJelly(j, t);
+
+        for (const f of fish) {
+
+            f.x += f.dir * f.speed * f.depth * dt;
+            f.y += Math.sin(t * 0.9 + f.phase) * 12 * dt;
+
+            if (f.x > width + 80) { f.x = -80; f.y = height * (0.12 + Math.random() * 0.72); }
+            if (f.x < -80) { f.x = width + 80; f.y = height * (0.12 + Math.random() * 0.72); }
+
+            drawFish(f, t);
+
+        }
+
+        ctx.lineWidth = 1.5;
+
+        for (const b of bubbles) {
+
+            b.y -= b.v * dt;
+            b.x += Math.sin(t * 2 + b.p) * 10 * dt;
+
+            if (b.y < -10) { b.y = height + 10; b.x = Math.random() * width; }
+
+            ctx.strokeStyle = "rgba(255,255,255,0.7)";
+            ctx.fillStyle = "rgba(255,255,255,0.12)";
+
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+        }
+
+        // Sandy floor
+
+        const sand = ctx.createLinearGradient(0, height - 70, 0, height);
+
+        sand.addColorStop(0, "rgba(240,220,160,0)");
+        sand.addColorStop(1, "rgba(240,220,160,0.9)");
+
+        ctx.fillStyle = sand;
+        ctx.fillRect(0, height - 70, width, 70);
+
+        // Clock
+
+        const nowDate = new Date();
+
+        clockTime.textContent = nowDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        clockDate.textContent = nowDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+        frame = requestAnimationFrame(loop);
+
+    }
+
+    function start(manual = false) {
+
+        if (running || desktop.inert || document.hidden) return;
+
+        // Someone is working inside an app window: input there never
+        // reaches this page, so do not interrupt them.
+
+        if (manual !== true && document.activeElement?.tagName === "IFRAME") {
+
+            arm();
+
+            return;
+
+        }
+
+        resize();
+
+        overlay.hidden = false;
+
+        void overlay.offsetWidth;
+
+        overlay.classList.add("show");
+
+        running = true;
+
+        startedAt = performance.now();
+
+        last = 0;
+
+        frame = requestAnimationFrame(loop);
+
+        window.aeroSound?.play("tink");
+
+        // Ignore the tiny movement right after starting
+
+        setTimeout(() => {
+
+            window.addEventListener("pointermove", wake, { once: true });
+
+        }, 700);
+
+    }
+
+    function wake() {
+
+        if (!running) return;
+
+        running = false;
+
+        cancelAnimationFrame(frame);
+
+        overlay.classList.remove("show");
+
+        setTimeout(() => { overlay.hidden = true; }, 400);
+
+        window.removeEventListener("pointermove", wake);
+
+        arm();
+
+    }
+
+    function arm() {
+
+        clearTimeout(idleTimer);
+
+        const s = settings();
+
+        if (s.screensaver === false || reduced.matches) return;
+
+        const minutes = Math.max(0.2, Number(s.screensaverMinutes) || 1);
+
+        idleTimer = setTimeout(() => start(), minutes * 60 * 1000);
+
+    }
+
+    ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"].forEach(type => {
+
+        window.addEventListener(type, () => {
+
+            if (!running) arm();
+
+        }, { passive: true });
+
+    });
+
+    window.addEventListener("keydown", event => {
+
+        if (running) {
+
+            wake();
+
+        } else if (event.altKey && event.key.toLowerCase() === "s") {
+
+            event.preventDefault();
+
+            start(true);
+
+        }
+
+    });
+
+    overlay.addEventListener("pointerdown", wake);
+
+    window.addEventListener("resize", () => { if (running) resize(); });
+
+    window.addEventListener("storage", event => {
+
+        if (event.key === SETTINGS_KEY) arm();
+
+    });
+
+    arm();
+
+    window.aeroScreensaver = { start: () => start(true), wake };
+
+})();

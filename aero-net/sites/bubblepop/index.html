@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bubble Pop</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+    body { background: linear-gradient(#5fd6ff, #1c86d6 55%, #06316b); color: #fff; user-select: none; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+    #hud { position: fixed; top: 12px; left: 16px; right: 16px; display: flex; gap: 12px; z-index: 2; pointer-events: none; }
+    .stat { padding: 8px 18px; min-width: 96px; text-align: center; border-radius: 14px; border: 1px solid rgba(255,255,255,.8); background: linear-gradient(160deg, rgba(255,255,255,.4), rgba(255,255,255,.1)); backdrop-filter: blur(6px); box-shadow: inset 0 1px 3px rgba(255,255,255,.8); }
+    .stat small { display: block; font-size: 10px; letter-spacing: 2px; opacity: .9; }
+    .stat b { font-size: 26px; font-weight: 300; text-shadow: 0 2px 8px rgba(0,40,90,.6); }
+    #bar { flex: 1; align-self: center; height: 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.85); background: rgba(0,40,90,.35); overflow: hidden; }
+    #bar i { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(#e7ffb8, #8fe05a 50%, #4fb02a 52%, #9af070); box-shadow: 0 0 12px rgba(150,255,100,.9); }
+    #panel { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: rgba(4, 50, 100, .45); backdrop-filter: blur(5px); }
+    #panel[hidden] { display: none; }
+    #panel h1 { font-size: clamp(40px, 8vw, 72px); letter-spacing: 6px; text-shadow: 0 4px 16px rgba(0, 40, 90, .7), 0 0 30px rgba(255,255,255,.6); }
+    #panel p { max-width: 420px; line-height: 1.6; text-shadow: 0 2px 8px rgba(0,40,90,.7); }
+    .legend { display: flex; gap: 18px; font-size: 13px; }
+    .btn { font-size: 18px; padding: 12px 30px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+    <div class="stat"><small>SCORE</small><b id="score">0</b></div>
+    <div id="bar"><i id="fill"></i></div>
+    <div class="stat"><small>COMBO</small><b id="combo">x1</b></div>
+    <div class="stat"><small>BEST</small><b id="best">0</b></div>
+</div>
+<div id="panel">
+    <h1 id="title">BUBBLE POP</h1>
+    <p id="text">Pop as many bubbles as you can in 45 seconds. Small ones score more, and quick pops build a combo.</p>
+    <div class="legend"><span>🫧 Pop</span><span>🟡 Golden: +time</span><span>⚫ Murky: avoid!</span></div>
+    <button class="btn green" id="go">Play</button>
+</div>
+<script>
+(() => {
+    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+    const el = id => document.getElementById(id);
+    const KEY = "aeroBubblePopBest";
+    let W, H, bubbles = [], bits = [], score = 0, combo = 1, lastPop = 0, left = 45, running = false, best = 0, spawnAt = 0, flash = 0;
+    try { best = +localStorage.getItem(KEY) || 0; } catch {}
+    el("best").textContent = best;
+
+    function resize() { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; canvas.width = W * d; canvas.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+    addEventListener("resize", resize); resize();
+
+    let actx = null;
+    function sound(kind) {
+        try {
+            actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+            const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+            o.type = "sine";
+            const f = kind === "gold" ? 1200 : kind === "bad" ? 140 : 500 + Math.random() * 500;
+            o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(kind === "bad" ? 60 : f * 2, t + 0.12);
+            g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.2);
+        } catch {}
+    }
+
+    function spawn() {
+        const r = 16 + Math.random() * 46, roll = Math.random();
+        bubbles.push({ x: r + Math.random() * (W - 2 * r), y: H + r, r, v: 40 + (70 - r) * 1.6 + Math.random() * 40, p: Math.random() * 6, kind: roll < 0.07 ? "gold" : roll < 0.15 ? "bad" : "norm" });
+    }
+
+    function pop(b, i) {
+        bubbles.splice(i, 1);
+        const now = performance.now();
+        combo = now - lastPop < 900 ? Math.min(combo + 1, 8) : 1; lastPop = now;
+        if (b.kind === "bad") { score = Math.max(0, score - 5); combo = 1; left = Math.max(0, left - 2); flash = 1; sound("bad"); }
+        else {
+            const pts = Math.round((70 - b.r) / 6) + 1;
+            score += (b.kind === "gold" ? 10 : pts) * combo;
+            if (b.kind === "gold") left = Math.min(60, left + 4);
+            sound(b.kind);
+        }
+        for (let k = 0; k < 12; k++) { const a = Math.random() * 6.283, s = 60 + Math.random() * 160; bits.push({ x: b.x, y: b.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6, c: b.kind === "bad" ? "#444" : b.kind === "gold" ? "#ffe066" : "#fff" }); }
+        el("score").textContent = score; el("combo").textContent = "x" + combo;
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+        if (!running) return;
+        for (let i = bubbles.length - 1; i >= 0; i--) { const b = bubbles[i]; if (Math.hypot(b.x - e.clientX, b.y - e.clientY) <= b.r + 4) { pop(b, i); return; } }
+        combo = 1; el("combo").textContent = "x1";
+    });
+
+    function draw(b) {
+        const g = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.35, b.r * 0.1, b.x, b.y, b.r);
+        const [c1, c2] = b.kind === "gold" ? ["rgba(255,240,150,.85)", "rgba(255,190,40,.7)"] : b.kind === "bad" ? ["rgba(120,120,130,.8)", "rgba(30,30,40,.85)"] : ["rgba(190,245,255,.18)", "rgba(120,215,255,.45)"];
+        g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(0.3, c1); g.addColorStop(1, c2);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.ellipse(b.x - b.r * 0.35, b.y - b.r * 0.42, b.r * 0.28, b.r * 0.14, -0.6, 0, 6.283); ctx.fill();
+    }
+
+    let last = 0;
+    function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < 4; i++) { const x = ((i * W / 3 + now / 120) % (W + 200)) - 100, g = ctx.createLinearGradient(x, 0, x + 100, H); g.addColorStop(0, "rgba(255,255,255,.14)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 60, 0); ctx.lineTo(x + 240, H); ctx.lineTo(x + 40, H); ctx.fill(); }
+
+        if (running) {
+            left -= dt; spawnAt -= dt;
+            if (spawnAt <= 0) { spawn(); spawnAt = 0.28 + Math.random() * 0.35; }
+            el("fill").style.transform = `scaleX(${Math.max(0, left / 45)})`;
+            if (left <= 0) finish();
+        } else if (bubbles.length < 14) { if (Math.random() < 0.04) spawn(); }
+
+        for (let i = bubbles.length - 1; i >= 0; i--) { const b = bubbles[i]; b.y -= b.v * dt; b.x += Math.sin(now / 700 + b.p) * 20 * dt; if (b.y < -b.r - 10) bubbles.splice(i, 1); else draw(b); }
+        for (let i = bits.length - 1; i >= 0; i--) { const p = bits[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; ctx.globalAlpha = Math.max(0, p.life / 0.6); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; if (p.life <= 0) bits.splice(i, 1); }
+        if (flash > 0) { ctx.fillStyle = `rgba(255,60,60,${flash * 0.25})`; ctx.fillRect(0, 0, W, H); flash -= dt * 2; }
+        requestAnimationFrame(frame);
+    }
+
+    function start() { score = 0; combo = 1; left = 45; bubbles = []; running = true; el("score").textContent = 0; el("combo").textContent = "x1"; el("panel").hidden = true; }
+    function finish() {
+        running = false;
+        const isBest = score > best;
+        if (isBest) { best = score; try { localStorage.setItem(KEY, best); } catch {} el("best").textContent = best; }
+        el("title").textContent = isBest ? "NEW BEST!" : "TIME UP";
+        el("text").textContent = `You scored ${score}. Best: ${best}.`;
+        el("go").textContent = "Play again"; el("panel").hidden = false;
+    }
+    el("go").onclick = start;
+    requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

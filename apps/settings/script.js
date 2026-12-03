@@ -21,7 +21,16 @@ const defaults = {
     soundVolume: 50,
 
     clockFormat: "24",
-    showDate: true
+    showDate: true,
+
+    theme: "aqua",
+    skyByTime: true,
+    slideshow: false,
+    slideshowMinutes: 2,
+    nature: true,
+    flare: true,
+    screensaver: true,
+    screensaverMinutes: 1
 
 };
 
@@ -656,9 +665,125 @@ document.getElementById("reset-button")
 
         updateControls();
 
+        updateEffectControls();
+
         status.textContent = "Default settings restored";
 
     });
+
+// ========================================
+// THEMES AND EFFECTS (v2)
+// ========================================
+
+const THEME_COLOURS = {
+    aqua: "#83c8eb",
+    meadow: "#7fd98a",
+    sunset: "#f0a07a",
+    night: "#3d6fb5"
+};
+
+function minutesLabel(value) {
+
+    return Number(value) === 1 ? "1 min" : `${value} min`;
+
+}
+
+function updateEffectControls() {
+
+    document.querySelectorAll("[data-theme-pick]").forEach(card => {
+
+        card.classList.toggle(
+            "active",
+            card.dataset.themePick === (settings.theme || "aqua")
+        );
+
+    });
+
+    document.getElementById("fx-sky").checked = settings.skyByTime !== false;
+    document.getElementById("fx-nature").checked = settings.nature !== false;
+    document.getElementById("fx-flare").checked = settings.flare !== false;
+    document.getElementById("fx-slideshow").checked = !!settings.slideshow;
+    document.getElementById("fx-screensaver").checked = settings.screensaver !== false;
+
+    document.getElementById("slideshow-minutes").value = settings.slideshowMinutes ?? 2;
+    document.getElementById("screensaver-minutes").value = settings.screensaverMinutes ?? 1;
+
+    document.getElementById("slideshow-value").textContent =
+        minutesLabel(settings.slideshowMinutes ?? 2);
+
+    document.getElementById("screensaver-value").textContent =
+        minutesLabel(settings.screensaverMinutes ?? 1);
+
+}
+
+document.querySelectorAll("[data-theme-pick]").forEach(card => {
+
+    card.addEventListener("click", () => {
+
+        settings.theme = card.dataset.themePick;
+
+        settings.colour = THEME_COLOURS[settings.theme] || settings.colour;
+
+        saveSettings();
+
+        updateEffectControls();
+
+        if (typeof updateControls === "function") updateControls();
+
+    });
+
+});
+
+[
+    ["fx-sky", "skyByTime"],
+    ["fx-nature", "nature"],
+    ["fx-flare", "flare"],
+    ["fx-slideshow", "slideshow"],
+    ["fx-screensaver", "screensaver"]
+].forEach(([id, key]) => {
+
+    document.getElementById(id).addEventListener("change", event => {
+
+        settings[key] = event.target.checked;
+
+        saveSettings();
+
+    });
+
+});
+
+[
+    ["slideshow-minutes", "slideshowMinutes", "slideshow-value"],
+    ["screensaver-minutes", "screensaverMinutes", "screensaver-value"]
+].forEach(([id, key, label]) => {
+
+    document.getElementById(id).addEventListener("input", event => {
+
+        settings[key] = Number(event.target.value);
+
+        document.getElementById(label).textContent = minutesLabel(event.target.value);
+
+        saveSettings();
+
+    });
+
+});
+
+document.getElementById("test-screensaver").addEventListener("click", () => {
+
+    try {
+
+        window.parent.aeroScreensaver?.start();
+
+    } catch {
+
+        status.textContent = "Screensaver preview is only available inside AERO OS";
+
+    }
+
+});
+
+updateEffectControls();
 
 // ========================================
 // INITIALISE

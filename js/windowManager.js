@@ -177,6 +177,8 @@ function openApplication(appID) {
 
     if (!app) return;
 
+    const wasVisible = app.window.style.display === "flex";
+
     app.window.style.display = "flex";
 
     app.isOpen = true;
@@ -189,6 +191,12 @@ function openApplication(appID) {
 
     bringToFront(appID);
 
+    if (!wasVisible) {
+
+        window.dispatchEvent(new CustomEvent("aero:window-open", { detail: appID }));
+
+    }
+
 }
 
 // ========================================
@@ -199,21 +207,27 @@ function closeApplication(appID) {
 
     const app = applications[appID];
 
-    if (!app) return;
+    if (!app || app.leaving) return;
 
-    app.window.style.display = "none";
+    window.dispatchEvent(new CustomEvent("aero:window-close", { detail: appID }));
 
-    app.window.classList.remove("is-active");
+    flyToTaskbar(app, () => {
 
-    app.task?.classList.remove("is-active");
+        app.window.style.display = "none";
 
-    app.isOpen = false;
+        app.window.classList.remove("is-active");
 
-    if (app.task) {
+        app.task?.classList.remove("is-active");
 
-        app.task.style.display = "none";
+        app.isOpen = false;
 
-    }
+        if (app.task) {
+
+            app.task.style.display = "none";
+
+        }
+
+    });
 
 }
 
@@ -225,13 +239,113 @@ function minimiseApplication(appID) {
 
     const app = applications[appID];
 
-    if (!app) return;
+    if (!app || app.leaving) return;
 
-    app.window.style.display = "none";
+    window.dispatchEvent(new CustomEvent("aero:window-minimise", { detail: appID }));
 
-    app.window.classList.remove("is-active");
+    flyToTaskbar(app, () => {
 
-    app.task?.classList.remove("is-active");
+        app.window.style.display = "none";
+
+        app.window.classList.remove("is-active");
+
+        app.task?.classList.remove("is-active");
+
+    });
+
+}
+
+// ========================================
+// SHRINK-TO-TASKBAR ANIMATION
+// ========================================
+
+function flyToTaskbar(app, done) {
+
+    const win = app.window;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduced || typeof win.animate !== "function") {
+
+        done();
+
+        return;
+
+    }
+
+    const target =
+        (app.task && app.task.style.display !== "none" ? app.task : null) ||
+        document.querySelector(`.pinned-app[data-app="${app.id}"]`);
+
+    const from = win.getBoundingClientRect();
+
+    const to = target
+        ? target.getBoundingClientRect()
+        : { left: innerWidth / 2, top: innerHeight, width: 0, height: 0 };
+
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+
+    app.leaving = true;
+
+    win.classList.add("is-leaving");
+
+    const animation = win.animate(
+        [
+            { transform: "none", opacity: 1, filter: "blur(0px)" },
+            { transform: `translate(${dx * 0.6}px, ${dy * 0.5}px) scale(0.55)`, opacity: 0.85, offset: 0.55 },
+            { transform: `translate(${dx}px, ${dy}px) scale(0.08)`, opacity: 0, filter: "blur(2px)" }
+        ],
+        { duration: 320, easing: "cubic-bezier(0.55, 0, 0.7, 0.2)" }
+    );
+
+    let finished = false;
+
+    const finish = () => {
+
+        if (finished) return;
+
+        finished = true;
+
+        win.classList.remove("is-leaving");
+
+        app.leaving = false;
+
+        done();
+
+        if (target) rippleAt(target);
+
+    };
+
+    animation.onfinish = finish;
+    animation.oncancel = finish;
+
+    setTimeout(finish, 450);
+
+}
+
+// A glassy ripple ring on a taskbar button
+
+function rippleAt(element) {
+
+    const rect = element.getBoundingClientRect();
+
+    if (!rect.width) return;
+
+    const ring = document.createElement("span");
+
+    ring.className = "taskbar-ripple";
+
+    ring.style.left = `${rect.left + rect.width / 2}px`;
+
+    ring.style.top = `${rect.top + rect.height / 2}px`;
+
+    document.body.appendChild(ring);
+
+    ring.addEventListener("animationend", () => ring.remove(), { once: true });
+
+    setTimeout(() => ring.remove(), 900);
 
 }
 

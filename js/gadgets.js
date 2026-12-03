@@ -73,6 +73,21 @@ document.addEventListener("DOMContentLoaded", () => {
         digital: {
             name: "Digital Clock",
             icon: "⏱️"
+        },
+
+        aquarium: {
+            name: "Aquarium",
+            icon: "🐟"
+        },
+
+        orbweather: {
+            name: "Orb Weather",
+            icon: "🔮"
+        },
+
+        cpu: {
+            name: "CPU Gauge",
+            icon: "🎛️"
         }
 
     };
@@ -321,6 +336,36 @@ document.addEventListener("DOMContentLoaded", () => {
                 `;
 
 
+            case "aquarium":
+
+                return `
+                    <canvas class="fx-canvas" width="190" height="110" aria-label="Aquarium. Click to feed the fish."></canvas>
+                    <div class="fx-caption">Click to feed the fish</div>
+                `;
+
+
+            case "orbweather":
+
+                return `
+                    <div class="orb-wrap">
+                        <canvas class="fx-canvas orb-canvas" width="150" height="150" aria-hidden="true"></canvas>
+                        <span class="orb-temp">24°</span>
+                    </div>
+                    <div class="fx-caption">Aero Paradise · simulated</div>
+                `;
+
+
+            case "cpu":
+
+                return `
+                    <canvas class="fx-canvas" width="190" height="104" aria-hidden="true"></canvas>
+                    <div class="gauge-readout">
+                        <span class="gauge-value">0%</span>
+                        <small>CPU · simulated</small>
+                    </div>
+                `;
+
+
             case "digital":
 
                 return `
@@ -486,6 +531,8 @@ document.addEventListener("DOMContentLoaded", () => {
             updatePhoto();
 
         }
+
+        window.aeroGadgetFX?.[id]?.(gadget);
 
         updateGadgets();
 

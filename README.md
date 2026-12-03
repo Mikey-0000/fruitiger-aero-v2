@@ -4,6 +4,9 @@ A Frutiger Aero desktop that runs entirely in your browser: glass windows, gloss
 
 ![Desktop](docs/preview-desktop.webp)
 ![Windows](docs/preview-windows.webp)
+![Sunset theme](docs/preview-sunset.webp)
+![Aero Net](docs/preview-aeronet.webp)
+![Screensaver](docs/preview-screensaver.webp)
 
 ## What changed in v2
 
@@ -27,6 +30,18 @@ A Frutiger Aero desktop that runs entirely in your browser: glass windows, gloss
 - Two gadget wallpaper paths pointed at files that did not exist
 - Old saved wallpaper settings migrate to the new WebP files automatically
 
+## Added after the first v2 release
+
+- **Sound:** a synthesised startup chime, water-drop bloops, bubble pops and glassy tinks (no audio files; respects the Settings volume and mute)
+- **Window motion:** windows shrink into their taskbar button with a ripple when closed or minimised
+- **Aero Peek:** hover the strip at the right edge of the taskbar to see through every window; click it to show the desktop. Hover a taskbar app for a glass preview card (Alt+D also shows the desktop)
+- **Atmosphere:** sky tint follows your clock, click empty desktop for water ripples, bubbles bounce off windows, a drifting sun flare, dandelion seeds and butterflies, optional wallpaper slideshow with cross-fade, and window glass that picks up the wallpaper colour
+- **Themes:** Aqua, Lime Meadow, Sunset and Night Aero (Settings > Themes & Effects)
+- **System:** volume and battery orbs with flyouts, a Recycle Bin that fills up, a swirling boot orb and a Welcome screen
+- **Gadgets:** Aquarium (click to feed), Orb Weather and a CPU Gauge (weather and CPU values are simulated)
+- **Screensaver:** an aquarium that starts after a minute idle, or press Alt+S
+- **Aero Net:** quick-link tiles on the home page plus four new sites: Aero Paint, Aero Weather (simulated), Aero Photos and Bubble Pop
+
 ## Run locally
 Any static server works:
 ```
@@ -35,6 +50,6 @@ python3 -m http.server 8000
 Then open http://localhost:8000
 
 ## Shortcuts
-`Alt+1` to `Alt+5` launch apps, `Alt+Q` Flip 3D.
+`Alt+1` to `Alt+5` launch apps, `Alt+Q` Flip 3D, `Alt+D` show desktop, `Alt+S` screensaver.
 
 Designed and developed by Mikey0000.

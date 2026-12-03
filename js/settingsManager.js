@@ -23,7 +23,16 @@
         soundVolume: 50,
 
         clockFormat: "24",
-        showDate: true
+        showDate: true,
+
+        theme: "aqua",
+        skyByTime: true,
+        slideshow: false,
+        slideshowMinutes: 2,
+        nature: true,
+        flare: true,
+        screensaver: true,
+        screensaverMinutes: 1
 
     };
 

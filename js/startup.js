@@ -135,6 +135,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function playSystemSound(type) {
 
+        // v2: use the shared synth engine when it is available
+        if (window.aeroSound) {
+            window.aeroSound.play(type === "startup" ? "chime" : type);
+            return;
+        }
+
         try {
 
             const settings = JSON.parse(
@@ -362,6 +368,28 @@ document.addEventListener("DOMContentLoaded", () => {
         loginScreen.hidden = true;
 
         loginScreen.classList.remove("screen-exit");
+
+        // v2: sunlit welcome screen between login and desktop
+
+        const welcome = document.getElementById("welcome-screen");
+
+        if (welcome) {
+
+            welcome.hidden = false;
+
+            void welcome.offsetWidth;
+
+            welcome.classList.add("show");
+
+            await wait(1800);
+
+            welcome.classList.remove("show");
+
+            await wait(500);
+
+            welcome.hidden = true;
+
+        }
 
         desktop.inert = false;
 

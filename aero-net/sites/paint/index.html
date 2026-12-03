@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aero Paint</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+    body { display: flex; flex-direction: column; }
+    header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; }
+    header h1 { font-size: 26px; letter-spacing: 1px; }
+    header h1 b { color: #43a939; font-weight: 600; }
+    .spacer { flex: 1; }
+    #tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 16px 10px; padding: 8px 12px; }
+    .brush.active { background: linear-gradient(#efffd0, #a9e56a 48%, #5cb52b 50%, #b8f07e); }
+    #palette { display: flex; gap: 6px; flex-wrap: wrap; }
+    .orb {
+        width: 26px; height: 26px; padding: 0; border-radius: 50%;
+        border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0, 40, 80, 0.4), inset 0 -4px 6px rgba(0, 0, 0, 0.25);
+        position: relative; transition: transform 150ms ease;
+    }
+    .orb::after { content: ""; position: absolute; inset: 2px 4px 55%; border-radius: 50%; background: linear-gradient(rgba(255,255,255,.85), transparent); }
+    .orb:hover { transform: scale(1.18); }
+    .orb.active { outline: 3px solid #fff; box-shadow: 0 0 14px rgba(90, 210, 255, 1); }
+    label { font-size: 12px; display: flex; align-items: center; gap: 6px; }
+    #stage { flex: 1; min-height: 0; margin: 0 16px 16px; padding: 8px; }
+    canvas { width: 100%; height: 100%; display: block; border-radius: 8px; background: #fff; cursor: crosshair; touch-action: none; box-shadow: inset 0 2px 8px rgba(0, 40, 80, 0.25); }
+</style>
+</head>
+<body>
+<header class="glass" style="margin:12px 16px 10px">
+    <h1>Aero <b>Paint</b></h1>
+    <span style="color:var(--ink-soft)">Glossy brushes, bubbles and sparkles.</span>
+    <span class="spacer"></span>
+    <button class="btn" id="undo">↶ Undo</button>
+    <button class="btn" id="clear">Clear</button>
+    <button class="btn green" id="save">Save PNG</button>
+</header>
+
+<section id="tools" class="glass">
+    <button class="btn brush active" data-brush="gloss">🖌️ Gloss</button>
+    <button class="btn brush" data-brush="spray">💨 Spray</button>
+    <button class="btn brush" data-brush="bubble">🫧 Bubbles</button>
+    <button class="btn brush" data-brush="sparkle">✨ Sparkle</button>
+    <button class="btn brush" data-brush="erase">⌫ Eraser</button>
+    <div id="palette"></div>
+    <label>Size <input type="range" id="size" min="3" max="60" value="14"></label>
+</section>
+
+<section id="stage" class="glass"><canvas id="c"></canvas></section>
+
+<script>
+(() => {
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const stage = document.getElementById("stage");
+    const COLOURS = ["#1a8fe0", "#35c8ff", "#43c25a", "#b6ff5c", "#ffd23f", "#ff8a3d", "#ff4d6d", "#c04bd4", "#ffffff", "#1c2b3a"];
+    let ready = false, colour = COLOURS[0], brush = "gloss", size = 14, drawing = false, last = null;
+    const history = [];
+
+    function fit() {
+        const r = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const snapshot = ready ? ctx.getImageData(0, 0, canvas.width, canvas.height) : null;
+        canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, r.width, r.height);
+        if (snapshot) ctx.putImageData(snapshot, 0, 0);
+        ready = true;
+    }
+    new ResizeObserver(fit).observe(stage);
+
+    const pal = document.getElementById("palette");
+    COLOURS.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.className = "orb" + (i === 0 ? " active" : "");
+        b.style.background = `radial-gradient(circle at 35% 25%, #fff, ${c} 55%)`;
+        b.style.backgroundColor = c;
+        b.title = c;
+        b.onclick = () => { colour = c; pal.querySelectorAll(".orb").forEach(o => o.classList.remove("active")); b.classList.add("active"); if (brush === "erase") setBrush("gloss"); };
+        pal.appendChild(b);
+    });
+
+    function setBrush(name) {
+        brush = name;
+        document.querySelectorAll(".brush").forEach(b => b.classList.toggle("active", b.dataset.brush === name));
+    }
+    document.querySelectorAll(".brush").forEach(b => b.onclick = () => setBrush(b.dataset.brush));
+    document.getElementById("size").oninput = e => size = +e.target.value;
+
+    function pos(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+
+    function snap() { history.push(ctx.getImageData(0, 0, canvas.width, canvas.height)); if (history.length > 20) history.shift(); }
+
+    function glossStroke(a, b) {
+        ctx.lineCap = ctx.lineJoin = "round";
+        ctx.strokeStyle = colour; ctx.lineWidth = size;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = Math.max(1, size * 0.28);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y - size * 0.2); ctx.lineTo(b.x, b.y - size * 0.2); ctx.stroke();
+    }
+
+    function bubbleAt(p) {
+        const r = size * (0.5 + Math.random() * 0.9);
+        const g = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.35, r * 0.1, p.x, p.y, r);
+        g.addColorStop(0, "rgba(255,255,255,0.9)"); g.addColorStop(0.35, colour + "55"); g.addColorStop(0.85, colour + "99"); g.addColorStop(1, "rgba(255,255,255,0.9)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+
+    function sparkleAt(p) {
+        for (let i = 0; i < 3; i++) {
+            const x = p.x + (Math.random() - 0.5) * size * 2, y = p.y + (Math.random() - 0.5) * size * 2, s = 2 + Math.random() * size * 0.4;
+            ctx.fillStyle = Math.random() < 0.5 ? "#fff" : colour;
+            ctx.shadowColor = colour; ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x, y, x + s, y); ctx.quadraticCurveTo(x, y, x, y + s); ctx.quadraticCurveTo(x, y, x - s, y); ctx.quadraticCurveTo(x, y, x, y - s);
+            ctx.fill(); ctx.shadowBlur = 0;
+        }
+    }
+
+    function sprayAt(p) {
+        ctx.fillStyle = colour;
+        for (let i = 0; i < 14; i++) {
+            const a = Math.random() * 6.283, d = Math.random() * size * 1.4;
+            ctx.globalAlpha = 0.5; ctx.fillRect(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 1.6, 1.6);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    function stroke(a, b) {
+        if (brush === "gloss") glossStroke(a, b);
+        else if (brush === "erase") { ctx.strokeStyle = "#fff"; ctx.lineWidth = size * 1.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        else {
+            const dist = Math.hypot(b.x - a.x, b.y - a.y), step = Math.max(4, size * 0.7);
+            for (let d = 0; d <= dist; d += step) {
+                const t = dist ? d / dist : 0, p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+                if (brush === "bubble") bubbleAt(p); else if (brush === "sparkle") sparkleAt(p); else sprayAt(p);
+            }
+        }
+    }
+
+    canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); snap(); drawing = true; last = pos(e); stroke(last, last); });
+    canvas.addEventListener("pointermove", e => { if (!drawing) return; const p = pos(e); stroke(last, p); last = p; });
+    ["pointerup", "pointercancel"].forEach(t => canvas.addEventListener(t, () => drawing = false));
+
+    document.getElementById("undo").onclick = () => { const s = history.pop(); if (s) ctx.putImageData(s, 0, 0); };
+    document.getElementById("clear").onclick = () => { snap(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height); fit(); };
+    document.getElementById("save").onclick = () => { const a = document.createElement("a"); a.download = "aero-paint.png"; a.href = canvas.toDataURL("image/png"); a.click(); };
+})();
+</script>
+</body>
+</html>

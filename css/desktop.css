@@ -376,7 +376,8 @@ button {
 
     z-index: 999;
 
-    display: block;
+    /* Hidden until main.js toggles it open */
+    display: none;
 }
 
 #start-menu h3 {
