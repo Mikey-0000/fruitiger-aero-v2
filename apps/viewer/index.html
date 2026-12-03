@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>PDF and Image Viewer</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px "Segoe UI",sans-serif;color:#123f5c;background:#0a1f33}
+body{display:flex;flex-direction:column}
+.bar{display:flex;gap:6px;padding:6px 10px;background:linear-gradient(#e6f6ff,#c8e5f6);border-bottom:1px solid #9cc4dc;align-items:center}.bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4a7ea0}
+.btn{padding:4px 11px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}
+#stage{flex:1;position:relative;overflow:auto;display:grid;place-items:center;min-height:0}
+#stage img{max-width:none;transform-origin:center;transition:transform .15s;box-shadow:0 8px 28px rgba(0,0,0,.6)}
+#stage embed,#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.hint{color:#9fd8f5;text-align:center;line-height:1.8;padding:30px}.hint b{display:block;font:300 24px "Segoe UI",sans-serif;color:#fff}
+#stage.over{outline:3px dashed #7fd4ff;outline-offset:-10px}
+</style></head><body>
+<div class="bar"><button class="btn" id="open">Open file...</button><span id="nm">Nothing open</span><button class="btn" id="zo" aria-label="Zoom out">−</button><button class="btn" id="zi" aria-label="Zoom in">＋</button><button class="btn" id="fit">Fit</button><button class="btn" id="rot" aria-label="Rotate">⟳</button></div>
+<div id="stage"><div class="hint"><b>Viewer</b>Open or drop a PDF or a picture here.<br>Files stay on your computer; they are not uploaded anywhere.</div></div>
+<input type="file" id="pick" accept="application/pdf,image/*" hidden>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), st = $("stage"); let url = null, z = 1, rot = 0, img = null;
+  const clear = () => { if (url) URL.revokeObjectURL(url); url = null; st.replaceChildren(); };
+  const fit = () => { z = 1; rot = 0; ap(); }; const ap = () => { if (img) { img.style.transform = `scale(${z}) rotate(${rot}deg)`; img.style.maxWidth = z === 1 && !rot ? "100%" : "none"; img.style.maxHeight = z === 1 && !rot ? "100%" : "none"; } };
+  function show(blob, name, type) {
+    clear(); img = null; $("nm").textContent = name || "Untitled";
+    if (type === "application/pdf" || /\.pdf$/i.test(name || "")) { url = URL.createObjectURL(new Blob([blob], { type: "application/pdf" })); const e = document.createElement("iframe"); e.title = name; e.src = url; st.appendChild(e); }
+    else if (/^image\//.test(type || "") || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(name || "")) { url = URL.createObjectURL(blob); img = new Image(); img.alt = name; img.src = url; st.appendChild(img); fit(); }
+    else { st.innerHTML = '<div class="hint"><b>Cannot show this</b>Only PDFs and pictures are supported.</div>'; }
+  }
+  const take = f => { if (f) show(f, f.name, f.type); };
+  $("open").onclick = () => $("pick").click(); $("pick").onchange = () => take($("pick").files[0]);
+  $("zi").onclick = () => { z = Math.min(8, z * 1.25); ap(); }; $("zo").onclick = () => { z = Math.max(.1, z / 1.25); ap(); }; $("fit").onclick = fit; $("rot").onclick = () => { rot = (rot + 90) % 360; ap(); };
+  st.addEventListener("wheel", e => { if (img && e.ctrlKey) { e.preventDefault(); z = Math.min(8, Math.max(.1, z * (e.deltaY < 0 ? 1.1 : .9))); ap(); } }, { passive: false });
+  ["dragenter", "dragover"].forEach(t => addEventListener(t, e => { e.preventDefault(); st.classList.add("over"); })); addEventListener("dragleave", () => st.classList.remove("over"));
+  addEventListener("drop", e => { e.preventDefault(); st.classList.remove("over"); take(e.dataTransfer.files[0]); });
+  addEventListener("message", e => { if (e.origin !== location.origin || e.data?.aero !== "open") return; const id = e.data.detail?.fileId; if (!id) return;
+    try { const f = JSON.parse(localStorage.getItem("aeroFileSystemV1") || "[]").find(x => x.id === id); if (f?.type === "image" && f.content) fetch(f.content).then(r => r.blob()).then(b => show(b, f.name, b.type)); } catch {} });
+})();
+</script></body></html>

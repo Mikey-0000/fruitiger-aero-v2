@@ -505,6 +505,8 @@
 
         }
 
+        if (window.aeroRunExtra?.(l)) { closeRun(); return true; }
+
         const id = window.aeroApps?.resolve(l);
 
         if (id) { closeRun(); window.aeroApps.open(id); return true; }
@@ -713,13 +715,9 @@
 
         const data = {};
 
-        for (let i = 0; i < localStorage.length; i++) {
+        const keys = window.__aeroProfile ? window.__aeroProfile.keys() : Object.keys(localStorage);
 
-            const key = localStorage.key(i);
-
-            if (key && key.startsWith("aero")) data[key] = localStorage.getItem(key);
-
-        }
+        keys.forEach(key => { if (key && key.startsWith("aero") && key !== "aeroActiveProfile" && key !== "aeroProfileList") data[key] = localStorage.getItem(key); });
 
         const blob = new Blob([JSON.stringify({ app: "AERO OS", version: 2, date: new Date().toISOString(), data })], { type: "application/json" });
 

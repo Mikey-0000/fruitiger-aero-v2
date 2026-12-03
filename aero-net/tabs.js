@@ -22,6 +22,10 @@
 
         if (url === "aero://home") return "New Tab";
 
+        if (url === "aero://history") return "History";
+
+        if (/^https?:\/\//i.test(url)) { try { return new URL(url).hostname; } catch { return url; } }
+
         if (url.startsWith("aero://search?")) {
 
             return "Search: " + (new URLSearchParams(url.split("?")[1]).get("q") || "");

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Radio</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px "Segoe UI",sans-serif;color:#123f5c;background:linear-gradient(180deg,#f3fbff,#d4eaf7)}
+body{display:flex;flex-direction:column}
+.btn{padding:6px 12px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}
+.tuner{margin:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(#0d3b5e,#06223a);color:#bfe9ff;box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 4px 14px rgba(0,60,110,.3)}
+.freq{font:300 34px "Segoe UI",sans-serif;color:#8ff0c0;letter-spacing:2px;text-shadow:0 0 12px #3fd6a0}
+.name{font-size:15px;margin-top:2px;min-height:20px}.state{font-size:12px;color:#8fc4e0;min-height:16px}
+.dial{position:relative;height:34px;margin-top:10px;border-radius:6px;background:repeating-linear-gradient(90deg,#4f86a8 0 1px,transparent 1px 12px);border-bottom:1px solid #4f86a8;overflow:hidden}
+.needle{position:absolute;top:0;bottom:0;width:2px;background:#ff6b6b;box-shadow:0 0 8px #ff6b6b;left:5%;transition:left .5s}
+.bars{display:flex;gap:3px;align-items:flex-end;height:22px;margin-top:8px}.bars i{flex:1;background:linear-gradient(#8ff0c0,#2aa8ff);height:3px;border-radius:2px;transition:height .15s}
+.on .bars i{animation:eq 1s ease-in-out infinite alternate}@keyframes eq{to{height:22px}}
+.ctl{display:flex;align-items:center;gap:8px;margin-top:10px}.ctl input{flex:1}
+ul{flex:1;margin:0 14px;padding:0;list-style:none;overflow:auto}
+li{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.85);border:1px solid #fff;box-shadow:0 2px 6px rgba(0,60,110,.12);cursor:pointer}
+li:hover{background:#eaf8ff}li.cur{background:linear-gradient(#eaf8ff,#b5ddf4);border-color:#7fc0e6}
+li b{flex:1}li small{color:#5f86a0}li .d{border:0;background:transparent;color:#a33;cursor:pointer;font-size:16px;opacity:.5}
+.add{display:flex;gap:6px;padding:10px 14px;border-top:1px solid #b6d4e6;background:#e3f3fc}.add input{padding:6px 10px;border-radius:8px;border:1px solid #6aa5c9;font:inherit;min-width:0}
+#n{width:28%}#u{flex:1}
+</style></head><body>
+<div class="tuner" id="tuner"><div class="freq" id="freq">FM --.-</div><div class="name" id="name">Choose a station</div><div class="state" id="state">Streams come from the open internet and may be blocked by your network.</div>
+<div class="dial"><div class="needle" id="needle"></div></div><div class="bars" id="bars"></div>
+<div class="ctl"><button class="btn" id="pp">▶</button>🔈<input type="range" id="vol" min="0" max="100" value="70" aria-label="Volume"></div></div>
+<ul id="list"></ul>
+<div class="add"><input id="n" placeholder="Name"><input id="u" placeholder="Stream URL (https://… .mp3 / .aac)"><button class="btn" id="a">Add</button></div>
+<audio id="au" preload="none"></audio>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), KEY = "aeroRadioV1", au = $("au");
+  const BUILTIN = [
+    { name: "SomaFM Groove Salad", url: "https://ice1.somafm.com/groovesalad-128-mp3", tag: "Chill" },
+    { name: "SomaFM Drone Zone", url: "https://ice1.somafm.com/dronezone-128-mp3", tag: "Ambient" },
+    { name: "SomaFM Secret Agent", url: "https://ice1.somafm.com/secretagent-128-mp3", tag: "Lounge" },
+    { name: "SomaFM Defcon", url: "https://ice1.somafm.com/defcon-128-mp3", tag: "Electronic" },
+    { name: "Radio Paradise", url: "https://stream.radioparadise.com/mp3-128", tag: "Eclectic" }
+  ];
+  let db = { mine: [], vol: 70, last: -1 }; try { Object.assign(db, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+  const all = () => BUILTIN.concat(db.mine.map(m => ({ ...m, tag: "Mine", mine: true })));
+  const mix = () => { try { return JSON.parse(localStorage.getItem("aeroMixerV1") || "{}").radio ?? 1; } catch { return 1; } };
+  let cur = -1;
+  $("bars").innerHTML = "<i></i>".repeat(24); [...$("bars").children].forEach((b, i) => b.style.animationDelay = (i * 0.07) + "s");
+  const vol = () => { au.volume = Math.min(1, db.vol / 100 * mix()); };
+  function note(on) { $("tuner").classList.toggle("on", on); try { parent.postMessage({ aero: "now-playing", source: "radio", playing: on }, location.origin); } catch {} }
+  function draw() {
+    const l = $("list"); l.replaceChildren();
+    all().forEach((s, i) => { const li = document.createElement("li"); if (i === cur) li.className = "cur"; li.innerHTML = "<b></b><small></small>"; li.querySelector("b").textContent = s.name; li.querySelector("small").textContent = s.tag;
+      if (s.mine) { const d = document.createElement("button"); d.className = "d"; d.textContent = "×"; d.title = "Remove"; d.onclick = e => { e.stopPropagation(); db.mine.splice(i - BUILTIN.length, 1); save(); if (cur === i) stop(); draw(); }; li.appendChild(d); }
+      li.onclick = () => tune(i); l.appendChild(li); });
+  }
+  function tune(i) {
+    const s = all()[i]; if (!s) return; cur = i; db.last = i; save();
+    $("name").textContent = s.name; $("freq").textContent = "FM " + (88 + (i * 3.7) % 20).toFixed(1); $("needle").style.left = (5 + (i * 83 / Math.max(1, all().length - 1)) % 90) + "%";
+    $("state").textContent = "Tuning..."; au.src = s.url; vol(); au.play().catch(() => {}); draw();
+  }
+  function stop() { au.pause(); au.removeAttribute("src"); au.load(); cur = -1; $("name").textContent = "Choose a station"; $("state").textContent = "Stopped."; $("pp").textContent = "▶"; note(false); draw(); }
+  au.addEventListener("playing", () => { $("state").textContent = "On air"; $("pp").textContent = "⏸"; note(true); });
+  au.addEventListener("waiting", () => { $("state").textContent = "Buffering..."; });
+  au.addEventListener("pause", () => { if (cur >= 0) { $("pp").textContent = "▶"; note(false); } });
+  au.addEventListener("error", () => { if (cur >= 0) { $("state").textContent = "This stream could not be played (offline, blocked, or the station moved)."; $("pp").textContent = "▶"; note(false); } });
+  $("pp").onclick = () => { if (cur < 0) return tune(db.last >= 0 ? db.last : 0); au.paused ? au.play().catch(() => {}) : au.pause(); };
+  $("vol").value = db.vol; $("vol").oninput = () => { db.vol = +$("vol").value; save(); vol(); };
+  $("a").onclick = () => { const n = $("n").value.trim().slice(0, 40), u = $("u").value.trim(); if (!n || !/^https?:\/\//i.test(u)) { $("state").textContent = "Enter a name and a full http(s) stream address."; return; } db.mine.push({ name: n, url: u }); save(); $("n").value = $("u").value = ""; draw(); };
+  addEventListener("message", e => { if (e.origin === location.origin && e.data?.aero === "mixer") vol(); });
+  addEventListener("storage", e => { if (e.key === "aeroMixerV1") vol(); });
+  addEventListener("pagehide", () => note(false));
+  draw();
+})();
+</script></body></html>

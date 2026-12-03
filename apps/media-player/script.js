@@ -1296,3 +1296,15 @@ loadSong(songs[0]);
 renderLibrary();
 
 drawVisualiser();
+
+// v2.6: the shell's volume mixer can change the volume from outside
+(() => {
+    const sync = () => {
+        try {
+            const v = JSON.parse(localStorage.getItem("aeroMediaVolume"));
+            if (Number.isFinite(v) && Math.abs(v - audio.volume) > 0.005) { audio.volume = Math.max(0, Math.min(1, v)); volumeSlider.value = audio.volume; }
+        } catch { /* ignore */ }
+    };
+    addEventListener("storage", e => { if (e.key === "aeroMediaVolume") sync(); });
+    addEventListener("message", e => { if (e.origin === location.origin && e.data?.aero === "mixer") sync(); });
+})();

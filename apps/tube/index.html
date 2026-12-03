@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Tube</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#123f5c;background:#06223a;overflow:hidden}
+body{display:flex;flex-direction:column}
+.bar{display:flex;gap:8px;padding:8px 10px;background:linear-gradient(#e6f6ff,#c8e5f6);border-bottom:1px solid #9cc4dc}
+.bar input{flex:1;min-width:0;padding:7px 12px;border-radius:16px;border:1px solid #6aa5c9;font:inherit;color:inherit;background:#fff}
+.btn{padding:6px 12px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer;white-space:nowrap}
+.btn.go{background:linear-gradient(#efffd0,#a9e56a 48%,#5cb52b 50%,#b8f07e)}.btn:disabled{opacity:.45}
+.main{flex:1;display:grid;grid-template-columns:1fr 250px;min-height:0}
+.stage{position:relative;min-width:0;display:flex;flex-direction:column;background:#020d18}
+.glow{position:absolute;inset:-20%;pointer-events:none;opacity:0;transition:opacity 1s;filter:blur(60px);background:radial-gradient(circle at 30% 40%,#2aa8ff,transparent 45%),radial-gradient(circle at 75% 60%,#4be0a0,transparent 45%),radial-gradient(circle at 50% 90%,#a06bff,transparent 40%)}
+.stage.playing .glow{opacity:.7;animation:pulse 3.4s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.12) rotate(6deg);opacity:.45}}
+#wrap{position:relative;flex:1;min-height:0;margin:10px;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.6);background:#000}
+#player,#wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#9fd8f5;padding:20px;line-height:1.6}
+.empty b{display:block;font:300 24px "Segoe UI",sans-serif;color:#fff;margin-bottom:6px}
+.msg{padding:6px 12px;color:#ffd9a8;min-height:20px;font-size:12px}
+.msg a{color:#9fd8f5}
+.side{display:flex;flex-direction:column;min-height:0;background:linear-gradient(#dff1fb,#c4e0f2);border-left:1px solid #9cc4dc}
+.tabs{display:flex;padding:6px 6px 0;gap:3px}.tabs button{flex:1;padding:6px 4px;border:1px solid #8bbbd7;border-bottom:0;border-radius:8px 8px 0 0;background:#e8f5fd;color:#1d5b82;font:inherit;cursor:pointer}.tabs button.on{background:#fff;font-weight:600}
+.list{flex:1;overflow:auto;background:#fff;margin:0 6px 6px;border:1px solid #8bbbd7;padding:4px}
+.item{display:grid;grid-template-columns:64px 1fr;gap:8px;padding:5px;border-radius:8px;cursor:pointer;align-items:center}.item:hover{background:#eaf6fd}.item.now{background:linear-gradient(#eaf8ff,#b5ddf4)}
+.item img{width:64px;height:36px;object-fit:cover;border-radius:4px;background:#cfe3f1}.item .t{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12px}
+.item .x{grid-column:1/3;display:flex;gap:4px;justify-content:flex-end}.item .x button{font-size:11px;padding:1px 7px;border:1px solid #8bbbd7;border-radius:6px;background:#f2fafe;color:#1d5b82;cursor:pointer}
+.sidebtns{display:flex;gap:4px;padding:0 6px 6px;flex-wrap:wrap}.sidebtns .btn{font-size:11px;padding:4px 8px}
+.pl{padding:8px;border-radius:8px;background:#f2fafe;margin-bottom:5px;border:1px solid #cfe3f1}.pl b{display:block}.pl small{color:#5f86a0}.pl .x{display:flex;gap:4px;margin-top:5px}
+.none{padding:18px;text-align:center;color:#5f86a0;font-style:italic}
+/* mini mode (the window is shrunk by the shell) */
+@media (max-width:520px){.bar,.side,.msg{display:none}.main{grid-template-columns:1fr}#wrap{margin:0;border-radius:0}.mini-only{display:block!important}}
+.mini-only{display:none;position:absolute;right:6px;top:6px;z-index:4}.mini-only button{border:0;border-radius:6px;padding:3px 8px;background:rgba(0,20,40,.7);color:#fff;cursor:pointer}
+</style></head><body>
+<div class="bar"><input id="url" placeholder="Paste a YouTube link, playlist link or video ID" autocomplete="off" spellcheck="false"><button class="btn go" id="play">▶ Play</button><button class="btn" id="queue">＋ Queue</button><button class="btn" id="later">🕒 Later</button><button class="btn" id="mini" title="Float a mini player over the desktop">⧉ Mini</button></div>
+<div class="main">
+ <div class="stage" id="stage"><div class="glow"></div><div id="wrap"><div id="player"></div><div class="empty" id="empty"><div><b>Aero Tube</b>Paste a YouTube link above to watch it in a glass window.<br>Playback, captions and quality use YouTube's own controls.</div></div></div><div class="msg" id="msg"></div><div class="mini-only"><button id="unmini" title="Back to full size">⤢</button></div></div>
+ <aside class="side"><div class="tabs" id="tabs"><button data-t="queue" class="on">Queue</button><button data-t="later">Later</button><button data-t="lists">Playlists</button></div><div class="list" id="list"></div><div class="sidebtns" id="sb"></div></aside>
+</div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const KEY = "aeroTubeV1", $ = id => document.getElementById(id);
+  let db = { queue: [], later: [], lists: [], last: null }; try { Object.assign(db, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+  let tab = "queue", player = null, ready = false, pending = null, cur = null, apiFailed = false;
+  const ask = (t, v) => { try { return parent.aeroAsk(t, v || ""); } catch { return Promise.resolve(prompt(t, v || "")); } };
+  const say = (html) => { $("msg").innerHTML = html; };
+  const mixer = () => { try { return JSON.parse(localStorage.getItem("aeroMixerV1") || "{}").tube ?? 1; } catch { return 1; } };
+
+  function parse(text) {
+    text = String(text || "").trim(); if (!text) return null;
+    let id = null, list = null;
+    const m = text.match(/[?&]v=([\w-]{11})/) || text.match(/youtu\.be\/([\w-]{11})/) || text.match(/\/(?:embed|shorts|live|v)\/([\w-]{11})/) || text.match(/^([\w-]{11})$/);
+    if (m) id = m[1];
+    const l = text.match(/[?&]list=([\w-]+)/); if (l) list = l[1];
+    if (!id && !list) return null;
+    return { id, list };
+  }
+  const thumb = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+  async function titleOf(id) {
+    try { const r = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent("https://www.youtube.com/watch?v=" + id)}&format=json`); if (r.ok) return (await r.json()).title; } catch {}
+    return "Video " + id;
+  }
+
+  function loadAPI() {
+    if (window.YT && YT.Player) return Promise.resolve();
+    return new Promise((res, rej) => {
+      window.onYouTubeIframeAPIReady = res;
+      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = rej; document.head.appendChild(s);
+      setTimeout(() => { if (!(window.YT && YT.Player)) rej(new Error("timeout")); }, 12000);
+    });
+  }
+  function nowPlaying(on) { $("stage").classList.toggle("playing", on); try { parent.postMessage({ aero: "now-playing", source: "tube", playing: on }, location.origin); } catch {} }
+
+  async function ensurePlayer() {
+    if (player) return true;
+    try { await loadAPI(); } catch { apiFailed = true; say("Could not reach YouTube. Check your connection or any blocker, then try again."); return false; }
+    return new Promise(res => {
+      player = new YT.Player("player", { host: "https://www.youtube-nocookie.com", width: "100%", height: "100%", playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+        events: {
+          onReady: () => { ready = true; setVol(); res(true); },
+          onStateChange: e => { nowPlaying(e.data === 1 || e.data === 3); if (e.data === 0) next(); },
+          onError: e => { const blocked = [101, 150].includes(e.data); say(blocked ? `The owner of this video does not allow embedding. <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${cur?.id || ""}">Open it on YouTube</a>` : e.data === 100 || e.data === 2 ? "That video is unavailable or the link is not valid." : "YouTube reported a problem playing this."); nowPlaying(false); if (blocked && db.queue.length > 1) setTimeout(next, 2500); }
+        } });
+    });
+  }
+  function setVol() { try { player?.setVolume(Math.round(mixer() * 100)); } catch {} }
+  addEventListener("message", e => { if (e.origin !== location.origin || !e.data) return; if (e.data.aero === "mixer") setVol(); if (e.data.aero === "mini-state") document.body.classList.toggle("is-mini", !!e.data.on); if (e.data.aero === "open" && e.data.detail?.url) { $("url").value = e.data.detail.url; go(); } });
+  addEventListener("storage", e => { if (e.key === "aeroMixerV1") setVol(); });
+
+  async function playItem(item) {
+    cur = item; db.last = item; save(); say(""); $("empty").style.display = "none";
+    if (!(await ensurePlayer())) return;
+    if (item.list && !item.id) player.loadPlaylist({ list: item.list, listType: "playlist" }); else player.loadVideoById(item.id);
+    draw();
+  }
+  async function resolve(text, addOnly) {
+    const p = parse(text); if (!p) { say("That doesn't look like a YouTube link or video ID."); return null; }
+    if (p.id) { const item = { id: p.id, title: "Loading title..." }; titleOf(p.id).then(t => { item.title = t; save(); draw(); }); return item; }
+    return { list: p.list, title: "Playlist " + p.list.slice(0, 10), id: null };
+  }
+  async function go() { const it = await resolve($("url").value); if (!it) return; if (!db.queue.some(q => q.id && q.id === it.id)) db.queue.unshift(it); $("url").value = ""; save(); playItem(it); }
+  async function addQueue() { const it = await resolve($("url").value); if (!it) return; db.queue.push(it); $("url").value = ""; save(); draw(); if (!cur) playItem(it); }
+  function next() { const i = db.queue.findIndex(q => cur && q.id === cur.id); const n = db.queue[i + 1]; if (n) playItem(n); else nowPlaying(false); }
+  function later() { const it = cur || db.last; if (!it?.id) { say("Play a video first, then press Later to save it."); return; } if (!db.later.some(l => l.id === it.id)) db.later.push({ id: it.id, title: it.title }); save(); draw(); say("Saved to Watch later."); }
+
+  function row(it, where, i) {
+    const d = document.createElement("div"); d.className = "item" + (cur && it.id && cur.id === it.id ? " now" : "");
+    const img = document.createElement("img"); img.loading = "lazy"; if (it.id) img.src = thumb(it.id); img.alt = "";
+    const t = document.createElement("div"); t.className = "t"; t.textContent = it.title;
+    const x = document.createElement("div"); x.className = "x";
+    const b1 = document.createElement("button"); b1.textContent = "▶"; b1.onclick = e => { e.stopPropagation(); playItem(it); };
+    const b2 = document.createElement("button"); b2.textContent = where === "later" ? "To queue" : "Later"; b2.onclick = e => { e.stopPropagation(); if (where === "later") { db.queue.push(it); } else if (!db.later.some(l => l.id === it.id)) db.later.push({ id: it.id, title: it.title }); save(); draw(); };
+    const b3 = document.createElement("button"); b3.textContent = "×"; b3.onclick = e => { e.stopPropagation(); db[where].splice(i, 1); save(); draw(); };
+    x.append(b1, b2, b3); d.append(img, t, x); d.onclick = () => playItem(it); return d;
+  }
+  function draw() {
+    [...$("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+    const l = $("list"); l.replaceChildren(); const sb = $("sb"); sb.replaceChildren();
+    const btn = (label, fn) => { const b = document.createElement("button"); b.className = "btn"; b.textContent = label; b.onclick = fn; sb.appendChild(b); };
+    if (tab === "queue" || tab === "later") {
+      const arr = db[tab]; if (!arr.length) l.innerHTML = `<div class="none">${tab === "queue" ? "The queue is empty. Paste a link and press Queue." : "Nothing saved for later yet."}</div>`;
+      arr.forEach((it, i) => l.appendChild(row(it, tab, i)));
+      if (tab === "queue") { btn("Save as playlist", async () => { if (!db.queue.length) return; const n = await ask("Playlist name", "My playlist"); if (!n) return; db.lists.push({ name: n.slice(0, 30), items: db.queue.map(q => ({ ...q })) }); save(); tab = "lists"; draw(); }); btn("Clear", () => { db.queue = []; save(); draw(); }); }
+    } else {
+      if (!db.lists.length) l.innerHTML = '<div class="none">No playlists yet. Build a queue, then Save as playlist.</div>';
+      db.lists.forEach((pl, i) => { const d = document.createElement("div"); d.className = "pl"; d.innerHTML = "<b></b><small></small><div class='x'></div>"; d.querySelector("b").textContent = pl.name; d.querySelector("small").textContent = pl.items.length + " videos"; const x = d.querySelector(".x");
+        const a = document.createElement("button"); a.className = "btn"; a.textContent = "▶ Play"; a.onclick = () => { db.queue = pl.items.map(q => ({ ...q })); save(); if (db.queue[0]) playItem(db.queue[0]); tab = "queue"; draw(); };
+        const c = document.createElement("button"); c.className = "btn"; c.textContent = "Delete"; c.onclick = () => { db.lists.splice(i, 1); save(); draw(); };
+        x.append(a, c); l.appendChild(d); });
+    }
+  }
+  $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; draw(); } };
+  $("play").onclick = go; $("queue").onclick = addQueue; $("later").onclick = later;
+  $("url").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  $("mini").onclick = () => { try { parent.postMessage({ aero: "tube-mini", on: true }, location.origin); } catch {} };
+  $("unmini").onclick = () => { try { parent.postMessage({ aero: "tube-mini", on: false }, location.origin); } catch {} };
+  addEventListener("pagehide", () => nowPlaying(false));
+  if (db.last) { $("empty").innerHTML = `<div><b>Aero Tube</b>Last time: ${db.last.title ? db.last.title.replace(/[<>&]/g, "") : "a video"}.<br>Press Play with an empty box to resume, or paste a new link.</div>`; }
+  $("play").addEventListener("click", () => { if (!$("url").value.trim() && db.last) playItem(db.last); }, true);
+  draw();
+})();
+</script></body></html>

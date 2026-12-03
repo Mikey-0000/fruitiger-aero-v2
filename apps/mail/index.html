@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Mail</title>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Mail</title>
 <link rel="stylesheet" href="../../css/controls.css">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#123f5c;background:#eef8fe}
@@ -62,9 +62,11 @@ aside b{color:#fff;background:#e0452f;border-radius:9px;padding:0 6px;font-size:
     $("view").innerHTML = `<h2>${esc(m.subj)}</h2><div class="meta">${folder === "sent" ? "To: " : "From: "}${esc(m.from)} · ${new Date(m.t).toLocaleString()}</div><div class="body">${esc(m.body)}</div>`;
     drawFolders(); drawList();
   }
+  function contactOptions() { try { return (JSON.parse(localStorage.getItem("aeroContactsV1") || "[]") || []).filter(c => c.email).map(c => `<option value="${esc(c.email)}">${esc(c.name)}</option>`).join(""); } catch { return ""; } }
+  addEventListener("message", e => { if (e.origin === location.origin && e.data?.aero === "open" && e.data.detail?.to) compose(e.data.detail.to); });
   function compose(to = "", subj = "", quote = "") {
     sel = null; drawList();
-    $("view").innerHTML = `<form class="compose" id="cf"><input id="to" placeholder="To" value="${esc(to)}" autocomplete="off"><input id="sj" placeholder="Subject" value="${esc(subj)}" maxlength="100"><textarea id="bd" placeholder="Write your message...">${esc(quote)}</textarea><div class="actions"><button class="btn go">Send</button><button type="button" class="btn" id="cx">Discard</button></div></form>`;
+    $("view").innerHTML = `<form class="compose" id="cf"><input id="to" list="contact-list" placeholder="To" value="${esc(to)}" autocomplete="off"><datalist id="contact-list">${contactOptions()}</datalist><input id="sj" placeholder="Subject" value="${esc(subj)}" maxlength="100"><textarea id="bd" placeholder="Write your message...">${esc(quote)}</textarea><div class="actions"><button class="btn go">Send</button><button type="button" class="btn" id="cx">Discard</button></div></form>`;
     $("cx").onclick = () => { $("view").innerHTML = '<div class="empty">Select a message to read it.</div>'; };
     $("cf").onsubmit = e => {
       e.preventDefault(); const raw = $("to").value.trim(); if (!raw) { $("to").focus(); return; }

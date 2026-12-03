@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Contacts</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px "Segoe UI",sans-serif;color:#123f5c;background:linear-gradient(180deg,#f3fbff,#d4eaf7)}
+body{display:grid;grid-template-columns:230px 1fr}
+.btn{padding:6px 12px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.go{background:linear-gradient(#efffd0,#a9e56a 48%,#5cb52b 50%,#b8f07e)}
+aside{display:flex;flex-direction:column;border-right:1px solid #9cc4dc;background:#e3f3fc;min-height:0}
+aside .top{display:flex;gap:6px;padding:8px}aside input{flex:1;min-width:0;padding:6px 10px;border-radius:14px;border:1px solid #6aa5c9;font:inherit}
+#list{flex:1;overflow:auto;margin:0;padding:0 6px 6px;list-style:none}
+#list li{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer}#list li:hover{background:#fff}#list li.on{background:linear-gradient(#eaf8ff,#b5ddf4)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;background:linear-gradient(#7fd4ff,#1f8fd8);flex:none}
+main{padding:18px;overflow:auto}h2{margin:0 0 12px;font:300 24px "Segoe UI",sans-serif}
+label{display:block;margin:8px 0 3px;color:#4a7ea0;font-size:12px}main input,main textarea{width:100%;padding:7px 10px;border-radius:8px;border:1px solid #6aa5c9;font:inherit;color:inherit}
+.row{display:flex;gap:8px;margin-top:14px}.none{padding:30px;text-align:center;color:#5f86a0;font-style:italic}
+</style></head><body>
+<aside><div class="top"><input id="q" placeholder="Search contacts" aria-label="Search"><button class="btn go" id="new" title="New contact">＋</button></div><ul id="list"></ul></aside>
+<main id="main"></main>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const KEY = "aeroContactsV1", $ = id => document.getElementById(id);
+  let list = []; try { list = JSON.parse(localStorage.getItem(KEY) || "null"); } catch {}
+  if (!Array.isArray(list)) list = [{ id: 1, name: "Bloop Helper", email: "bloop@aero.os", phone: "", note: "Your friendly desktop assistant" }, { id: 2, name: "Mikey", email: "mikey@aero.os", phone: "", note: "" }];
+  let sel = list[0]?.id ?? null, q = "";
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {} };
+  const find = id => list.find(c => c.id === id);
+  function drawList() {
+    const ul = $("list"); ul.replaceChildren();
+    list.filter(c => (c.name + c.email).toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name)).forEach(c => {
+      const li = document.createElement("li"); if (c.id === sel) li.className = "on"; li.innerHTML = '<span class="av"></span><span></span>';
+      li.children[0].textContent = (c.name || "?")[0].toUpperCase(); li.children[1].textContent = c.name || c.email || "(no name)"; li.onclick = () => { sel = c.id; drawList(); drawMain(); }; ul.appendChild(li); });
+  }
+  function drawMain() {
+    const m = $("main"), c = find(sel);
+    if (!c) { m.innerHTML = '<div class="none">Select a contact or press ＋ to add one.</div>'; return; }
+    m.innerHTML = "<h2></h2><label>Name</label><input id='fn'><label>Email</label><input id='fe' type='email'><label>Phone</label><input id='fp'><label>Notes</label><textarea id='fo' rows='3'></textarea><div class='row'><button class='btn go' id='sv'>Save</button><button class='btn' id='ml'>✉ Write email</button><button class='btn' id='dl'>Delete</button></div>";
+    m.querySelector("h2").textContent = c.name || "New contact"; $("fn").value = c.name; $("fe").value = c.email; $("fp").value = c.phone; $("fo").value = c.note;
+    $("sv").onclick = () => { c.name = $("fn").value.trim(); c.email = $("fe").value.trim(); c.phone = $("fp").value.trim(); c.note = $("fo").value.trim(); save(); drawList(); drawMain(); };
+    $("ml").onclick = () => { try { parent.aeroApps.open("mail", { to: c.email }); } catch {} };
+    $("dl").onclick = () => { list = list.filter(x => x.id !== c.id); sel = list[0]?.id ?? null; save(); drawList(); drawMain(); };
+  }
+  $("new").onclick = () => { const c = { id: Date.now(), name: "", email: "", phone: "", note: "" }; list.push(c); sel = c.id; save(); drawList(); drawMain(); $("fn")?.focus(); };
+  $("q").oninput = () => { q = $("q").value.toLowerCase(); drawList(); };
+  addEventListener("message", e => { if (e.origin === location.origin && e.data?.aero === "open" && e.data.detail?.add) { list.push({ id: Date.now(), name: e.data.detail.name || "", email: e.data.detail.add, phone: "", note: "" }); sel = list[list.length - 1].id; save(); drawList(); drawMain(); } });
+  save(); drawList(); drawMain();
+})();
+</script></body></html>

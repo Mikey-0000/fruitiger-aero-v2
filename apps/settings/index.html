@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script src="../../js/profile.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -424,6 +424,13 @@
                     <button id="backup-export">⬇ Download backup</button>
                     <button id="backup-import">⬆ Restore from backup…</button>
                     <input type="file" id="backup-file" accept="application/json,.json" hidden>
+                </div>
+
+                <div class="setting-group">
+                    <p>Copy this desktop to another browser through a link (no cloud: the data is inside the link). Files are not included, use Backup for those.</p>
+                    <button id="sync-copy">🔗 Copy sync link</button>
+                    <button id="keys-open">⌨ Keyboard shortcuts…</button>
+                    <button id="user-switch">👤 Switch user…</button>
                 </div>
 
                 <div class="setting-group">

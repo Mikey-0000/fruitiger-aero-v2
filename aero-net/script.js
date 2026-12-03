@@ -153,6 +153,8 @@ function addToHistory(url) {
 
     historyIndex = browserHistory.length - 1;
 
+    logVisit(url);
+
     updateNavigation();
 
 }
@@ -318,11 +320,177 @@ function navigateTo(url, recordHistory = false) {
 
         searchWebsites(recordHistory);
 
+    } else if (url === "aero://history") {
+
+        showHistoryPage(recordHistory);
+
+    } else if (/^https?:\/\//i.test(url)) {
+
+        openExternal(url, recordHistory);
+
     } else {
 
         openWebsite(url, recordHistory);
 
     }
+
+}
+
+// Real websites: shown in a frame. Many sites refuse this, so a way out is always offered.
+
+function openExternal(url, recordHistory = true) {
+
+    let u;
+
+    try { u = new URL(url); } catch { return; }
+
+    if (!/^https?:$/.test(u.protocol)) return;
+
+    addressBar.value = u.href;
+
+    if (recordHistory) addToHistory(u.href);
+
+    homepage.style.display = "none";
+
+    searchResults.innerHTML = "";
+
+    websiteContent.hidden = false;
+
+    websiteContent.innerHTML = "";
+
+    const note = document.createElement("div");
+
+    note.className = "ext-note";
+
+    const text = document.createElement("span");
+
+    text.textContent = "Real website. Some sites refuse to appear inside Aero Net; if this stays blank, ";
+
+    const link = document.createElement("a");
+
+    link.href = u.href;
+
+    link.target = "_blank";
+
+    link.rel = "noopener noreferrer";
+
+    link.textContent = "open it in a new tab";
+
+    note.append(text, link, document.createTextNode("."));
+
+    const frame = document.createElement("iframe");
+
+    frame.className = "site-frame";
+
+    frame.title = u.hostname;
+
+    frame.referrerPolicy = "no-referrer";
+
+    frame.sandbox = "allow-scripts allow-forms allow-popups allow-same-origin";
+
+    frame.src = u.href;
+
+    websiteContent.append(note, frame);
+
+    window.scrollTo(0, 0);
+
+}
+
+// History page
+
+function showHistoryPage(recordHistory = true) {
+
+    addressBar.value = "aero://history";
+
+    if (recordHistory) addToHistory("aero://history");
+
+    homepage.style.display = "none";
+
+    searchResults.innerHTML = "";
+
+    websiteContent.hidden = false;
+
+    websiteContent.innerHTML = "";
+
+    const wrap = document.createElement("div");
+
+    wrap.className = "history-page";
+
+    const h = document.createElement("h1");
+
+    h.textContent = "History";
+
+    wrap.appendChild(h);
+
+    let log = [];
+
+    try { log = JSON.parse(localStorage.getItem("aeroNetVisitsV1") || "[]") || []; } catch { log = []; }
+
+    if (!log.length) {
+
+        const p = document.createElement("p");
+
+        p.textContent = "Nothing here yet. Pages you visit will show up.";
+
+        wrap.appendChild(p);
+
+    }
+
+    log.slice().reverse().forEach(entry => {
+
+        const row = document.createElement("a");
+
+        row.href = "#";
+
+        row.className = "history-row";
+
+        const t = document.createElement("b");
+
+        t.textContent = entry.url.replace(/^aero:\/\//, "aero://");
+
+        const when = document.createElement("small");
+
+        when.textContent = new Date(entry.t).toLocaleString();
+
+        row.append(t, when);
+
+        row.addEventListener("click", ev => { ev.preventDefault(); navigateTo(entry.url, true); });
+
+        wrap.appendChild(row);
+
+    });
+
+    if (log.length) {
+
+        const clear = document.createElement("button");
+
+        clear.textContent = "Clear history";
+
+        clear.className = "history-clear";
+
+        clear.addEventListener("click", () => { try { localStorage.removeItem("aeroNetVisitsV1"); } catch { /* ignore */ } showHistoryPage(false); });
+
+        wrap.appendChild(clear);
+
+    }
+
+    websiteContent.appendChild(wrap);
+
+}
+
+function logVisit(url) {
+
+    if (url === "aero://history") return;
+
+    try {
+
+        const log = JSON.parse(localStorage.getItem("aeroNetVisitsV1") || "[]") || [];
+
+        log.push({ url, t: Date.now() });
+
+        localStorage.setItem("aeroNetVisitsV1", JSON.stringify(log.slice(-200)));
+
+    } catch { /* ignore */ }
 
 }
 
@@ -336,11 +504,17 @@ function openAddress() {
 
     if (
         url === "aero://home" ||
+        url === "aero://history" ||
+        /^https?:\/\/\S+$/i.test(url) ||
         url.startsWith("aero://search?") ||
         websites.some(site => site.url === url)
     ) {
 
         navigateTo(url, true);
+
+    } else if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(url) && !/\s/.test(url)) {
+
+        navigateTo("https://" + url, true);
 
     } else {
 

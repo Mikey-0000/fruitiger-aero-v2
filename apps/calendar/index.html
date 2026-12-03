@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Calendar</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px "Segoe UI",sans-serif;color:#123f5c;background:linear-gradient(180deg,#f3fbff,#d4eaf7)}
+body{display:grid;grid-template-columns:1fr 250px}
+.btn{padding:5px 12px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.go{background:linear-gradient(#efffd0,#a9e56a 48%,#5cb52b 50%,#b8f07e)}
+.cal{padding:12px;display:flex;flex-direction:column;min-height:0}.head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.head h2{flex:1;margin:0;font:300 22px "Segoe UI",sans-serif}
+.grid{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr;gap:3px;min-height:0}
+.dow{text-align:center;color:#4a7ea0;font-size:12px}
+.day{border-radius:8px;background:rgba(255,255,255,.8);border:1px solid #cfe3f1;padding:4px 6px;cursor:pointer;position:relative;overflow:hidden}
+.day:hover{background:#eaf8ff}.day.out{opacity:.45}.day.today{border-color:#1478c0;box-shadow:inset 0 0 0 1px #1478c0}.day.sel{background:linear-gradient(#eaf8ff,#b5ddf4)}
+.dots{position:absolute;left:6px;bottom:4px;display:flex;gap:2px}.dots i{width:6px;height:6px;border-radius:50%;background:#1f8fd8}
+aside{border-left:1px solid #9cc4dc;background:#e3f3fc;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto}aside h3{margin:0;font:300 18px "Segoe UI",sans-serif}
+.ev{padding:8px;border-radius:8px;background:#fff;border:1px solid #cfe3f1;display:flex;gap:6px;align-items:center}.ev b{flex:1;overflow-wrap:anywhere}.ev small{color:#5f86a0}.ev button{border:0;background:none;color:#a33;cursor:pointer;font-size:16px}
+aside input,aside select{width:100%;padding:6px 8px;border-radius:8px;border:1px solid #6aa5c9;font:inherit;color:inherit}.two{display:flex;gap:6px}
+.none{color:#5f86a0;font-style:italic;padding:6px}
+</style></head><body>
+<div class="cal"><div class="head"><button class="btn" id="pv" aria-label="Previous month">◀</button><h2 id="mt"></h2><button class="btn" id="td">Today</button><button class="btn" id="nx" aria-label="Next month">▶</button></div><div class="grid" id="g"></div></div>
+<aside><h3 id="dt"></h3><div id="evs"></div><input id="et" placeholder="New event title" maxlength="60"><div class="two"><input id="etm" type="time" aria-label="Time"><select id="er" aria-label="Reminder"><option value="0">At time</option><option value="10">10 min before</option><option value="60">1 hour before</option><option value="-1">No reminder</option></select></div><button class="btn go" id="add">Add event</button></aside>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const KEY = "aeroEventsV1", $ = id => document.getElementById(id);
+  let ev = []; try { ev = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ev)); } catch {} };
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  let view = new Date(); view.setDate(1); let sel = iso(new Date());
+  function draw() {
+    $("mt").textContent = view.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const g = $("g"); g.replaceChildren();
+    for (let i = 0; i < 7; i++) { const d = document.createElement("div"); d.className = "dow"; d.textContent = new Date(2024, 0, 7 + i).toLocaleDateString(undefined, { weekday: "short" }); g.appendChild(d); }
+    const start = new Date(view); start.setDate(1 - start.getDay());
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i); const k = iso(d), c = document.createElement("div");
+      c.className = "day" + (d.getMonth() !== view.getMonth() ? " out" : "") + (k === iso(new Date()) ? " today" : "") + (k === sel ? " sel" : ""); c.textContent = d.getDate();
+      const n = ev.filter(e => e.date === k).length; if (n) { const dots = document.createElement("div"); dots.className = "dots"; for (let j = 0; j < Math.min(n, 4); j++) dots.appendChild(document.createElement("i")); c.appendChild(dots); }
+      c.onclick = () => { sel = k; drawSide(); draw(); }; g.appendChild(c);
+    }
+  }
+  function drawSide() {
+    $("dt").textContent = new Date(sel + "T00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    const box = $("evs"); box.replaceChildren(); const list = ev.filter(e => e.date === sel).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+    if (!list.length) box.innerHTML = '<div class="none">No events.</div>';
+    list.forEach(e => { const d = document.createElement("div"); d.className = "ev"; d.innerHTML = "<b></b><small></small><button title='Delete' aria-label='Delete event'>×</button>"; d.children[0].textContent = e.title; d.children[1].textContent = e.time || "All day"; d.children[2].onclick = () => { ev = ev.filter(x => x.id !== e.id); save(); draw(); drawSide(); }; box.appendChild(d); });
+  }
+  $("add").onclick = () => { const t = $("et").value.trim(); if (!t) return; ev.push({ id: Date.now(), title: t, date: sel, time: $("etm").value, remind: +$("er").value, done: false }); save(); $("et").value = ""; draw(); drawSide(); };
+  $("et").addEventListener("keydown", e => { if (e.key === "Enter") $("add").click(); });
+  $("pv").onclick = () => { view.setMonth(view.getMonth() - 1); draw(); }; $("nx").onclick = () => { view.setMonth(view.getMonth() + 1); draw(); };
+  $("td").onclick = () => { view = new Date(); view.setDate(1); sel = iso(new Date()); draw(); drawSide(); };
+  addEventListener("storage", e => { if (e.key === KEY) { try { ev = JSON.parse(e.newValue || "[]"); } catch {} draw(); drawSide(); } });
+  draw(); drawSide();
+})();
+</script></body></html>

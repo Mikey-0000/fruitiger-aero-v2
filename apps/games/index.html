@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script src="../../js/profile.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Games</title>
@@ -36,11 +36,16 @@
     .card.sel { outline: 3px solid #ffb73d; z-index: 50; transform: translateY(-3px); }
     .slot .card { position: static; margin: -2px; }
     /* Snake */
+    #g48 { display: grid; grid-template-columns: repeat(4, 84px); grid-gap: 8px; padding: 10px; border-radius: 12px; background: #7fb3d3; width: max-content; margin: 0 auto; touch-action: none; }
+    .t48 { height: 84px; border-radius: 8px; display: grid; place-items: center; font: 700 28px "Segoe UI"; color: #123f5c; background: rgba(255,255,255,.35); transition: background .12s; }
+    #chess { display: grid; grid-template-columns: repeat(8, 46px); width: max-content; margin: 0 auto; border: 3px solid #fff; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,70,120,.35); }
+    .sq { width: 46px; height: 46px; display: grid; place-items: center; font-size: 32px; cursor: pointer; line-height: 1; user-select: none; }
+    .sq.l { background: #e6f4fb; } .sq.d { background: #7fb3d3; } .sq.sel { outline: 3px solid #ffb73d; outline-offset: -3px; } .sq.mv::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: rgba(40,160,60,.6); position: absolute; } .sq { position: relative; } .sq.last { box-shadow: inset 0 0 0 3px rgba(255,200,60,.8); }
     #snake { border-radius: 12px; border: 2px solid #fff; box-shadow: 0 6px 18px rgba(0,70,120,.35); touch-action: none; max-width: 100%; }
 </style>
 </head>
 <body>
-<nav><button class="on" data-g="mines">💣 Minesweeper</button><button data-g="sol">🃏 Solitaire</button><button data-g="snk">🐍 Snake</button></nav>
+<nav><button class="on" data-g="mines">💣 Minesweeper</button><button data-g="sol">🃏 Solitaire</button><button data-g="snk">🐍 Snake</button><button data-g="g48">🔢 2048</button><button data-g="chs">♞ Chess</button></nav>
 
 <section id="mines-s" class="on">
     <div class="bar"><span class="stat">💣 <b id="m-left">10</b></span><button class="btn" id="m-new">New game</button><button class="btn" id="m-flag">🚩 Flag mode</button><span class="stat">⏱ <b id="m-time">0</b></span></div>
@@ -56,6 +61,17 @@
     <div class="bar"><span class="stat">Score <b id="k-score">0</b></span><span class="stat">Best <b id="k-best">0</b></span><button class="btn" id="k-new">Play</button></div>
     <canvas id="snake" width="440" height="440"></canvas>
     <div style="margin-top:8px;color:#4a7ea0;font-size:12px">Arrow keys, WASD or swipe. Space pauses.</div>
+</section>
+
+<section id="g48-s">
+    <div class="bar"><span class="stat">Score <b id="q-score">0</b></span><span class="stat">Best <b id="q-best">0</b></span><button class="btn" id="q-new">New game</button></div>
+    <div id="g48" tabindex="0"></div><div id="q-msg" style="margin-top:10px;font-weight:600"></div>
+    <div style="margin-top:8px;color:#4a7ea0;font-size:12px">Arrow keys, WASD or swipe to slide the tiles.</div>
+</section>
+
+<section id="chs-s">
+    <div class="bar"><span class="stat" id="c-status">Your move (white)</span><button class="btn" id="c-new">New game</button></div>
+    <div id="chess"></div><div style="margin-top:8px;color:#4a7ea0;font-size:12px">You play white. Pawns promote to queens. No castling or en passant.</div>
 </section>
 
 <script src="../../js/app-base.js"></script>
@@ -161,6 +177,66 @@
     let t0 = null; cv.addEventListener("pointerdown", e => { t0 = { x: e.clientX, y: e.clientY }; });
     cv.addEventListener("pointerup", e => { if (!t0 || dead) return; const dx = e.clientX - t0.x, dy = e.clientY - t0.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; if (paused) pause(false); Math.abs(dx) > Math.abs(dy) ? turn(Math.sign(dx), 0) : turn(0, Math.sign(dy)); });
     document.getElementById("k-new").onclick = kReset; kDraw();
+})();
+</script>
+<script>
+// ---------- 2048
+(() => {
+    const el = document.getElementById("g48"), COL = { 0: "rgba(255,255,255,.35)", 2: "#eaf8ff", 4: "#cdeeff", 8: "#ffd6a0", 16: "#ffb673", 32: "#ff9a6b", 64: "#ff7a5a", 128: "#ffe27a", 256: "#ffd84a", 512: "#ffcc22", 1024: "#9be26a", 2048: "#4fd0ff" };
+    let b, score, best = +localStorage.getItem("aero2048BestV1") || 0, over;
+    const $ = id => document.getElementById(id);
+    function add() { const e = []; b.forEach((v, i) => { if (!v) e.push(i); }); if (e.length) b[e[Math.floor(Math.random() * e.length)]] = Math.random() < .9 ? 2 : 4; }
+    function reset() { b = Array(16).fill(0); score = 0; over = false; add(); add(); draw(); }
+    function draw() { el.replaceChildren(); b.forEach(v => { const t = document.createElement("div"); t.className = "t48"; t.textContent = v || ""; t.style.background = COL[v] || "#2aa8ff"; if (v > 4) t.style.color = "#fff"; if (v > 1000) t.style.fontSize = "22px"; el.appendChild(t); }); $("q-score").textContent = score; $("q-best").textContent = best; $("q-msg").textContent = over ? "No more moves. Press New game." : b.includes(2048) ? "You made 2048!" : ""; }
+    function line(a) { const n = a.filter(Boolean), out = []; for (let i = 0; i < n.length; i++) { if (n[i] === n[i + 1]) { out.push(n[i] * 2); score += n[i] * 2; i++; } else out.push(n[i]); } while (out.length < 4) out.push(0); return out; }
+    function move(d) {
+        if (over) return; const before = b.join();
+        for (let k = 0; k < 4; k++) { const idx = [0, 1, 2, 3].map(j => d === 0 ? k * 4 + j : d === 1 ? k * 4 + 3 - j : d === 2 ? j * 4 + k : (3 - j) * 4 + k); const r = line(idx.map(i => b[i])); idx.forEach((i, j) => b[i] = r[j]); }
+        if (b.join() === before) return; add(); if (score > best) { best = score; localStorage.setItem("aero2048BestV1", best); }
+        over = !b.includes(0) && ![0, 1, 2, 3].some(d2 => { const c = b.slice(), sc = score; let moved = false; for (let k = 0; k < 4; k++) { const idx = [0, 1, 2, 3].map(j => d2 === 0 ? k * 4 + j : d2 === 1 ? k * 4 + 3 - j : d2 === 2 ? j * 4 + k : (3 - j) * 4 + k); const r = line(idx.map(i => c[i])); if (r.join() !== idx.map(i => c[i]).join()) moved = true; } score = sc; return moved; });
+        parent.aeroSound?.play?.("pop"); draw();
+    }
+    addEventListener("keydown", e => { if (!$("g48-s").classList.contains("on")) return; const m = { arrowleft: 0, a: 0, arrowright: 1, d: 1, arrowup: 2, w: 2, arrowdown: 3, s: 3 }[e.key.toLowerCase()]; if (m !== undefined) { e.preventDefault(); move(m); } });
+    let t0 = null; el.addEventListener("pointerdown", e => { t0 = { x: e.clientX, y: e.clientY }; }); el.addEventListener("pointerup", e => { if (!t0) return; const dx = e.clientX - t0.x, dy = e.clientY - t0.y; t0 = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; move(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 1) : (dy < 0 ? 2 : 3)); });
+    $("q-new").onclick = reset; reset();
+})();
+
+// ---------- Chess (compact: you are white, simple AI as black)
+(() => {
+    const G = { P: "♙", N: "♘", B: "♗", R: "♖", Q: "♕", K: "♔", p: "♟", n: "♞", b: "♝", r: "♜", q: "♛", k: "♚" }, VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+    const start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+    const $ = id => document.getElementById(id), boardEl = $("chess");
+    let bd, turn, sel, moves, last, done;
+    const isW = c => c && c === c.toUpperCase(), side = c => !c ? null : isW(c) ? "w" : "b";
+    function load() { bd = []; start.split("/").forEach(r => { for (const ch of r) { if (/\d/.test(ch)) for (let i = 0; i < +ch; i++) bd.push(null); else bd.push(ch); } }); }
+    const DIRS = { n: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
+    function pseudo(B, i) {
+        const c = B[i]; if (!c) return []; const t = c.toLowerCase(), me = side(c), x = i % 8, y = i >> 3, out = [];
+        const tryAdd = (nx, ny, mode) => { if (nx < 0 || ny < 0 || nx > 7 || ny > 7) return false; const j = ny * 8 + nx, o = B[j]; if (mode === "cap" ? (o && side(o) !== me) : mode === "move" ? !o : (!o || side(o) !== me)) { out.push(j); } return !o; };
+        if (t === "p") { const d = me === "w" ? -1 : 1, home = me === "w" ? 6 : 1; if (tryAdd(x, y + d, "move") && y === home) tryAdd(x, y + 2 * d, "move"); tryAdd(x - 1, y + d, "cap"); tryAdd(x + 1, y + d, "cap"); }
+        else if (t === "n") DIRS.n.forEach(([a, b]) => tryAdd(x + a, y + b));
+        else if (t === "k") for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (a || b) tryAdd(x + a, y + b);
+        else { const dirs = t === "b" ? DIRS.b : t === "r" ? DIRS.r : DIRS.b.concat(DIRS.r); dirs.forEach(([a, b]) => { let nx = x + a, ny = y + b; while (nx >= 0 && ny >= 0 && nx < 8 && ny < 8) { const o = B[ny * 8 + nx]; if (o && side(o) === me) break; out.push(ny * 8 + nx); if (o) break; nx += a; ny += b; } }); }
+        return out;
+    }
+    function attacked(B, sq, by) { for (let i = 0; i < 64; i++) { const c = B[i]; if (c && side(c) === by) { const t = c.toLowerCase(); if (t === "p") { const d = by === "w" ? -1 : 1, x = i % 8, y = i >> 3; if (y + d === sq >> 3 && Math.abs(x - (sq % 8)) === 1) return true; } else if (pseudo(B, i).includes(sq)) return true; } } return false; }
+    function inCheck(B, s) { const k = B.indexOf(s === "w" ? "K" : "k"); return k >= 0 && attacked(B, k, s === "w" ? "b" : "w"); }
+    function apply(B, f, t) { const n = B.slice(); let c = n[f]; if (c === "P" && t < 8) c = "Q"; if (c === "p" && t >= 56) c = "q"; n[t] = c; n[f] = null; return n; }
+    function legal(B, s) { const out = []; for (let i = 0; i < 64; i++) if (B[i] && side(B[i]) === s) pseudo(B, i).forEach(t => { if (!inCheck(apply(B, i, t), s)) out.push([i, t]); }); return out; }
+    function score(B) { let v = 0; for (let i = 0; i < 64; i++) { const c = B[i]; if (!c) continue; const t = c.toLowerCase(), x = i % 8, y = i >> 3, cen = 3 - Math.max(Math.abs(x - 3.5) - .5, Math.abs(y - 3.5) - .5); const bonus = (t === "p" ? (isW(c) ? 7 - y : y) * 4 : t === "k" ? 0 : cen * 4); v += (isW(c) ? 1 : -1) * (VAL[t] + bonus); } return v; }
+    function search(B, depth, a, b, s) { const ms = legal(B, s); if (!ms.length) return inCheck(B, s) ? (s === "w" ? -99999 - depth : 99999 + depth) : 0; if (!depth) return score(B); let best = s === "w" ? -Infinity : Infinity;
+        ms.sort((m, n) => (B[n[1]] ? VAL[B[n[1]].toLowerCase()] : 0) - (B[m[1]] ? VAL[B[m[1]].toLowerCase()] : 0));
+        for (const [f, t] of ms) { const v = search(apply(B, f, t), depth - 1, a, b, s === "w" ? "b" : "w"); if (s === "w") { best = Math.max(best, v); a = Math.max(a, v); } else { best = Math.min(best, v); b = Math.min(b, v); } if (b <= a) break; } return best; }
+    function ai() { const ms = legal(bd, "b"); if (!ms.length) return end(); let best = null, bv = Infinity; ms.sort(() => Math.random() - .5); for (const [f, t] of ms) { const v = search(apply(bd, f, t), 2, -Infinity, Infinity, "w"); if (v < bv) { bv = v; best = [f, t]; } } bd = apply(bd, best[0], best[1]); last = best; turn = "w"; draw(); end(); }
+    function end() { const ms = legal(bd, turn); if (ms.length) { $("c-status").textContent = (turn === "w" ? "Your move (white)" : "Thinking...") + (inCheck(bd, turn) ? " - check!" : ""); return; } done = true; $("c-status").textContent = inCheck(bd, turn) ? (turn === "w" ? "Checkmate. Black wins." : "Checkmate! You win.") : "Stalemate. Draw."; }
+    function draw() { boardEl.replaceChildren(); for (let i = 0; i < 64; i++) { const d = document.createElement("div"); d.className = "sq " + (((i % 8) + (i >> 3)) % 2 ? "d" : "l") + (sel === i ? " sel" : "") + (moves?.includes(i) ? " mv" : "") + (last && last.includes(i) ? " last" : ""); d.textContent = bd[i] ? G[bd[i]] : ""; d.onclick = () => click(i); boardEl.appendChild(d); } }
+    function click(i) {
+        if (done || turn !== "w") return;
+        if (sel != null && moves.includes(i)) { bd = apply(bd, sel, i); last = [sel, i]; sel = null; moves = null; turn = "b"; draw(); end(); if (!done) setTimeout(ai, 120); return; }
+        if (bd[i] && side(bd[i]) === "w") { sel = i; moves = legal(bd, "w").filter(m => m[0] === i).map(m => m[1]); } else { sel = null; moves = null; } draw();
+    }
+    function reset() { load(); turn = "w"; sel = moves = last = null; done = false; $("c-status").textContent = "Your move (white)"; draw(); }
+    $("c-new").onclick = reset; reset();
 })();
 </script>
 </body>

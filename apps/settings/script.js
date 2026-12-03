@@ -1162,3 +1162,9 @@ document.getElementById("lock-clear").addEventListener("click", () => {
     updateEffectControls();
 
 });
+
+
+// v2.6: sync link, hotkey editor, user switching
+document.getElementById("sync-copy")?.addEventListener("click", () => window.parent.aeroSync?.copy());
+document.getElementById("keys-open")?.addEventListener("click", () => window.parent.aeroKeys?.open());
+document.getElementById("user-switch")?.addEventListener("click", () => window.parent.aeroSystem?.lock?.());

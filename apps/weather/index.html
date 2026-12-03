@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Weather</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px "Segoe UI",sans-serif;color:#fff;background:linear-gradient(180deg,#2a8fd8,#0b4c86)}
+body{display:flex;flex-direction:column;overflow:auto}
+.btn{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.6);color:#fff;font:inherit;background:rgba(255,255,255,.2);cursor:pointer}
+form{display:flex;gap:6px;padding:12px}form input{flex:1;min-width:0;padding:7px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.9);font:inherit;color:#123f5c}
+.now{text-align:center;padding:10px}.big{font:200 72px "Segoe UI",sans-serif;line-height:1}.ico{font-size:64px}.place{font-size:18px}.sub{opacity:.85}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px}
+.d{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:10px 4px;text-align:center;backdrop-filter:blur(4px)}.d .i{font-size:30px}.d b{display:block}.d small{opacity:.8}
+.msg{padding:20px;text-align:center;line-height:1.7;opacity:.95}.foot{padding:8px 14px;font-size:11px;opacity:.7;text-align:center;margin-top:auto}
+</style></head><body>
+<form id="f"><input id="c" placeholder="City, for example Lisbon" autocomplete="off" aria-label="City"><button class="btn">Show</button></form>
+<div id="out"><div class="msg">Weather is opt-in. Type a city and press Show.<br>Only the city name is sent, to open-meteo.com. It is remembered on this device only.</div></div>
+<div class="foot">Data from open-meteo.com</div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const KEY = "aeroWeatherAppV1", $ = id => document.getElementById(id);
+  const icon = c => c === 0 ? "☀️" : c <= 2 ? "🌤️" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 57 ? "🌦️" : c <= 67 ? "🌧️" : c <= 77 ? "❄️" : c <= 82 ? "🌧️" : c <= 86 ? "🌨️" : "⛈️";
+  const text = c => c === 0 ? "Clear" : c <= 2 ? "Mostly sunny" : c === 3 ? "Cloudy" : c <= 48 ? "Fog" : c <= 57 ? "Drizzle" : c <= 67 ? "Rain" : c <= 77 ? "Snow" : c <= 82 ? "Showers" : c <= 86 ? "Snow showers" : "Thunderstorm";
+  async function show(city) {
+    const out = $("out"); out.innerHTML = '<div class="msg">Looking up ' + city.replace(/[<>&]/g, "") + "...</div>";
+    try {
+      const g = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(city))).json(); const p = g.results?.[0];
+      if (!p) { out.innerHTML = '<div class="msg">No place found with that name.</div>'; return; }
+      const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto`)).json();
+      try { localStorage.setItem(KEY, city); } catch {}
+      const n = w.current; out.replaceChildren();
+      const now = document.createElement("div"); now.className = "now"; now.innerHTML = '<div class="ico"></div><div class="big"></div><div class="place"></div><div class="sub"></div>';
+      now.children[0].textContent = icon(n.weather_code); now.children[1].textContent = Math.round(n.temperature_2m) + "°"; now.children[2].textContent = p.name + (p.country ? ", " + p.country : ""); now.children[3].textContent = text(n.weather_code) + " · wind " + Math.round(n.wind_speed_10m) + " km/h"; out.appendChild(now);
+      const days = document.createElement("div"); days.className = "days";
+      w.daily.time.forEach((t, i) => { const d = document.createElement("div"); d.className = "d"; d.innerHTML = "<b></b><div class='i'></div><span></span><small></small>"; d.children[0].textContent = new Date(t + "T12:00").toLocaleDateString(undefined, { weekday: "short" }); d.children[1].textContent = icon(w.daily.weather_code[i]); d.children[2].textContent = Math.round(w.daily.temperature_2m_max[i]) + "°"; d.children[3].textContent = " " + Math.round(w.daily.temperature_2m_min[i]) + "°"; days.appendChild(d); });
+      out.appendChild(days);
+    } catch { out.innerHTML = '<div class="msg">Could not reach the weather service. Check your connection and try again.</div>'; }
+  }
+  $("f").onsubmit = e => { e.preventDefault(); const c = $("c").value.trim(); if (c) show(c); };
+  const saved = localStorage.getItem(KEY); if (saved) { $("c").value = saved; show(saved); }
+})();
+</script></body></html>

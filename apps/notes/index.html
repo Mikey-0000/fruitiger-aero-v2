@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Notebook</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px "Segoe UI",sans-serif;color:#123f5c;background:#fff}
+body{display:grid;grid-template-columns:150px 200px 1fr}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.go{background:linear-gradient(#efffd0,#a9e56a 48%,#5cb52b 50%,#b8f07e)}
+.col{display:flex;flex-direction:column;min-height:0;border-right:1px solid #9cc4dc}.f{background:#d8ecf8}.n{background:#eef7fc}
+.col h4{margin:0;padding:8px 10px;font:600 12px "Segoe UI",sans-serif;color:#4a7ea0;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.col ul{flex:1;overflow:auto;margin:0;padding:0 6px;list-style:none}.col li{padding:7px 8px;border-radius:8px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.col li:hover{background:#fff}.col li.on{background:linear-gradient(#eaf8ff,#b5ddf4)}
+.col li small{display:block;color:#7a9cb3;font-size:11px}
+.n input{margin:0 6px 6px;padding:5px 10px;border-radius:14px;border:1px solid #6aa5c9;font:inherit}
+.ed{display:flex;flex-direction:column;min-width:0;background:linear-gradient(#fffef2,#fffbe0)}
+.ed input{border:0;border-bottom:1px solid #e3dca0;padding:12px 16px;font:300 24px "Segoe UI",sans-serif;background:transparent;color:#4b4010}.ed textarea{flex:1;border:0;padding:12px 16px;font:15px/1.6 "Segoe UI",sans-serif;background:transparent;resize:none;color:#3a3410;outline:none}
+.ed .bar{display:flex;gap:6px;padding:6px 12px;border-top:1px solid #e3dca0;color:#8a7d30;font-size:12px;align-items:center}.ed .bar span{flex:1}
+.none{padding:30px;text-align:center;color:#8a7d30;font-style:italic}
+</style></head><body>
+<div class="col f"><h4>Folders <button class="btn" id="nf" title="New folder">＋</button></h4><ul id="fl"></ul></div>
+<div class="col n"><h4>Notes <button class="btn go" id="nn" title="New note">＋</button></h4><input id="q" placeholder="Search all notes" aria-label="Search notes"><ul id="nl"></ul></div>
+<div class="ed" id="ed"></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const KEY = "aeroNotebookV1", $ = id => document.getElementById(id);
+  let db = null; try { db = JSON.parse(localStorage.getItem(KEY) || "null"); } catch {}
+  if (!db || !Array.isArray(db.notes)) db = { folders: [{ id: "f1", name: "Personal" }, { id: "f2", name: "Ideas" }], notes: [{ id: 1, folder: "f1", title: "Welcome", body: "Notebook keeps your notes in folders.\nUse the search box to look through every folder at once.", t: Date.now() }] };
+  let fold = db.folders[0]?.id ?? "all", cur = db.notes[0]?.id ?? null, q = "";
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+  const ask = (t, v) => { try { return parent.aeroAsk(t, v || ""); } catch { return Promise.resolve(prompt(t, v || "")); } };
+  function drawF() {
+    const ul = $("fl"); ul.replaceChildren();
+    [{ id: "all", name: "All notes" }, ...db.folders].forEach(f => { const li = document.createElement("li"); if (f.id === fold) li.className = "on"; li.textContent = (f.id === "all" ? "🗒 " : "📁 ") + f.name; li.onclick = () => { fold = f.id; q = ""; $("q").value = ""; drawF(); drawN(); };
+      if (f.id !== "all") li.oncontextmenu = async e => { e.preventDefault(); const n = await ask("Rename folder (empty = delete, notes move to All)", f.name); if (n === null) return; if (!n.trim()) { db.notes.forEach(x => { if (x.folder === f.id) x.folder = db.folders.find(z => z.id !== f.id)?.id || "f0"; }); db.folders = db.folders.filter(z => z.id !== f.id); fold = "all"; } else f.name = n.trim().slice(0, 30); save(); drawF(); drawN(); };
+      ul.appendChild(li); });
+  }
+  function visible() { return db.notes.filter(n => (fold === "all" || n.folder === fold) && (!q || (n.title + n.body).toLowerCase().includes(q))).sort((a, b) => b.t - a.t); }
+  function drawN() {
+    const ul = $("nl"); ul.replaceChildren(); const v = visible();
+    v.forEach(n => { const li = document.createElement("li"); if (n.id === cur) li.className = "on"; li.innerHTML = "<div></div><small></small>"; li.children[0].textContent = n.title || "Untitled"; li.children[1].textContent = (n.body || "").split("\n")[0].slice(0, 40); li.onclick = () => { cur = n.id; drawN(); drawE(); }; ul.appendChild(li); });
+    if (!v.length) ul.innerHTML = '<li style="cursor:default;color:#7a9cb3;font-style:italic">No notes here.</li>';
+    if (!v.some(n => n.id === cur)) { cur = v[0]?.id ?? null; drawE(); }
+  }
+  function drawE() {
+    const n = db.notes.find(x => x.id === cur), ed = $("ed");
+    if (!n) { ed.innerHTML = '<div class="none">Select a note or press ＋ to start one.</div>'; return; }
+    ed.innerHTML = '<input id="tt" placeholder="Title" maxlength="80"><textarea id="bd" placeholder="Start typing"></textarea><div class="bar"><span id="st"></span><button class="btn" id="mv">Move</button><button class="btn" id="dl">Delete</button></div>';
+    $("tt").value = n.title; $("bd").value = n.body; const stat = () => { $("st").textContent = ($("bd").value.trim().split(/\s+/).filter(Boolean).length) + " words · " + (db.folders.find(f => f.id === n.folder)?.name || "") ; }; stat();
+    const upd = () => { n.title = $("tt").value; n.body = $("bd").value; n.t = Date.now(); save(); stat(); const li = $("nl").querySelector("li.on"); if (li) { li.children[0].textContent = n.title || "Untitled"; li.children[1].textContent = n.body.split("\n")[0].slice(0, 40); } };
+    $("tt").oninput = upd; $("bd").oninput = upd;
+    $("dl").onclick = () => { db.notes = db.notes.filter(x => x.id !== n.id); save(); cur = null; drawN(); };
+    $("mv").onclick = async () => { const name = await ask("Move to folder (type its name)", db.folders.find(f => f.id === n.folder)?.name || ""); const f = db.folders.find(x => x.name.toLowerCase() === (name || "").trim().toLowerCase()); if (f) { n.folder = f.id; save(); drawN(); drawE(); } };
+  }
+  $("nf").onclick = async () => { const n = await ask("Folder name", "New folder"); if (!n || !n.trim()) return; const f = { id: "f" + Date.now(), name: n.trim().slice(0, 30) }; db.folders.push(f); fold = f.id; save(); drawF(); drawN(); };
+  $("nn").onclick = () => { const f = fold === "all" ? db.folders[0]?.id : fold; if (!f) return; const n = { id: Date.now(), folder: f, title: "", body: "", t: Date.now() }; db.notes.push(n); cur = n.id; save(); drawN(); drawE(); $("tt")?.focus(); };
+  $("q").oninput = () => { q = $("q").value.toLowerCase(); drawN(); };
+  drawF(); drawN(); drawE();
+})();
+</script></body></html>

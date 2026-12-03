@@ -119,3 +119,32 @@ The lock password is a convenience lock for the toy desktop, not real security.
 - **Language packs**: English, Espanol, Francais, Deutsch (Settings > Accessibility, Language & Backup)
 - **Install AERO OS** button with an offline-saving progress dialog, and **Performance mode** (automatic on slow devices)
 - **Smoke test**: `python tests/smoke.py` boots the site, opens every app and checks for errors; a GitHub Action runs it on every push
+
+## v2.6 - Apps, accounts and reach
+
+**New apps**
+- **Aero Tube**: paste a YouTube link, playlist link or video ID; plays in the official YouTube player (privacy-enhanced host). Queue, Watch later, saved playlists, a floating mini player and a playing glow on the taskbar and Start orb. Videos whose owners block embedding show a link to open them on YouTube. There is no search (that needs an API key).
+- **Aero Radio**: glass tuner with five built-in internet stations plus your own stream URLs.
+- **Calendar**: month view and events; reminders ring through the notification centre.
+- **Contacts**: address book; Mail suggests these addresses and Contacts can start an email.
+- **Notebook**: folders, notes and search across all folders.
+- **Viewer**: open or drop a PDF or picture (zoom, rotate); files are not uploaded anywhere.
+- **Weather**: opt-in city forecast (5 days) from open-meteo.
+- **Games**: 2048 and Chess (you are white; simple AI; no castling or en passant; auto-queen).
+- **Aero Net**: history page (`aero://history`, the clock button), and real websites in a frame (`https://...` or `example.com`). Many sites refuse to be framed, so a "open in new tab" note is always shown.
+
+**OS feel**
+- **Widgets board**: `Ctrl+Alt+W` (weather, coming up, to-do, sticky notes).
+- **Snap layouts**: hover a window's Maximise button (halves, thirds, main+side, quarters).
+- **Window switcher**: `Ctrl+Alt+Tab` with cards for each open window (browsers cannot capture the real Alt+Tab, and the cards show the app icon and title, not a live picture).
+- **Volume mixer**: speaker icon in the tray (system sounds, Media Player, Tube, Radio).
+- **Right-click menus** in Explorer, Notepad and Paint.
+- **User accounts**: lock the screen and pick or add a user; each has separate files, wallpaper and settings (stored in the same browser under a per-user key prefix). Right-click a user chip to delete it.
+
+**Reach and quality**
+- **Sync link**: Settings > Accessibility and backup > Copy sync link (or Run: `sync`). Settings, notes, calendar and similar data travel inside the link; open it elsewhere to copy the desktop. Files are not included (use Backup). No QR code (it would need an encoder library).
+- **Hotkey editor**: Settings, or Run: `hotkeys`. Remap Run, Screenshot, Flip 3D, Show desktop, Task Manager, shortcut sheet, widgets, switcher, lock, sticky note and mixer.
+- **Tests**: `tests/smoke.py` now covers the new apps, mixer, widgets, snapping, switcher, hotkeys, context menus, mail replies, reminders, games, Aero Net, drag-and-drop upload, theme editor, sync and profiles.
+- Shell shortcuts now also work while an app window has keyboard focus.
+
+Not testable from the build environment: real YouTube playback and radio streams (network is blocked there).

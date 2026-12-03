@@ -32,7 +32,14 @@
         { id: "todo", title: "To-Do", icon: "✅", src: "apps/todo/index.html", w: 460, h: 520, aliases: ["tasks list", "checklist"] },
         { id: "recorder", title: "Sound Recorder", icon: "🎙️", src: "apps/recorder/index.html", w: 440, h: 520, aliases: ["record", "voice", "mic"] },
         { id: "chat", title: "Bloop Helper", icon: "🫧", src: "apps/chat/index.html", w: 420, h: 540, aliases: ["help", "bloop", "assistant"] },
-        { id: "clock", title: "Clock", icon: "⏰", src: "apps/clock/index.html", w: 560, h: 480, aliases: ["alarm", "alarms", "stopwatch"] }
+        { id: "clock", title: "Clock", icon: "⏰", src: "apps/clock/index.html", w: 560, h: 480, aliases: ["alarm", "alarms", "stopwatch"] },
+        { id: "tube", title: "Aero Tube", icon: "▶️", src: "apps/tube/index.html", w: 900, h: 560, aliases: ["youtube", "video", "videos"] },
+        { id: "radio", title: "Aero Radio", icon: "📻", src: "apps/radio/index.html", w: 420, h: 560, aliases: ["fm", "stations"] },
+        { id: "calendar", title: "Calendar", icon: "📅", src: "apps/calendar/index.html", w: 780, h: 520, aliases: ["events", "agenda", "cal"] },
+        { id: "contacts", title: "Contacts", icon: "👤", src: "apps/contacts/index.html", w: 640, h: 440, aliases: ["people", "addressbook"] },
+        { id: "notes", title: "Notebook", icon: "📓", src: "apps/notes/index.html", w: 760, h: 500, aliases: ["notebook", "note"] },
+        { id: "viewer", title: "Viewer", icon: "📄", src: "apps/viewer/index.html", w: 760, h: 540, aliases: ["pdf", "image", "view"] },
+        { id: "weather", title: "Weather", icon: "⛅", src: "apps/weather/index.html", w: 520, h: 520, aliases: ["forecast", "wx"] }
     ];
 
     const extra = {};
@@ -355,6 +362,27 @@
         }
 
     }
+
+    function checkEvents() {
+
+        try {
+            const events = JSON.parse(localStorage.getItem("aeroEventsV1") || "[]") || [];
+            let evChanged = false;
+            events.forEach(ev => {
+                if (ev.done || !ev.time || ev.remind < 0) return;
+                const at = new Date(`${ev.date}T${ev.time}`).getTime() - (ev.remind || 0) * 60000;
+                if (Date.now() >= at && Date.now() - at < 120000) {
+                    window.aeroNotify?.(`📅 ${ev.title}`, `${ev.time} today.`);
+                    window.aeroSound?.play?.("chime");
+                    ev.done = true; evChanged = true;
+                }
+            });
+            if (evChanged) localStorage.setItem("aeroEventsV1", JSON.stringify(events));
+        } catch { /* ignore */ }
+
+    }
+
+    setInterval(checkEvents, 1000);
 
     setInterval(checkAlarms, 1000);
 
