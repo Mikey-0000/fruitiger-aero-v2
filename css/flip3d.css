@@ -443,3 +443,7 @@
     }
 
 }
+
+/* v2.6.3: pointer tilt needs a quick response; the heading stays above the stack */
+#desktop.flip3d-active .app-window.flip3d-live { transition: transform 140ms ease-out, opacity 300ms ease !important; }
+.flip3d-heading { z-index: 3000; pointer-events: none; }

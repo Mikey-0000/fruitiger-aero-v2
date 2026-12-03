@@ -30,6 +30,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let openApps = [];
 
+    // Pointer parallax: the whole stack leans toward the mouse
+    let pointerYaw = 0;
+    let pointerPitch = 0;
+    let tiltFrame = 0;
+
     let selectedIndex = 0;
 
     let isActive = false;
@@ -257,9 +262,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             /* Window rotation */
 
-            const rotationY = isSelected ? -18 : -35;
+            const rotationY = (isSelected ? -18 : -35) + pointerYaw * (isSelected ? 1 : 0.6);
 
-            const rotationX = 4;
+            const rotationX = 4 + pointerPitch;
 
 
             /* Fit windows inside the desktop */
@@ -371,6 +376,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (isActive) return;
 
+        document.querySelectorAll(".tray-flyout, .x-panel, #snap-flyout, #x-switcher").forEach(el => { el.hidden = true; });
+
         openApps = getOpenApplications();
 
         if (openApps.length === 0) {
@@ -460,6 +467,9 @@ document.addEventListener("DOMContentLoaded", () => {
        ==================================== */
 
     function closeFlip3D(restoreFocus = true) {
+
+        pointerYaw = 0;
+        pointerPitch = 0;
 
         if (!isActive) return;
 
@@ -829,6 +839,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
+
+    /* ====================================
+       POINTER TILT
+       ==================================== */
+
+    document.addEventListener("pointermove", event => {
+
+        if (!isActive) return;
+
+        const nx = event.clientX / window.innerWidth * 2 - 1;
+        const ny = event.clientY / window.innerHeight * 2 - 1;
+
+        pointerYaw = nx * 14;
+        pointerPitch = -ny * 7;
+
+        cancelAnimationFrame(tiltFrame);
+
+        tiltFrame = requestAnimationFrame(updateWindows);
+
+    });
 
     /* ====================================
        MOUSE WHEEL NAVIGATION
