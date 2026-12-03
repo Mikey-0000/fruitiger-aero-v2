@@ -1,0 +1,362 @@
+/* ========================================
+   AERO OS - "REAL OS" LAYER (v2.3)
+   ======================================== */
+
+/* ---------- Snapping ---------- */
+
+#snap-preview {
+    position: absolute;
+    z-index: 800;
+    pointer-events: none;
+    opacity: 0;
+    border-radius: 14px;
+    background: linear-gradient(160deg, rgba(190, 235, 255, 0.45), rgba(100, 195, 245, 0.22));
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 40px rgba(110, 215, 255, 0.7), inset 0 0 40px rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: opacity 0.18s ease, left 0.2s var(--spring, ease), top 0.2s var(--spring, ease), width 0.2s var(--spring, ease), height 0.2s var(--spring, ease);
+}
+
+#snap-preview.show { opacity: 1; }
+
+.app-window.snap-left,
+.app-window.snap-right {
+    top: 0 !important;
+    width: 50% !important;
+    height: calc(100% - var(--taskbar-height)) !important;
+    max-width: none !important;
+    max-height: none !important;
+    border-radius: 0;
+    transition: left 0.25s var(--spring, ease), width 0.25s var(--spring, ease);
+}
+
+.app-window.snap-left { left: 0 !important; }
+.app-window.snap-right { left: 50% !important; }
+
+.window-titlebar { touch-action: none; }
+
+/* ---------- Sun-aware soft shadows ---------- */
+
+.app-window {
+    box-shadow:
+        0 0 0 1px rgba(10, 50, 85, 0.55),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+        inset 0 1px 3px #fff,
+        var(--sun-shadow-x, 0px) 18px 44px rgba(0, 25, 60, var(--sun-shadow-a, 0.38));
+}
+
+.aero-flare { transition: opacity 1.2s ease; }
+.aero-flare.is-night { opacity: 0 !important; }
+
+/* ---------- Jump lists ---------- */
+
+#jump-list {
+    position: fixed;
+    z-index: 100001;
+    width: 260px;
+    padding: 6px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(205, 232, 250, 0.8));
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 14px 36px rgba(0, 40, 90, 0.45), inset 0 1px 0 #fff;
+    backdrop-filter: blur(16px) saturate(1.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    transform-origin: 50% 100%;
+    animation: jlPop 0.26s var(--spring, ease) both;
+}
+
+#jump-list[hidden] { display: none; }
+
+@keyframes jlPop { from { opacity: 0; transform: translateY(12px) scale(0.92); } }
+
+.jl-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 8px 8px;
+    color: #123f5c;
+    font: 14px "Segoe UI", sans-serif;
+}
+
+.jl-label {
+    padding: 8px 10px 3px;
+    color: #4a7ea0;
+    font: 600 11px "Segoe UI", sans-serif;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-top: 1px solid rgba(70, 130, 175, 0.25);
+}
+
+.jl-row { display: flex; align-items: center; }
+
+.jl-item {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    text-align: left;
+    color: #12304a;
+    font: 13px "Segoe UI", sans-serif;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.jl-item.task { width: 100%; display: block; }
+
+.jl-item:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(160, 215, 250, 0.75));
+    border-color: rgba(90, 160, 220, 0.6);
+}
+
+.jl-pin {
+    padding: 4px 6px;
+    font-size: 13px;
+    opacity: 0;
+    filter: grayscale(1);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.jl-row:hover .jl-pin { opacity: 0.7; }
+.jl-pin.on { opacity: 1; filter: none; }
+
+.jl-empty { padding: 8px 10px; color: #5f86a0; font: italic 12px "Segoe UI", sans-serif; }
+
+/* ---------- Lock screen ---------- */
+
+.lock-clock {
+    position: absolute;
+    left: 6vw;
+    bottom: 12vh;
+    z-index: 2;
+    color: #fff;
+    text-shadow: 0 2px 18px rgba(0, 60, 120, 0.6);
+    pointer-events: none;
+}
+
+.lc-time { font: 200 clamp(64px, 12vw, 150px)/1 "Segoe UI", sans-serif; letter-spacing: -2px; }
+.lc-date { margin-top: 6px; font: 300 clamp(18px, 2.4vw, 30px) "Segoe UI", sans-serif; letter-spacing: 2px; }
+
+#lock-password {
+    display: block;
+    width: 100%;
+    margin: 4px 0 10px;
+    padding: 11px 18px;
+    color: #fff;
+    text-align: center;
+    font: 16px "Segoe UI", sans-serif;
+    letter-spacing: 3px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.1));
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: inset 0 2px 8px rgba(0, 50, 110, 0.35), 0 0 18px rgba(130, 220, 255, 0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+#lock-password[hidden] { display: none; }
+
+#lock-password::placeholder { color: rgba(255, 255, 255, 0.7); letter-spacing: 1px; }
+
+#lock-password:focus { outline: none; box-shadow: inset 0 2px 8px rgba(0, 50, 110, 0.35), 0 0 0 3px rgba(150, 230, 255, 0.6), 0 0 26px rgba(130, 220, 255, 0.6); }
+
+#lock-password.wrong { animation: lockShake 0.45s; border-color: #ff9a9a; }
+
+@keyframes lockShake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+
+.lock-note { margin: 0 0 8px; color: #ffd0d0; font-size: 13px; }
+
+/* ---------- Live thumbnails ---------- */
+
+#aero-thumb { width: 250px; }
+
+.thumb-window.has-live { background: #fff; }
+
+.thumb-window.has-live .tw-bar,
+.thumb-window.has-live .tw-icon,
+.thumb-window.has-live .tw-lines { display: none; }
+
+.thumb-live {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+    background: #fff;
+}
+
+/* ---------- Boot screen follows the time of day ---------- */
+
+html[data-tod="dawn"] #boot-screen { background: radial-gradient(ellipse at 50% 45%, #6b4b73, #2c2347 50%, #0e0a1c 90%); }
+html[data-tod="morning"] #boot-screen,
+html[data-tod="day"] #boot-screen { background: radial-gradient(ellipse at 50% 45%, #2f8ac0, #124f7d 50%, #062033 90%); }
+html[data-tod="golden"] #boot-screen { background: radial-gradient(ellipse at 50% 45%, #c9743f, #6e3a3d 50%, #20121f 90%); }
+html[data-tod="dusk"] #boot-screen { background: radial-gradient(ellipse at 50% 45%, #7a4d8c, #382a63 50%, #110c26 90%); }
+html[data-tod="night"] #boot-screen { background: radial-gradient(ellipse at 50% 45%, #14275a, #0a1233 50%, #02040d 90%); }
+
+html[data-tod="night"] #boot-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
+        radial-gradient(1px 1px at 28% 62%, #cfe3ff, transparent),
+        radial-gradient(1.5px 1.5px at 47% 24%, #fff, transparent),
+        radial-gradient(1px 1px at 63% 74%, #cfe3ff, transparent),
+        radial-gradient(1.5px 1.5px at 78% 16%, #fff, transparent),
+        radial-gradient(1px 1px at 90% 48%, #cfe3ff, transparent),
+        radial-gradient(1px 1px at 8% 82%, #fff, transparent);
+    animation: starTwinkle 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes starTwinkle { from { opacity: 0.45; } to { opacity: 1; } }
+
+/* ---------- Touch + small screens ---------- */
+
+@media (pointer: coarse) {
+    .window-controls button { min-width: 40px; min-height: 34px; }
+    .pinned-app, .taskbar-app, #start-button { min-height: 48px; }
+    #start-menu .sm-left > button { min-height: 54px; }
+    .desktop-icon { min-height: 96px; }
+}
+
+@media (max-width: 700px) {
+    :root { --taskbar-height: 60px; }
+
+    #start-menu { width: calc(100vw - 12px); }
+    #start-menu .sm-body { grid-template-columns: 1fr; }
+    #start-menu .sm-right { display: none; }
+
+    #pinned-apps { gap: 2px; }
+    .taskbar-app span { display: none; }
+    #running-apps, #flip3d-button, #show-desktop { display: none !important; }
+    #pinned-apps { position: static; transform: none; margin: 0 auto; }
+    #pinned-apps .pinned-app { width: 44px; height: 44px; }
+    #taskbar { gap: 6px; padding: 0 8px; }
+    #system-tray #date { display: none; }
+    #system-tray { gap: 4px; }
+    #gadget-sidebar { display: none !important; }
+
+    .app-window { left: 0 !important; top: 0 !important; width: 100% !important; height: calc(100% - var(--taskbar-height)) !important; max-width: none; max-height: none; border-radius: 0; }
+
+    #desktop-menu { min-width: 190px; }
+    #jump-list { width: min(300px, calc(100vw - 16px)); }
+    .lock-clock { left: 20px; bottom: 22vh; }
+}
+
+/* ---------- Weather mood ---------- */
+
+#weather-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 2s ease, background 2s ease;
+}
+
+html[data-weather="cloudy"] #weather-veil { opacity: 1; background: linear-gradient(180deg, rgba(120, 140, 160, 0.32), rgba(160, 180, 195, 0.1)); }
+html[data-weather="fog"] #weather-veil { opacity: 1; background: linear-gradient(180deg, rgba(225, 232, 238, 0.55), rgba(225, 232, 238, 0.35)); }
+html[data-weather="rain"] #weather-veil { opacity: 1; background: linear-gradient(180deg, rgba(70, 95, 125, 0.45), rgba(110, 135, 160, 0.15)); }
+html[data-weather="storm"] #weather-veil { opacity: 1; background: linear-gradient(180deg, rgba(25, 35, 65, 0.65), rgba(60, 75, 105, 0.25)); }
+html[data-weather="snow"] #weather-veil { opacity: 1; background: linear-gradient(180deg, rgba(210, 225, 240, 0.35), rgba(235, 245, 255, 0.12)); }
+
+#weather-veil.flash { animation: lightning 0.9s ease-out; }
+
+@keyframes lightning {
+    0%, 100% { background-color: transparent; }
+    8% { background-color: rgba(255, 255, 255, 0.85); }
+    14% { background-color: transparent; }
+    22% { background-color: rgba(220, 235, 255, 0.6); }
+    40% { background-color: transparent; }
+}
+
+#snow-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+#snow-layer[hidden] { display: none; }
+
+/* ---------- Winter theme ---------- */
+
+html[data-theme="winter"] {
+    --theme-overlay: linear-gradient(180deg, rgba(190, 220, 255, 0.28), rgba(225, 240, 255, 0.14));
+    --accent: #b9dcff;
+}
+
+html[data-theme="winter"] .app-window { border-color: rgba(235, 247, 255, 0.95); }
+html[data-theme="winter"] #taskbar { background-image: linear-gradient(180deg, rgba(225, 240, 255, 0.65), rgba(160, 200, 240, 0.5)); }
+html[data-theme="winter"] .aurora i:nth-child(1) { background: #9fd4ff; }
+html[data-theme="winter"] .aurora i:nth-child(2) { background: #c9f0ff; }
+
+/* ---------- Mascot + Bubble Frenzy ---------- */
+
+#aero-mascot {
+    position: absolute;
+    bottom: -64px;
+    z-index: 700;
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    filter: drop-shadow(0 4px 10px rgba(0, 60, 110, 0.4));
+}
+
+#aero-mascot[hidden] { display: none; }
+
+#aero-mascot.up { animation: bloopPeek 7s ease-in-out forwards; }
+
+#aero-mascot:hover svg { transform: scale(1.1) rotate(-5deg); }
+
+#aero-mascot svg { transition: transform 0.25s var(--spring, ease); display: block; }
+
+#aero-mascot .eyes { animation: blink 4s infinite; transform-origin: 45px 48px; }
+
+@keyframes bloopPeek {
+    0% { transform: translateY(0); }
+    8%, 88% { transform: translateY(-64px); }
+    100% { transform: translateY(0); }
+}
+
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+
+#frenzy-hud {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    z-index: 900;
+    display: flex;
+    gap: 22px;
+    padding: 10px 24px;
+    transform: translateX(-50%);
+    color: #fff;
+    font: 600 18px "Segoe UI", sans-serif;
+    text-shadow: 0 1px 4px rgba(0, 50, 100, 0.6);
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(100, 190, 245, 0.3));
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 8px 26px rgba(0, 50, 110, 0.4), inset 0 1px 0 #fff;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    pointer-events: none;
+}
+
+#frenzy-hud[hidden] { display: none; }
+
+html.rainbow #wallpaper-layer { animation: rainbowHue 3s linear infinite !important; }
+html.rainbow #taskbar { animation: rainbowHue 3s linear infinite; }
+
+@keyframes rainbowHue { to { filter: hue-rotate(360deg); } }

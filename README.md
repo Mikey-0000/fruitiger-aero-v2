@@ -66,3 +66,22 @@ Designed and developed by Mikey0000.
 - Two-column glass Start menu with search and glowing avatar, plus a glass desktop right-click menu
 
 All of the new effects can be toggled in Settings > Themes & Effects.
+
+## v2.3 - Feels like a real OS
+
+- **Window snapping** to the left, right and top edges with a glass outline preview (also Ctrl+Alt+Arrows)
+- **Aero Shake**: grab a window and shake it to minimise the rest; shake again to bring them back
+- **Jump lists**: right-click a taskbar icon for recent Notepad files, Explorer places, Aero Net sites and more, with pinning
+- **Lock screen** (Alt+L, Win+L or Ctrl+Alt+L) with a big clock and an optional password set in Settings
+- **Live taskbar thumbnails**: hover previews are real snapshots of the app, and Flip 3D uses the live windows
+- **Window restore**: open windows come back after a refresh; shutting down clears them
+- **Media Player**: Bars, Bubbles, Ribbons and Tunnel visualisers with a glass now-playing card
+- **Aero Net**: tabs (Ctrl+T, Ctrl+W), bookmarks bar, and new sites: Calculator, To-Do, Pixel Art
+- **Explorer**: breadcrumbs, preview pane, and icon / large icon / list views
+- **Weather**: optional real weather (open-meteo.com) drives clouds, rain, fog, storms with lightning and snow
+- **Winter theme** with falling snow, five new wallpapers, a sun that moves across the sky with matching window shadows, and a boot screen that follows the time of day
+- **Touch and mobile**: pointer-event dragging, edge swipes, small-screen layout
+- **Installable PWA** that works offline after the first visit
+- **Easter eggs**: Bloop the mascot (or type "bloop") opens Bubble Frenzy; the Konami code starts rainbow mode
+
+The lock password is a convenience lock for the toy desktop, not real security.

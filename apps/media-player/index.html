@@ -79,6 +79,13 @@
 
                     <h2>Now Playing</h2>
 
+                    <div class="viz-modes" role="group" aria-label="Visualiser style">
+                        <button data-viz="bars">Bars</button>
+                        <button data-viz="bubbles">Bubbles</button>
+                        <button data-viz="ribbons">Ribbons</button>
+                        <button data-viz="tunnel">Tunnel</button>
+                    </div>
+
                     <button id="fullscreen-button">Full Screen</button>
 
                 </div>
@@ -91,9 +98,13 @@
 
                         <img id="visualiser-cover" alt="Album artwork">
 
-                        <h2 id="visualiser-title">Select a song</h2>
+                        <div>
 
-                        <p id="visualiser-artist"></p>
+                            <h2 id="visualiser-title">Select a song</h2>
+
+                            <p id="visualiser-artist"></p>
+
+                        </div>
 
                     </div>
 
@@ -177,6 +188,7 @@
 
     <audio id="audio-player" preload="metadata"></audio>
 
+    <script src="viz.js"></script>
     <script src="script.js"></script>
 
 </body>

@@ -57,6 +57,27 @@ const websites = [
         icon: "🫧",
         file: "sites/bubblepop/index.html"
     },
+    {
+        title: "Aero Calculator",
+        url: "aero://calculator",
+        description: "A glossy calculator with keyboard support.",
+        icon: "🧮",
+        file: "sites/calculator/index.html"
+    },
+    {
+        title: "Aero To-Do",
+        url: "aero://todo",
+        description: "Keep track of your tasks. Saved in your browser.",
+        icon: "✅",
+        file: "sites/todo/index.html"
+    },
+    {
+        title: "Aero Pixels",
+        url: "aero://pixels",
+        description: "Draw pixel art on a 24 by 24 grid and save it as a PNG.",
+        icon: "🟦",
+        file: "sites/pixel/index.html"
+    },
 ];
 
 // Quick-link tiles on the homepage

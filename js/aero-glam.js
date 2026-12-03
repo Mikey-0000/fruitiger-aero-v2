@@ -551,7 +551,12 @@
             "assets/wallpapers/default.webp",
             "assets/wallpapers/american-aqua.webp",
             "assets/wallpapers/green-grass.webp",
-            "assets/wallpapers/fish-family.webp"
+            "assets/wallpapers/fish-family.webp",
+            "assets/wallpapers/sunset-meadow.webp",
+            "assets/wallpapers/night-bay.webp",
+            "assets/wallpapers/sakura-sky.webp",
+            "assets/wallpapers/winter-glass.webp",
+            "assets/wallpapers/deep-aqua.webp"
         ];
 
         const current = desktop.style.backgroundImage || "";
@@ -716,17 +721,21 @@
 
         const s = settings();
 
+        const wx = root.dataset.weather;
+
+        const wet = wx === "rain" || wx === "storm";
+
         causticsOn = s.caustics !== false;
-        cloudsOn = s.liveClouds === true;
+        cloudsOn = s.liveClouds === true || ["cloudy", "rain", "storm", "fog"].includes(wx);
 
         causticsCanvas.hidden = !causticsOn;
         cloudCanvas.hidden = !cloudsOn;
 
         root.dataset.zoom = s.wallpaperZoom === false ? "off" : "on";
         root.dataset.cursor = s.glassCursor === false ? "off" : "on";
-        root.dataset.rain = s.rain === true ? "on" : "off";
+        root.dataset.rain = s.rain === true || wet ? "on" : "off";
 
-        if (s.rain === true) buildRain();
+        if (s.rain === true || wet) buildRain();
 
         startGlam();
 
@@ -737,6 +746,8 @@
         if (event.key === SETTINGS_KEY) applyAll();
 
     });
+
+    window.addEventListener("aero:weather", applyAll);
 
     applyAll();
 

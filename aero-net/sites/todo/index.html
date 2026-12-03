@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aero To-Do</title>
+<link rel="stylesheet" href="../../../css/controls.css">
+<link rel="stylesheet" href="../shared.css">
+<style>
+    body { overflow: auto; padding: 18px; display: flex; justify-content: center; }
+    main { width: min(560px, 100%); padding: 20px; height: fit-content; }
+    h1 { font-size: 26px; letter-spacing: 3px; margin-bottom: 4px; }
+    #meta { color: var(--ink-soft); margin-bottom: 14px; font-size: 13px; }
+    form { display: flex; gap: 8px; margin-bottom: 14px; }
+    form input[type=text] { flex: 1; padding: 10px 14px; border-radius: 20px; border: 1px solid rgba(20, 90, 130, .45); background: linear-gradient(#fff, #eaf8ff); box-shadow: inset 0 2px 4px rgba(0, 60, 110, .2); font: inherit; color: var(--ink); }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(215,240,252,.8)); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 2px 6px rgba(0, 70, 120, .15); animation: in .3s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes in { from { opacity: 0; transform: translateY(-8px) scale(.96); } }
+    li.done span { text-decoration: line-through; opacity: .55; }
+    li span { flex: 1; overflow-wrap: anywhere; }
+    li button { border: 0; background: transparent; font-size: 18px; color: #c0392b; opacity: .7; }
+    li button:hover { opacity: 1; }
+    .bar { height: 8px; border-radius: 6px; margin-bottom: 14px; background: rgba(0,60,110,.15); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }
+    .bar i { display: block; height: 100%; width: 0; background: linear-gradient(#d6ff9b, #6fc43a); box-shadow: 0 0 10px #9be65b; transition: width .4s; }
+    .empty { text-align: center; color: var(--ink-soft); padding: 20px; font-style: italic; }
+</style>
+</head>
+<body>
+<main class="glass">
+    <h1>TO-DO</h1>
+    <div id="meta"></div>
+    <div class="bar"><i id="fill"></i></div>
+    <form id="form"><input type="text" id="text" placeholder="Add a task..." maxlength="120" autocomplete="off"><button class="btn green">Add</button></form>
+    <ul id="list"></ul>
+</main>
+<script>
+(() => {
+    const KEY = "aeroTodoV1";
+    let items = [];
+    try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { items = []; }
+    if (!Array.isArray(items)) items = [];
+    const list = document.getElementById("list");
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* storage unavailable */ } };
+
+    function render() {
+        list.replaceChildren();
+        items.forEach((item, i) => {
+            const li = document.createElement("li");
+            li.className = item.done ? "done" : "";
+            const box = document.createElement("input");
+            box.type = "checkbox"; box.checked = !!item.done;
+            box.addEventListener("change", () => { item.done = box.checked; save(); render(); });
+            const span = document.createElement("span");
+            span.textContent = item.text;
+            const del = document.createElement("button");
+            del.textContent = "✕"; del.title = "Delete";
+            del.addEventListener("click", () => { items.splice(i, 1); save(); render(); });
+            li.append(box, span, del);
+            list.appendChild(li);
+        });
+        if (!items.length) { const p = document.createElement("li"); p.className = "empty"; p.textContent = "Nothing to do. Enjoy the sunshine!"; list.appendChild(p); }
+        const done = items.filter(x => x.done).length;
+        document.getElementById("meta").textContent = `${done} of ${items.length} done`;
+        document.getElementById("fill").style.width = items.length ? `${(done / items.length) * 100}%` : "0";
+    }
+
+    document.getElementById("form").addEventListener("submit", e => {
+        e.preventDefault();
+        const t = document.getElementById("text");
+        const text = t.value.trim();
+        if (!text) return;
+        items.push({ text, done: false }); t.value = ""; save(); render();
+    });
+    render();
+})();
+</script>
+</body>
+</html>

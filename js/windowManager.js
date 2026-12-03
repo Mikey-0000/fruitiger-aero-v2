@@ -135,7 +135,7 @@ function registerApplication(appID) {
 
     // Bring window to front
 
-    app.window.addEventListener("mousedown", () => {
+    app.window.addEventListener("pointerdown", () => {
 
         bringToFront(appID);
 
@@ -145,7 +145,7 @@ function registerApplication(appID) {
 
     if (app.titleBar) {
 
-        app.titleBar.addEventListener("mousedown", event => {
+        app.titleBar.addEventListener("pointerdown", event => {
 
             startDragging(event, appID);
 
@@ -561,7 +561,7 @@ function applyDrag() {
 
 }
 
-document.addEventListener("mousemove", event => {
+document.addEventListener("pointermove", event => {
 
     if (!activeDrag) return;
 
@@ -617,7 +617,9 @@ function stopDragging() {
 
 }
 
-document.addEventListener("mouseup", stopDragging);
+document.addEventListener("pointerup", stopDragging);
+
+document.addEventListener("pointercancel", stopDragging);
 
 window.addEventListener("blur", stopDragging);
 

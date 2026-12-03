@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aero Pixels</title>
+<link rel="stylesheet" href="../../../css/controls.css">
+<link rel="stylesheet" href="../shared.css">
+<style>
+    body { display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow: auto; align-items: center; }
+    h1 { font-size: 22px; letter-spacing: 4px; }
+    #tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 8px 12px; }
+    .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,50,90,.5), inset 0 -6px 8px rgba(0,0,0,.2), inset 0 3px 4px rgba(255,255,255,.6); padding: 0; }
+    .sw.on { outline: 3px solid #1b8fd8; outline-offset: 1px; }
+    #board { display: grid; grid-template-columns: repeat(24, 1fr); width: min(86vh, 92vw, 480px); aspect-ratio: 1; padding: 6px; touch-action: none; }
+    #board i { background: #fff; border: 1px solid rgba(0,60,110,.08); }
+    #board i:hover { filter: brightness(.92); }
+</style>
+</head>
+<body>
+<h1>PIXEL ART</h1>
+<div id="tools" class="glass"></div>
+<div id="board" class="glass"></div>
+<div id="tools2" class="glass" style="padding:8px 12px;display:flex;gap:8px">
+    <button class="btn" id="fill">Fill</button>
+    <button class="btn" id="clear">Clear</button>
+    <button class="btn green" id="save">Save PNG</button>
+</div>
+<script>
+(() => {
+    const N = 24;
+    const colours = ["#ffffff", "#123f5c", "#1b8fd8", "#5fd8ff", "#9be65b", "#3d9a2b", "#ffe14d", "#ff9a3d", "#ff5d6c", "#e85fc0", "#8d63e8", "#8a5a3a", "#9aa7b0", "#000000"];
+    const KEY = "aeroPixelsV1";
+    let colour = colours[2];
+    let data = Array(N * N).fill("#ffffff");
+    try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (Array.isArray(s) && s.length === N * N) data = s; } catch { /* none saved */ }
+    const board = document.getElementById("board");
+    const cells = [];
+    for (let i = 0; i < N * N; i++) { const c = document.createElement("i"); c.style.background = data[i]; c.dataset.i = i; board.appendChild(c); cells.push(c); }
+    const tools = document.getElementById("tools");
+    colours.forEach(col => { const b = document.createElement("button"); b.className = "sw" + (col === colour ? " on" : ""); b.style.background = col; b.setAttribute("aria-label", col); b.addEventListener("click", () => { colour = col; tools.querySelectorAll(".sw").forEach(x => x.classList.toggle("on", x === b)); }); tools.appendChild(b); });
+    const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* storage unavailable */ } };
+    const paint = i => { data[i] = colour; cells[i].style.background = colour; };
+    let down = false;
+    const hit = e => { const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.parentNode === board) paint(+el.dataset.i); };
+    board.addEventListener("pointerdown", e => { down = true; hit(e); });
+    board.addEventListener("pointermove", e => { if (down) hit(e); });
+    addEventListener("pointerup", () => { if (down) { down = false; persist(); } });
+    document.getElementById("fill").onclick = () => { data.fill(colour); cells.forEach(c => c.style.background = colour); persist(); };
+    document.getElementById("clear").onclick = () => { data.fill("#ffffff"); cells.forEach(c => c.style.background = "#fff"); persist(); };
+    document.getElementById("save").onclick = () => {
+        const c = document.createElement("canvas"); c.width = c.height = N * 16; const g = c.getContext("2d");
+        data.forEach((col, i) => { g.fillStyle = col; g.fillRect((i % N) * 16, Math.floor(i / N) * 16, 16, 16); });
+        const a = document.createElement("a"); a.download = "aero-pixels.png"; a.href = c.toDataURL("image/png"); a.click();
+    };
+})();
+</script>
+</body>
+</html>

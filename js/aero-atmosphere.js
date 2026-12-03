@@ -22,7 +22,12 @@
         "assets/wallpapers/default.webp",
         "assets/wallpapers/american-aqua.webp",
         "assets/wallpapers/green-grass.webp",
-        "assets/wallpapers/fish-family.webp"
+        "assets/wallpapers/fish-family.webp",
+        "assets/wallpapers/sunset-meadow.webp",
+        "assets/wallpapers/night-bay.webp",
+        "assets/wallpapers/sakura-sky.webp",
+        "assets/wallpapers/winter-glass.webp",
+        "assets/wallpapers/deep-aqua.webp"
     ];
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -38,7 +43,7 @@
        THEMES
        ==================================== */
 
-    const THEMES = ["aqua", "meadow", "sunset", "night", "sakura"];
+    const THEMES = ["aqua", "meadow", "sunset", "night", "sakura", "winter"];
 
     function applyTheme() {
 
@@ -104,6 +109,8 @@
 
     }
 
+    const sunPos = { x: 0.86, y: 0.06, up: true };
+
     function updateSky() {
 
         const forced = new URLSearchParams(location.search).get("tod");
@@ -121,6 +128,24 @@
         root.style.setProperty("--tod-color", `rgba(${sky.r}, ${sky.g}, ${sky.b}, ${sky.a.toFixed(3)})`);
 
         root.dataset.tod = enabled ? phaseName(hour) : "off";
+
+        // Sun position: rises on the left at 6:00, peaks at 13:00, sets on the right at 20:00
+
+        const t = (hour - 6) / 14;
+
+        sunPos.up = t > 0 && t < 1;
+
+        sunPos.x = 0.08 + Math.min(1, Math.max(0, t)) * 0.84;
+
+        sunPos.y = 0.5 - Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * 0.44;
+
+        // Soft window shadows lean away from the sun
+
+        root.style.setProperty("--sun-shadow-x", `${((0.5 - sunPos.x) * 44).toFixed(1)}px`);
+
+        root.style.setProperty("--sun-shadow-a", sunPos.up ? "0.38" : "0.55");
+
+        flare.classList.toggle("is-night", !sunPos.up);
 
     }
 
@@ -298,8 +323,8 @@
 
         // The "sun" sits near the top-right and shifts slightly with the pointer
 
-        const sunX = w * (0.86 - (px - 0.5) * 0.05);
-        const sunY = h * (0.06 - (py - 0.5) * 0.03);
+        const sunX = w * (sunPos.x - (px - 0.5) * 0.05);
+        const sunY = h * (sunPos.y - (py - 0.5) * 0.03);
 
         const cx = w / 2;
         const cy = h / 2;

@@ -37,7 +37,10 @@
         caustics: true,
         liveClouds: false,
         wallpaperZoom: true,
-        glassCursor: true
+        glassCursor: true,
+        realWeather: false,
+        weatherCity: "",
+        lockHash: ""
 
     };
 

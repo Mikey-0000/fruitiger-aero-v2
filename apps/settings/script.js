@@ -35,7 +35,10 @@ const defaults = {
     caustics: true,
     liveClouds: false,
     wallpaperZoom: true,
-    glassCursor: true
+    glassCursor: true,
+    realWeather: false,
+    weatherCity: "",
+    lockHash: ""
 
 };
 
@@ -165,6 +168,31 @@ const wallpapers = [
     {
         name: "Fish Family",
         file: "assets/wallpapers/fish-family.webp"
+    }
+,
+    {
+        name: "Sunset Meadow",
+        file: "assets/wallpapers/sunset-meadow.webp"
+    }
+    ,
+    {
+        name: "Night Bay",
+        file: "assets/wallpapers/night-bay.webp"
+    }
+    ,
+    {
+        name: "Sakura Sky",
+        file: "assets/wallpapers/sakura-sky.webp"
+    }
+    ,
+    {
+        name: "Winter Glass",
+        file: "assets/wallpapers/winter-glass.webp"
+    }
+    ,
+    {
+        name: "Deep Aqua",
+        file: "assets/wallpapers/deep-aqua.webp"
     }
 
 ];
@@ -685,7 +713,8 @@ const THEME_COLOURS = {
     meadow: "#7fd98a",
     sunset: "#f0a07a",
     night: "#3d6fb5",
-    sakura: "#f5a3c4"
+    sakura: "#f5a3c4",
+    winter: "#a9cff0"
 };
 
 function minutesLabel(value) {
@@ -713,6 +742,12 @@ function updateEffectControls() {
     document.getElementById("fx-clouds").checked = settings.liveClouds === true;
     document.getElementById("fx-zoom").checked = settings.wallpaperZoom !== false;
     document.getElementById("fx-cursor").checked = settings.glassCursor !== false;
+    document.getElementById("fx-realweather").checked = settings.realWeather === true;
+    document.getElementById("weather-city").value = settings.weatherCity || "";
+    document.getElementById("weather-status").textContent =
+        settings.realWeather ? (localStorage.getItem("aeroWeatherStatusV1") || "Loading...") : "";
+    document.getElementById("lock-status").textContent =
+        settings.lockHash ? "A password is set." : "No password. Anyone can unlock.";
     document.getElementById("fx-slideshow").checked = !!settings.slideshow;
     document.getElementById("fx-screensaver").checked = settings.screensaver !== false;
 
@@ -749,6 +784,7 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
     ["fx-sky", "skyByTime"],
     ["fx-nature", "nature"],
     ["fx-flare", "flare"],
+    ["fx-realweather", "realWeather"],
     ["fx-rain", "rain"],
     ["fx-caustics", "caustics"],
     ["fx-clouds", "liveClouds"],
@@ -806,3 +842,47 @@ updateEffectControls();
 // ========================================
 
 updateControls();
+
+// Weather city + lock password (v2.3)
+
+document.getElementById("weather-city").addEventListener("change", event => {
+
+    settings.weatherCity = event.target.value.trim();
+
+    try { localStorage.removeItem("aeroWeatherCacheV1"); } catch { /* ignore */ }
+
+    saveSettings();
+
+    setTimeout(updateEffectControls, 1500);
+
+});
+
+document.getElementById("lock-save").addEventListener("click", () => {
+
+    const value = document.getElementById("lock-password-input").value;
+
+    if (!value) return;
+
+    const hash = typeof parent.aeroLockHash === "function" ? parent.aeroLockHash(value) : "";
+
+    if (!hash) return;
+
+    settings.lockHash = hash;
+
+    document.getElementById("lock-password-input").value = "";
+
+    saveSettings();
+
+    updateEffectControls();
+
+});
+
+document.getElementById("lock-clear").addEventListener("click", () => {
+
+    settings.lockHash = "";
+
+    saveSettings();
+
+    updateEffectControls();
+
+});

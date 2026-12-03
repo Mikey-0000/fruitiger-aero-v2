@@ -147,6 +147,8 @@
 
         card.classList.toggle("is-minimised", app.window.style.display !== "flex");
 
+        window.aeroOS?.snapshot?.(app, card.querySelector(".thumb-body"));
+
         const rect = button.getBoundingClientRect();
 
         card.hidden = false;

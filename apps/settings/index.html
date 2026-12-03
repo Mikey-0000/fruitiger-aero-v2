@@ -259,6 +259,7 @@
                         <button class="theme-card" data-theme-pick="sunset"><i style="background:linear-gradient(135deg,#ffe2b0,#f0703a)"></i>Sunset</button>
                         <button class="theme-card" data-theme-pick="night"><i style="background:linear-gradient(135deg,#8fb4ff,#1a2f8a)"></i>Night Aero</button>
                         <button class="theme-card" data-theme-pick="sakura"><i style="background:linear-gradient(135deg,#ffe4f0,#ff8fbd)"></i>Sakura</button>
+                        <button class="theme-card" data-theme-pick="winter"><i style="background:linear-gradient(135deg,#f4fbff,#8fbfee)"></i>Winter</button>
 
                     </div>
 
@@ -274,6 +275,31 @@
                     <label class="checkbox-label"><input type="checkbox" id="fx-clouds"> Live drifting clouds</label>
                     <label class="checkbox-label"><input type="checkbox" id="fx-zoom"> Slow wallpaper drift</label>
                     <label class="checkbox-label"><input type="checkbox" id="fx-cursor"> Glass cursor glow and click flash</label>
+
+                </div>
+
+                <div class="setting-group">
+
+                    <h3>Real weather</h3>
+
+                    <label class="checkbox-label"><input type="checkbox" id="fx-realweather"> Match the sky to the real weather (sends the city name to open-meteo.com)</label>
+
+                    <label>City <input type="text" id="weather-city" placeholder="e.g. London" maxlength="60"></label>
+
+                    <p id="weather-status" class="hint"></p>
+
+                </div>
+
+                <div class="setting-group">
+
+                    <h3>Lock screen</h3>
+
+                    <label>Password <input type="password" id="lock-password-input" placeholder="Leave empty for no password" autocomplete="new-password"></label>
+
+                    <button id="lock-save">Set password</button>
+                    <button id="lock-clear">Remove password</button>
+
+                    <p id="lock-status" class="hint"></p>
 
                 </div>
 

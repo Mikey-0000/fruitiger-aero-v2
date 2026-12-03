@@ -946,6 +946,32 @@ const canvas = document.getElementById("visualiser");
 
 const context = canvas.getContext("2d");
 
+let vizMode = "bars";
+
+try { vizMode = localStorage.getItem("aeroVizModeV1") || "bars"; } catch { /* storage unavailable */ }
+
+function setVizMode(mode) {
+
+    vizMode = mode;
+
+    try { localStorage.setItem("aeroVizModeV1", mode); } catch { /* storage unavailable */ }
+
+    document.querySelectorAll("[data-viz]").forEach(button => {
+
+        button.classList.toggle("active", button.dataset.viz === mode);
+
+    });
+
+}
+
+document.querySelectorAll("[data-viz]").forEach(button => {
+
+    button.addEventListener("click", () => setVizMode(button.dataset.viz));
+
+});
+
+setVizMode(vizMode);
+
 function drawVisualiser() {
 
     requestAnimationFrame(drawVisualiser);
@@ -966,6 +992,30 @@ function drawVisualiser() {
         canvas.width = width;
 
         canvas.height = height;
+
+    }
+
+    // Alternative modes paint their own frame
+
+    if (vizMode !== "bars" && window.aeroViz && window.aeroViz[vizMode]) {
+
+        if (analyser && frequencyData) analyser.getByteFrequencyData(frequencyData);
+
+        const live = frequencyData && !audio.paused;
+
+        let level = 0;
+
+        if (live) {
+
+            for (let i = 0; i < frequencyData.length; i++) level += frequencyData[i];
+
+            level = level / frequencyData.length / 255;
+
+        }
+
+        window.aeroViz[vizMode](context, width, height, live ? frequencyData : null, level, performance.now());
+
+        return;
 
     }
 

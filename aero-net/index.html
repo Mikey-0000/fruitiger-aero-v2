@@ -11,6 +11,8 @@
 </head>
 <body>
 
+    <div id="tab-bar" role="tablist"></div>
+
     <header id="browser-toolbar">
 
     <button id="back-button">←</button>
@@ -25,7 +27,11 @@
 
     <button id="go-button">Go</button>
 
+    <button id="bookmark-button" title="Bookmark this page" aria-label="Bookmark this page">☆</button>
+
     </header>
+
+    <nav id="bookmarks-bar" aria-label="Bookmarks"></nav>
 
     <main id="homepage">
 
@@ -60,6 +66,7 @@
     </footer>
 
     <script src="script.js"></script>
+    <script src="tabs.js"></script>
 
 </body>
 </html>
