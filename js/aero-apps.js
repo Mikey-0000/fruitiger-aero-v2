@@ -129,19 +129,9 @@
 
     APPS.forEach(build);
 
-    /* Default desktop icons: only for installs that had no desktop layout yet (fresh installs and new users) */
+    /* Default desktop icons for the extra apps */
 
     (() => {
-
-        const FLAG = "aeroDesktopAppsV1";
-
-        try {
-
-            if (!localStorage.getItem(FLAG) && !localStorage.getItem("aeroIconLayoutV1")) localStorage.setItem(FLAG, "1");
-
-            if (!localStorage.getItem(FLAG)) return;
-
-        } catch { return; }
 
         const box = document.getElementById("desktop-icons");
 

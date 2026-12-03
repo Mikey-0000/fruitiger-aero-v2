@@ -839,7 +839,7 @@
 
         let cache = null;
 
-        try { cache = "caches" in window ? await caches.open("aero-v2.6") : null; } catch { cache = null; }
+        try { cache = "caches" in window ? await caches.open("aero-v2.6.1") : null; } catch { cache = null; }
 
         let done = 0;
 
