@@ -30,10 +30,33 @@ body{display:flex;flex-direction:column}
 /* mini mode (the window is shrunk by the shell) */
 @media (max-width:520px){.bar,.side,.msg{display:none}.main{grid-template-columns:1fr}#wrap{margin:0;border-radius:0}.mini-only{display:block!important}}
 .mini-only{display:none;position:absolute;right:6px;top:6px;z-index:4}.mini-only button{border:0;border-radius:6px;padding:3px 8px;background:rgba(0,20,40,.7);color:#fff;cursor:pointer}
+
+/* 3D mode */
+.stage{perspective:1300px;overflow:hidden}
+#wrap{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out}
+body.m3d #wrap{box-shadow:0 30px 60px rgba(0,0,0,.65),0 0 0 1px rgba(160,220,255,.25)}
+body.m3d #wrap::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:10px;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.22),transparent 45%);mix-blend-mode:screen}
+body:not(.m3d) #wrap{transform:none}
+#wrap.spin{animation:tspin .95s cubic-bezier(.3,.7,.2,1)}@keyframes tspin{to{transform:rotateY(360deg)}}
+.floor{position:absolute;left:8%;right:8%;bottom:2px;height:26px;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse at center,var(--g1,#2aa8ff),transparent 70%);opacity:.0;filter:blur(8px);transition:opacity .6s}
+body.m3d .stage.playing .floor{opacity:.75}
+.glow{background:radial-gradient(circle at 30% 40%,var(--g1,#2aa8ff),transparent 45%),radial-gradient(circle at 75% 60%,var(--g2,#4be0a0),transparent 45%),radial-gradient(circle at 50% 90%,var(--g3,#a06bff),transparent 40%)}
+.tools{display:flex;gap:6px;align-items:center;padding:4px 12px 8px;flex-wrap:wrap}.tools .btn{font-size:11px;padding:3px 9px}.tools .btn.on{background:linear-gradient(#7fd4ff,#1f8fd8);color:#fff}.tools select{font-size:11px;border-radius:6px;border:1px solid #5d96b8;padding:2px 4px;background:#fff;color:#123f5c}.tools .sp{flex:1}.tools small{color:#8fc4e0}
+body.cinema .bar,body.cinema .side{opacity:.12;transition:opacity .4s}body.cinema .bar:hover,body.cinema .side:hover{opacity:1}
+/* coverflow */
+.flow{position:relative;height:100%;perspective:700px;overflow:hidden;outline:0}
+.fcard{position:absolute;left:50%;top:50%;width:170px;height:96px;margin:-48px 0 0 -85px;border-radius:8px;overflow:hidden;cursor:pointer;background:#0b2a44 center/cover;box-shadow:0 8px 18px rgba(0,30,60,.45);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s;border:1px solid rgba(255,255,255,.7)}
+.fcard span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:10px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fcard.now::before{content:"▶";position:absolute;top:4px;right:6px;color:#8ff0c0;font-size:12px;z-index:2;text-shadow:0 0 6px #000}
+.fhint{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;color:#5f86a0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#wrap,.fcard{transition:none}#wrap.spin{animation:none}}
 </style></head><body>
-<div class="bar"><input id="url" placeholder="Paste a YouTube link, playlist link or video ID" autocomplete="off" spellcheck="false"><button class="btn go" id="play">▶ Play</button><button class="btn" id="queue">＋ Queue</button><button class="btn" id="later">🕒 Later</button><button class="btn" id="mini" title="Float a mini player over the desktop">⧉ Mini</button></div>
+<div class="bar"><input id="url" placeholder="Paste a YouTube link, playlist link or video ID" autocomplete="off" spellcheck="false"><button class="btn go" id="play">▶ Play</button><button class="btn" id="queue">＋ Queue</button><button class="btn" id="later">🕒 Later</button><button class="btn" id="b3d" title="3D tilt mode">🧊 3D</button><button class="btn" id="mini" title="Float a mini player over the desktop">⧉ Mini</button></div>
 <div class="main">
- <div class="stage" id="stage"><div class="glow"></div><div id="wrap"><div id="player"></div><div class="empty" id="empty"><div><b>Aero Tube</b>Paste a YouTube link above to watch it in a glass window.<br>Playback, captions and quality use YouTube's own controls.</div></div></div><div class="msg" id="msg"></div><div class="mini-only"><button id="unmini" title="Back to full size">⤢</button></div></div>
+ <div class="stage" id="stage"><div class="glow"></div><div id="wrap"><div id="player"></div><div class="empty" id="empty"><div><b>Aero Tube</b>Paste a YouTube link above to watch it in a glass window.<br>Playback, captions and quality use YouTube's own controls.</div></div></div><div class="floor"></div><div class="tools" id="tools">
+ <button class="btn" id="tspin" title="Spin the screen">🔄 Spin</button><button class="btn" id="tcin" title="Dim the interface">🎬 Cinema</button><button class="btn" id="tloop" title="Loop the queue">🔁 Loop</button><button class="btn" id="tshuf" title="Shuffle next">🔀 Shuffle</button>
+ <select id="tspd" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
+ <select id="tsleep" aria-label="Sleep timer"><option value="0">Sleep: off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select><span class="sp"></span><small>Space, ←/→ seek, N next, M mute</small></div><div class="msg" id="msg"></div><div class="mini-only"><button id="unmini" title="Back to full size">⤢</button></div></div>
  <aside class="side"><div class="tabs" id="tabs"><button data-t="queue" class="on">Queue</button><button data-t="later">Later</button><button data-t="lists">Playlists</button></div><div class="list" id="list"></div><div class="sidebtns" id="sb"></div></aside>
 </div>
 <script src="../../js/app-base.js"></script>
@@ -78,7 +101,7 @@ body{display:flex;flex-direction:column}
     return new Promise(res => {
       player = new YT.Player("player", { host: "https://www.youtube-nocookie.com", width: "100%", height: "100%", playerVars: { playsinline: 1, rel: 0, origin: location.origin },
         events: {
-          onReady: () => { ready = true; setVol(); res(true); },
+          onReady: () => { ready = true; setVol(); try { player.setPlaybackRate(+$("tspd").value); } catch {} res(true); },
           onStateChange: e => { nowPlaying(e.data === 1 || e.data === 3); if (e.data === 0) next(); },
           onError: e => { const blocked = [101, 150].includes(e.data); say(blocked ? `The owner of this video does not allow embedding. <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${cur?.id || ""}">Open it on YouTube</a>` : e.data === 100 || e.data === 2 ? "That video is unavailable or the link is not valid." : "YouTube reported a problem playing this."); nowPlaying(false); if (blocked && db.queue.length > 1) setTimeout(next, 2500); }
         } });
@@ -91,6 +114,7 @@ body{display:flex;flex-direction:column}
   async function playItem(item) {
     cur = item; db.last = item; save(); say(""); $("empty").style.display = "none";
     if (!(await ensurePlayer())) return;
+    if (item.id) ambient(item.id);
     if (item.list && !item.id) player.loadPlaylist({ list: item.list, listType: "playlist" }); else player.loadVideoById(item.id);
     draw();
   }
@@ -101,7 +125,7 @@ body{display:flex;flex-direction:column}
   }
   async function go() { const it = await resolve($("url").value); if (!it) return; if (!db.queue.some(q => q.id && q.id === it.id)) db.queue.unshift(it); $("url").value = ""; save(); playItem(it); }
   async function addQueue() { const it = await resolve($("url").value); if (!it) return; db.queue.push(it); $("url").value = ""; save(); draw(); if (!cur) playItem(it); }
-  function next() { const i = db.queue.findIndex(q => cur && q.id === cur.id); const n = db.queue[i + 1]; if (n) playItem(n); else nowPlaying(false); }
+  function next() { const q = db.queue, i = q.findIndex(x => cur && x.id === cur.id); let n = q[i + 1]; if (db.shuffle && q.length > 1) { do { n = q[Math.floor(Math.random() * q.length)]; } while (n.id === cur?.id); } else if (!n && db.loop) n = q[0]; if (n) playItem(n); else nowPlaying(false); }
   function later() { const it = cur || db.last; if (!it?.id) { say("Play a video first, then press Later to save it."); return; } if (!db.later.some(l => l.id === it.id)) db.later.push({ id: it.id, title: it.title }); save(); draw(); say("Saved to Watch later."); }
 
   function row(it, where, i) {
@@ -119,8 +143,9 @@ body{display:flex;flex-direction:column}
     const l = $("list"); l.replaceChildren(); const sb = $("sb"); sb.replaceChildren();
     const btn = (label, fn) => { const b = document.createElement("button"); b.className = "btn"; b.textContent = label; b.onclick = fn; sb.appendChild(b); };
     if (tab === "queue" || tab === "later") {
-      const arr = db[tab]; if (!arr.length) l.innerHTML = `<div class="none">${tab === "queue" ? "The queue is empty. Paste a link and press Queue." : "Nothing saved for later yet."}</div>`;
-      arr.forEach((it, i) => l.appendChild(row(it, tab, i)));
+      const arr = db[tab]; if (db.view === "flow" && arr.length) { flow(arr, tab); } else if (!arr.length) l.innerHTML = `<div class="none">${tab === "queue" ? "The queue is empty. Paste a link and press Queue." : "Nothing saved for later yet."}</div>`;
+      if (!(db.view === "flow" && arr.length)) arr.forEach((it, i) => l.appendChild(row(it, tab, i)));
+      btn(db.view === "flow" ? "☰ List" : "🧊 3D list", () => { db.view = db.view === "flow" ? "list" : "flow"; save(); draw(); });
       if (tab === "queue") { btn("Save as playlist", async () => { if (!db.queue.length) return; const n = await ask("Playlist name", "My playlist"); if (!n) return; db.lists.push({ name: n.slice(0, 30), items: db.queue.map(q => ({ ...q })) }); save(); tab = "lists"; draw(); }); btn("Clear", () => { db.queue = []; save(); draw(); }); }
     } else {
       if (!db.lists.length) l.innerHTML = '<div class="none">No playlists yet. Build a queue, then Save as playlist.</div>';
@@ -138,6 +163,70 @@ body{display:flex;flex-direction:column}
   addEventListener("pagehide", () => nowPlaying(false));
   if (db.last) { $("empty").innerHTML = `<div><b>Aero Tube</b>Last time: ${db.last.title ? db.last.title.replace(/[<>&]/g, "") : "a video"}.<br>Press Play with an empty box to resume, or paste a new link.</div>`; }
   $("play").addEventListener("click", () => { if (!$("url").value.trim() && db.last) playItem(db.last); }, true);
+
+  // ===== 3D mode, ambient colour, tools, coverflow (v2.6.1)
+  db.m3d = db.m3d !== false; db.view = db.view || "list"; db.loop = !!db.loop; db.shuffle = !!db.shuffle;
+  const stage = $("stage"), wrapEl = $("wrap"); let raf = 0, flowSel = 0, sleepT = 0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function apply3d() { document.body.classList.toggle("m3d", db.m3d && !reduce); $("b3d").classList.toggle("on", db.m3d); if (!db.m3d) { wrapEl.style.removeProperty("--rx"); wrapEl.style.removeProperty("--ry"); } }
+  function tilt(e) {
+    if (!db.m3d || document.body.classList.contains("is-mini")) return;
+    const r = stage.getBoundingClientRect(), nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      wrapEl.style.setProperty("--ry", (nx * 13).toFixed(2) + "deg"); wrapEl.style.setProperty("--rx", (-ny * 9).toFixed(2) + "deg");
+      wrapEl.style.setProperty("--mx", ((nx + 1) * 50).toFixed(1) + "%"); wrapEl.style.setProperty("--my", ((ny + 1) * 50).toFixed(1) + "%");
+    });
+  }
+  stage.addEventListener("pointermove", tilt);
+  stage.addEventListener("pointerleave", () => { wrapEl.style.setProperty("--rx", "0deg"); wrapEl.style.setProperty("--ry", "0deg"); });
+  $("b3d").onclick = () => { db.m3d = !db.m3d; save(); apply3d(); };
+  $("tspin").onclick = () => { wrapEl.classList.remove("spin"); void wrapEl.offsetWidth; wrapEl.classList.add("spin"); };
+  $("tcin").onclick = () => { document.body.classList.toggle("cinema"); $("tcin").classList.toggle("on"); };
+  $("tloop").onclick = () => { db.loop = !db.loop; save(); $("tloop").classList.toggle("on", db.loop); };
+  $("tshuf").onclick = () => { db.shuffle = !db.shuffle; save(); $("tshuf").classList.toggle("on", db.shuffle); };
+  $("tspd").onchange = () => { try { player?.setPlaybackRate(+$("tspd").value); } catch {} };
+  $("tsleep").onchange = () => { clearTimeout(sleepT); const m = +$("tsleep").value; if (m) { sleepT = setTimeout(() => { try { player?.pauseVideo(); } catch {} say("Sleep timer: paused."); $("tsleep").value = "0"; }, m * 60000); say(`Will pause in ${m} minutes.`); } else say(""); };
+  $("tloop").classList.toggle("on", db.loop); $("tshuf").classList.toggle("on", db.shuffle); apply3d();
+  addEventListener("keydown", e => {
+    if (e.target.closest?.("input,select,textarea") || e.ctrlKey || e.altKey || e.metaKey || !player || !ready) return;
+    const k = e.key.toLowerCase();
+    try {
+      if (k === " " || k === "k") { e.preventDefault(); player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); player.seekTo(player.getCurrentTime() + 5, true); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); player.seekTo(Math.max(0, player.getCurrentTime() - 5), true); }
+      else if (k === "n") next(); else if (k === "m") player.isMuted() ? player.unMute() : player.mute();
+      else if (e.key === "ArrowDown" && db.view === "flow") { flowSel = Math.min(flowSel + 1, db[tab]?.length - 1 || 0); draw(); }
+      else if (e.key === "ArrowUp" && db.view === "flow") { flowSel = Math.max(flowSel - 1, 0); draw(); }
+    } catch {}
+  });
+  // ambient colour from the thumbnail (falls back to the default blues when the image can't be read)
+  function ambient(id) {
+    const root = document.documentElement.style; const img = new Image(); img.crossOrigin = "anonymous";
+    img.onload = () => { try {
+      const c = document.createElement("canvas"); c.width = c.height = 8; const g = c.getContext("2d"); g.drawImage(img, 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data;
+      const px = []; for (let i = 0; i < d.length; i += 4) px.push([d[i], d[i + 1], d[i + 2]]);
+      const sat = p => Math.max(...p) - Math.min(...p); px.sort((a, b) => sat(b) - sat(a));
+      const pick = (p, boost) => `rgb(${p.map(v => Math.min(255, Math.round(v * boost))).join(",")})`;
+      root.setProperty("--g1", pick(px[0], 1.3)); root.setProperty("--g2", pick(px[Math.floor(px.length / 3)], 1.2)); root.setProperty("--g3", pick(px[Math.floor(px.length * .66)], 1.2));
+    } catch { /* tainted: keep defaults */ } };
+    img.src = `https://i.ytimg.com/vi/${id}/default.jpg`;
+  }
+  // coverflow list
+  function flow(arr, where) {
+    const l = $("list"); l.replaceChildren(); const box = document.createElement("div"); box.className = "flow"; box.tabIndex = 0; l.appendChild(box);
+    const ci = arr.findIndex(x => cur && x.id === cur.id); if (ci >= 0 && !box.dataset.set) flowSel = Math.min(flowSel === 0 ? ci : flowSel, arr.length - 1);
+    flowSel = Math.max(0, Math.min(flowSel, arr.length - 1));
+    arr.forEach((it, i) => {
+      const o = i - flowSel, a = Math.abs(o), c = document.createElement("div"); c.className = "fcard" + (cur && it.id === cur.id ? " now" : "");
+      if (it.id) c.style.backgroundImage = `url(${thumb(it.id)})`; c.innerHTML = "<span></span>"; c.firstChild.textContent = it.title; c.title = it.title;
+      c.style.transform = `translateY(${o * 58}px) translateZ(${-a * 70}px) rotateX(${-o * 22}deg) scale(${a === 0 ? 1.12 : 1})`; c.style.zIndex = 50 - a; c.style.opacity = Math.max(0.15, 1 - a * 0.28); if (a) c.style.filter = `brightness(${Math.max(.45, 1 - a * .15)})`;
+      c.onclick = () => { if (i === flowSel) playItem(it); else { flowSel = i; draw(); } };
+      c.oncontextmenu = e => { e.preventDefault(); db[where].splice(i, 1); save(); flowSel = Math.max(0, flowSel - 1); draw(); };
+      box.appendChild(c);
+    });
+    box.addEventListener("wheel", e => { e.preventDefault(); flowSel = Math.max(0, Math.min(arr.length - 1, flowSel + (e.deltaY > 0 ? 1 : -1))); draw(); }, { passive: false });
+    const h = document.createElement("div"); h.className = "fhint"; h.textContent = "Scroll to browse, click the front card to play, right-click to remove"; box.appendChild(h);
+  }
   draw();
 })();
 </script></body></html>

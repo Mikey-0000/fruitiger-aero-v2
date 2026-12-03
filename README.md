@@ -148,3 +148,5 @@ The lock password is a convenience lock for the toy desktop, not real security.
 - Shell shortcuts now also work while an app window has keyboard focus.
 
 Not testable from the build environment: real YouTube playback and radio streams (network is blocked there).
+
+**v2.6.1 - Aero Tube 3D**: the screen tilts toward your pointer with a moving highlight and a glowing floor, a Spin button flips it around, and the queue can be a vertical 3D coverflow (scroll, click the front card to play). Ambient glow takes its colours from the video's thumbnail. Also: Cinema dimming, Loop, Shuffle, playback speed, sleep timer, and keys (Space, arrows, N, M). Toggle 3D with the 🧊 button.
