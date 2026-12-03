@@ -62,6 +62,7 @@ def main():
         for app in APPS:
             page.evaluate(f"(window.aeroApps && aeroApps.close('{app}')) || null")
 
+        page.wait_for_timeout(1200)  # let closing windows hand keyboard focus back to the shell
         check("moon is up at 22:00", page.evaluate("document.documentElement.dataset.moon") == "up")
         check("pet fish tank present", page.locator("#fish-tank").count() == 1)
 
