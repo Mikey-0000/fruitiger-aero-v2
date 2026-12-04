@@ -479,6 +479,9 @@ def main():
         check("url opens in Aero Browser 2", page.evaluate("aeroOpen.url('example.com')"))
         page.wait_for_timeout(1500)
         check("browser tab holds the url", page.evaluate("document.getElementById('aeroweb-browser').contentWindow.__web.get().url") == "https://example.com")
+        page.evaluate("document.getElementById('aeroweb-browser').contentWindow.__web.go('frutiger aero')")
+        page.wait_for_timeout(600)
+        check("web search shows a results page with engine buttons", page.evaluate("document.getElementById('aeroweb-browser').contentDocument.querySelectorAll('#ntp .eng button').length") == 4)
 
         # profiles are isolated
         page.evaluate("__aeroProfile.add('Guest')")

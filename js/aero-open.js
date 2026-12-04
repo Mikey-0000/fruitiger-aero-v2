@@ -108,7 +108,8 @@
                 if (kind(f) === "text" || kind(f) === "image") out.push({ k: "Open with", t: `${f.name} in Quick Look`, s: kind(f), go: () => window.aeroQuickLook?.open(f) });
                 if (kind(f) === "text") out.push({ k: "Open with", t: `${f.name} in Aero IDE`, s: "", go: () => { A()?.open("ide"); } });
             });
-            out.push({ k: "Web", t: `Search the web for "${t}"`, s: "Aero Browser 2", go: () => url("https://duckduckgo.com/?q=" + encodeURIComponent(t)) });
+            out.push({ k: "Web", t: `Search the web for "${t}"`, s: "Aero Browser 2", go: () => url("aero://search?q=" + encodeURIComponent(t)) });
+            out.push({ k: "Web", t: `Search Google for "${t}"`, s: "real browser tab", go: () => window.open("https://www.google.com/search?q=" + encodeURIComponent(t), "_blank", "noopener") });
         }
         return out;
     });
