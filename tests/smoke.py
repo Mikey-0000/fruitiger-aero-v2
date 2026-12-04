@@ -49,7 +49,7 @@ def main():
         page = browser.new_context(viewport={"width": 1280, "height": 760}).new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e) + " @ " + (e.stack or "")[:300]))
-        page.add_init_script("try { localStorage.setItem('aeroSystemSettingsV1', JSON.stringify({perfMode:'off'})) } catch (e) {}")
+        page.add_init_script("try { localStorage.setItem('aeroSystemSettingsV1', JSON.stringify({perfMode:'off',autoGov:false})) } catch (e) {}")
         page.goto(f"http://127.0.0.1:{PORT}/index.html?tod=22")
         page.wait_for_selector("#login-button", state="visible", timeout=30000)
         page.click("#login-button")
@@ -458,6 +458,16 @@ def main():
         fps = page.evaluate("new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1500) requestAnimationFrame(f); else r(n / ((performance.now() - t0) / 1000)); }; requestAnimationFrame(f); })")
         print(f"  frame rate with everything on: {fps:.0f} fps (software rendering)")
         check("frame loop alive", fps > 0.5)
+
+        # v3.1 governor
+        page.evaluate("aeroGov.set(2)")
+        page.wait_for_timeout(200)
+        check("governor level 2 trims blur", page.evaluate("document.documentElement.dataset.gov") == "2" and page.evaluate("getComputedStyle(document.getElementById('g-bokeh')).display") == "none")
+        page.evaluate("aeroGov.reset()")
+        check("governor resets", page.evaluate("aeroGov.tier()") == 0)
+        page.evaluate("document.querySelector('#notepad-window .window-titlebar').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+        check("ambient layers quiet while dragging", page.evaluate("document.documentElement.classList.contains('g-moving')"))
+        page.evaluate("document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))")
 
         # profiles are isolated
         page.evaluate("__aeroProfile.add('Guest')")

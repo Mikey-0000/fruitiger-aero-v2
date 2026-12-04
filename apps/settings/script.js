@@ -938,7 +938,8 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
     ["tb-fog-box", "taskbarFog", true],
     ["click-ripple", "clickRipple", true],
     ["glass-refract", "glassRefract", false],
-    ["snap-layouts", "snapLayouts", true]
+    ["snap-layouts", "snapLayouts", true],
+    ["auto-gov", "autoGov", true]
 ].forEach(([id, key, fallback]) => {
 
     const box = document.getElementById(id);

@@ -208,3 +208,9 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 - **Windowing**: snap layouts on hover over Maximise, window stacks (Shift-drop a window on another's titlebar, or `stack notepad explorer`), Quick Look (Space on a file in Explorer), undo (Ctrl+Shift+T reopens a closed window, Ctrl+Z restores a deleted file) and pop-out into a real browser window.
 - **Living desktop**: an Aqua Pet (goldfish or jellyfish), a Trophies app, a Live Wallpaper Maker, icon packs, font and density options, a custom startup chime, backup/restore and shareable look links.
 - **14 new apps**: Aero Browser 2, Weather Studio, Photo Booth, Paint 2, Calculator Suite, Flashcards, System Monitor, Bubble Pop and Aqua Snake, Chess and Checkers, Cozy Garden, Live Wallpaper Maker, Backup and Share, Trophies, Startup Chime Lab.
+
+## v3.1 - Smoothness
+
+- **Adaptive governor** (`js/aero-governor.js`): watches real frame pacing and trims effects in steps if frames drop (ambient canvases first, then lighter blur, then performance mode). Run `smooth status`, `smooth off`, `smooth 2` or `smooth reset`, or use Settings.
+- **Quiet while moving**: ambient full-screen layers fade out while you drag or resize a window, so the blurred glass isn't re-rendered over moving effects.
+- Light leaks no longer use a blend mode, and the taskbar fog and pet cost less per frame.

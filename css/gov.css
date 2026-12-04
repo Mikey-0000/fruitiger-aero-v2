@@ -1,0 +1,17 @@
+/* AERO OS v3.1: frame governor + drag-time quieting */
+
+/* while dragging or resizing, fade ambient full-screen layers: nothing animates under the moving glass */
+html.g-moving #g-bokeh, html.g-moving #g-bloom, html.g-moving #glass-rain, html.g-moving #season-fx, html.g-moving #ripple-fx, html.g-moving #caustics,
+html.g-moving #live-wall, html.g-moving #cursor-trail, html.g-moving #rain-glass, html.g-moving #tb-fog, html.g-moving .g-spec { opacity: 0 !important; transition: opacity .12s ease; }
+html.g-moving .g-ripple { display: none; }
+
+/* level 1: ambient layers off */
+html[data-gov="1"] #g-bokeh, html[data-gov="1"] #g-bloom, html[data-gov="1"] #glass-rain, html[data-gov="1"] #season-fx, html[data-gov="1"] #ripple-fx, html[data-gov="1"] #caustics,
+html[data-gov="1"] #live-wall, html[data-gov="1"] #cursor-trail, html[data-gov="1"] #rain-glass, html[data-gov="1"] #tb-fog, html[data-gov="1"] #aqua-pet, html[data-gov="1"] .g-spec, html[data-gov="1"] .g-ripple,
+html[data-gov="2"] #g-bokeh, html[data-gov="2"] #g-bloom, html[data-gov="2"] #glass-rain, html[data-gov="2"] #season-fx, html[data-gov="2"] #ripple-fx, html[data-gov="2"] #caustics,
+html[data-gov="2"] #live-wall, html[data-gov="2"] #cursor-trail, html[data-gov="2"] #rain-glass, html[data-gov="2"] #tb-fog, html[data-gov="2"] #aqua-pet, html[data-gov="2"] .g-spec, html[data-gov="2"] .g-ripple,
+html[data-gov="3"] #aqua-pet, html[data-gov="3"] #live-wall, html[data-gov="3"] #tb-fog { display: none !important; }
+
+/* level 2: lighter blur on small surfaces, cheaper blur on windows */
+html[data-gov="2"] .desktop-icon, html[data-gov="2"] #desktop-icons *, html[data-gov="2"] #gadget-sidebar, html[data-gov="2"] #fish-tank, html[data-gov="2"] #snap-preview { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html[data-gov="2"] .app-window, html[data-gov="2"] #taskbar { backdrop-filter: blur(8px) saturate(130%) !important; -webkit-backdrop-filter: blur(8px) saturate(130%) !important; }
