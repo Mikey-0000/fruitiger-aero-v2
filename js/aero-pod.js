@@ -6,7 +6,7 @@
     const root = document.documentElement, SK = "aeroSystemSettingsV1";
     const inPod = window !== window.top && /[?&]inpod=1\b/.test(location.search);
     const read = () => { try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch { return {}; } };
-    const store = v => { const s = read(); s.podMode = v ? "on" : "off"; try { localStorage.setItem(SK, JSON.stringify(s)); } catch { /* ignore */ } };
+    const store = () => { /* the pod is opt-in each visit: nothing is remembered, so the desktop is always the default */ };
     const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const $ = (sel, el = document) => el.querySelector(sel);
     if (inPod) { root.dataset.inpod = "1"; document.getElementById("welcome-screen")?.remove(); try { localStorage.setItem("aeroTourDoneV1", "1"); } catch { /* ignore */ } }

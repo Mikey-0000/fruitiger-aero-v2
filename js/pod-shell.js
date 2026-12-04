@@ -5,7 +5,6 @@
     const root = document.documentElement, shell = document.getElementById("pod-shell"), screen = document.getElementById("pod-screen"), wheel = document.getElementById("pod-wheel");
     const SK = "aeroSystemSettingsV1", $ = id => document.getElementById(id);
     const coarse = matchMedia("(pointer: coarse)").matches;
-    try { const s = JSON.parse(localStorage.getItem(SK)) || {}; if (s.podMode !== "on") { s.podMode = "on"; localStorage.setItem(SK, JSON.stringify(s)); } } catch { /* ignore */ }
     const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
     const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 
@@ -119,6 +118,7 @@
         } catch (e) { flash(String(e.message || "Capture was cancelled.")); }
     });
     function flash(msg) { const b = $("pb-shot"); b.title = msg; b.animate([{ background: "#ffd0d0" }, { background: "" }], 900); }
+    $("pb-exit").addEventListener("click", () => { location.href = "index.html"; });
     $("pb-full").addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen?.().catch(() => { /* ignore */ }); });
     if (coarse && innerWidth < 520) $("pb-rec").hidden = $("pb-shot").hidden = true; // phones: screenshots come from the phone itself
 })();
