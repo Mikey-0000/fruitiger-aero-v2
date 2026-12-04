@@ -49,3 +49,17 @@ html[data-gapp~="pixel"] .row, html[data-gapp~="pixel"] body > div { flex-wrap: 
 html[data-gapp~="peers"] #form{min-width:0;width:100%;box-sizing:border-box}
 html[data-gapp~="peers"] #in{min-width:0;width:auto}
 html[data-gapp~="peers"] #send{flex-shrink:0}
+
+/* v4.3: small-screen readability (phone and the AERO pod screen) */
+html[data-gapp~="mail"] aside button { align-items: center; gap: 8px; flex: 0 0 auto; width: auto; min-height: 0; white-space: nowrap; }
+html[data-gapp~="mail"] aside button b { align-self: center; min-width: 18px; padding: 0 6px; border-radius: 10px; font-size: 11px; line-height: 18px; text-align: center; }
+html[data-gapp~="calendar"] .cal { min-height: 0; }
+html[data-gapp~="calendar"] .grid { flex: none; min-height: 300px; grid-auto-rows: minmax(44px, 1fr); }
+html[data-gapp~="calendar"] .day { padding: 3px 4px; font-size: 12px; }
+html[data-gapp~="planner"] .grid, html[data-gapp~="planner"] #grid { grid-auto-rows: minmax(40px, auto); }
+html[data-gapp~="mail"] aside { align-items: flex-start; align-content: flex-start; height: auto; }
+html[data-gapp~="calendar"] .cal { height: auto; overflow: visible; }
+html[data-gapp~="calendar"] body { align-content: start; }
+html[data-gapp~="calendar"] body { display: block !important; height: 100%; overflow: auto; }
+html[data-gapp~="calendar"] body > * { grid-row: auto !important; }
+html[data-gapp~="mail"] body { grid-template-rows: auto auto minmax(120px, 28vh) 1fr !important; }

@@ -99,3 +99,5 @@ html[data-inpod] .window-titlebar > span { font-size: 13px; }
 #pv { display: block; width: 340px; height: 320px; margin: 10px auto 0; } .pv-t { margin-top: 6px; }
 .pu-vol { position: absolute; z-index: 3; left: 36px; right: 36px; bottom: 22px; height: 12px; border-radius: 8px; background: rgba(0, 20, 50, .6); box-shadow: 0 0 0 1px rgba(255, 255, 255, .5); opacity: 0; transition: opacity .25s; pointer-events: none; overflow: hidden; }
 .pu-vol.show { opacity: 1; } .pu-vol i { display: block; height: 100%; background: linear-gradient(180deg, #fff, #6fd0ff); }
+html[data-inpod] .window-controls button { min-width: 42px !important; }
+html[data-inpod] .window-titlebar > span { font-size: 14px; }
