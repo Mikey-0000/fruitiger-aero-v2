@@ -1632,7 +1632,39 @@ drawVisualiser();
     addEventListener("message", e => { if (e.origin === location.origin && e.data?.aero === "mixer") sync(); });
 })();
 
-window.addEventListener("message", e => {
-    if (e.origin !== location.origin || e.data?.aero !== "pod-key") return;
-    document.getElementById({ play: "play-button", next: "next-button", prev: "previous-button" }[e.data.key])?.click();
-});
+// AERO pod bridge: the pod's screen asks for state and sends commands; nothing here runs unless a parent sends them.
+(() => {
+    const abs = u => { try { return new URL(u, location.href).href; } catch { return u; } };
+    const tell = o => { if (parent !== window) { try { parent.postMessage(o, location.origin); } catch { /* ignore */ } } };
+    const info = () => ({
+        aero: "pod-state", id: currentSong ? currentSong.id : null, title: currentSong ? currentSong.title : "", artist: currentSong ? currentSong.artist : "",
+        cover: currentSong ? abs(currentSong.cover) : "", pos: audio.currentTime || 0, dur: isFinite(audio.duration) ? audio.duration : 0, playing: !audio.paused, vol: audio.volume
+    });
+    let last = 0;
+    const push = force => { const n = performance.now(); if (!force && n - last < 240) return; last = n; tell(info()); };
+    ["play", "pause", "loadstart", "loadedmetadata", "durationchange", "ended", "volumechange"].forEach(e => audio.addEventListener(e, () => push(true)));
+    audio.addEventListener("timeupdate", () => push(false));
+    let fftTimer = 0, bins = null;
+    function fft(on) {
+        clearInterval(fftTimer); fftTimer = 0; if (!on) return;
+        fftTimer = setInterval(() => {
+            if (!analyser) return; bins = bins || new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(bins);
+            const out = [], step = Math.max(1, Math.floor(bins.length * 0.5 / 16));
+            for (let b = 0; b < 16; b++) { let t = 0; for (let k = 0; k < step; k++) t += bins[b * step + k] || 0; out.push(Math.round(t / step)); }
+            tell({ aero: "pod-fft", bins: out });
+        }, 50);
+    }
+    window.addEventListener("message", e => {
+        if (e.origin !== location.origin || e.data?.aero !== "pod-cmd") return;
+        const d = e.data;
+        if (d.op === "state") push(true);
+        else if (d.op === "list") tell({ aero: "pod-list", songs: songs.map(x => ({ id: x.id, title: x.title, artist: x.artist, cover: abs(x.cover) })) });
+        else if (d.op === "toggle") playButton.click();
+        else if (d.op === "next") nextButton.click();
+        else if (d.op === "prev") previousButton.click();
+        else if (d.op === "play") { const x = songs.find(y => y.id === d.id); if (x) { playbackQueue = songs.map(y => y.id); loadSong(x); playSong(); } }
+        else if (d.op === "seek") { if (audio.duration) audio.currentTime = Math.max(0, Math.min(1, +d.f || 0)) * audio.duration; }
+        else if (d.op === "volume") { audio.volume = Math.max(0, Math.min(1, audio.volume + (+d.d || 0))); }
+        else if (d.op === "fft") fft(!!d.on);
+    });
+})();

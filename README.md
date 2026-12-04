@@ -277,3 +277,7 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 ## v4.0: AERO pod
 
 Type `pod` (or `ipod on`) in the Run box, or open `pod.html`, to run the whole OS inside a glossy Frutiger Aero music player. The screen is a real 300 x 400 window, so the phone layout applies exactly. Click wheel: MENU goes back (closes the launcher or minimises the window), the centre button opens or closes the app launcher, dragging round the ring scrolls, and the left, right and bottom marks send previous, next and play/pause to an open Aero Media Player. `ipod off` returns to the normal desktop; the choice is remembered and `?nopod` bypasses it.
+
+### v4.1: the pod grows up
+
+The pod now boots to a Now Playing screen (big cover, title, artist, progress). MENU opens a classic list: Now Playing, Music, Apps, Visualiser, Settings and Sleep. Turn the wheel to move through lists and the centre selects; on Now Playing the wheel is the volume. Left and right marks skip tracks, the bottom mark plays or pauses, and the power tab on top sleeps the screen (any wheel move wakes it to a clock lock screen). The wheel clicks and ticks, the touch point glows, and the page behind the pod has a bubble backdrop tinted by the album cover. Pick Aqua, Lime, Pink or Silver below the pod, or Auto to follow the wallpaper accent, and use Clip for a picture or an 8 second recording of the pod (the browser asks to share this tab). `pod.html` is installable as its own app (`pod.webmanifest`); on a phone it scales up to fill the screen. Run words: `pod`, `pod pink`, `pod off`.

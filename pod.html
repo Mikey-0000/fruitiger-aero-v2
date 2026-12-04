@@ -4,17 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>AERO pod</title>
-    <meta name="theme-color" content="#5db8e6">
+    <meta name="theme-color" content="#2f8fcb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AERO pod">
+    <link rel="manifest" href="pod.webmanifest">
     <link rel="icon" href="assets/icons/pwa-192.png">
+    <link rel="apple-touch-icon" href="assets/icons/pwa-192.png">
     <link rel="stylesheet" href="css/pod.css">
 </head>
 <body>
+    <div id="pod-bg"><div id="pod-tint"></div></div>
+    <div id="pod-floor"></div>
     <div id="pod-shell" aria-label="AERO pod">
+        <button class="pod-pwr" id="pod-pwr" type="button" aria-label="Sleep or wake"></button>
         <div class="pod-bezel"></div>
         <iframe id="pod-screen" title="AERO OS" src="index.html?inpod=1" allow="autoplay; fullscreen; clipboard-write"></iframe>
         <div id="pod-glass"></div>
         <div class="pod-brand">AERO POD</div><i class="pod-led"></i>
-        <div class="pod-wheel" id="pod-wheel" role="group" aria-label="Click wheel"><b class="m">MENU</b><b class="l">⏮</b><b class="r">⏭</b><b class="p">⏯</b><button class="c" type="button" aria-label="Apps"></button></div>
+        <div class="pod-wheel" id="pod-wheel" role="group" aria-label="Click wheel"><i class="pod-glow" id="pod-glow"></i><b class="m">MENU</b><b class="l">⏮</b><b class="r">⏭</b><b class="p">⏯</b><button class="c" type="button" aria-label="Select"></button></div>
+    </div>
+    <div id="pod-bar" role="toolbar" aria-label="Pod options">
+        <button class="sw" data-c="aqua" title="Aqua" aria-label="Aqua"></button><button class="sw" data-c="lime" title="Lime" aria-label="Lime"></button><button class="sw" data-c="pink" title="Pink" aria-label="Pink"></button><button class="sw" data-c="silver" title="Silver" aria-label="Silver"></button><button class="sw" data-c="auto" title="Match the wallpaper" aria-label="Match the wallpaper"></button>
+        <span class="gap"></span>
+        <button id="pb-snd" aria-pressed="true" title="Wheel clicks">🔊<span class="lbl"> Clicks</span></button>
+        <button id="pb-shot" title="Save a picture of the pod">📷<span class="lbl"> Clip</span></button>
+        <button id="pb-rec" title="Record 8 seconds of the pod">⏺<span class="lbl"> 8 s</span></button>
+        <button id="pb-full" title="Full screen">⛶</button>
     </div>
     <script src="js/pod-shell.js"></script>
 </body>
