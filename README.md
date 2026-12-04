@@ -262,3 +262,8 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 - **Effects Lab** (`effects` in the Run box, or F8): live frame rate, Low / Medium / High, and a switch for each heavy layer (ambient canvases, bokeh, sky, nature, taskbar fog, gadgets, glass blur, Lumen).
 - **Find what's slow** times each layer on your own computer and ranks them by milliseconds saved; one click turns off the top three. `fps` shows a frame counter on the desktop.
 - Newer apps that were dark navy (Recorder, Viewer, Beat Maker, Pixel Studio, Draw, Planner, Notes+, Chat and others) now use the same light Aero blue as the rest. `dark apps` / `light apps` toggles it.
+
+## v3.8 - Signature banner
+
+- The hanging MIKEY-0000 banner is now a deep aqua glass ribbon with a readable gradient monogram, a stitched border, a pulsing "online" dot, a sheen that sweeps across every few seconds and a "View the source on GitHub" tooltip.
+- It sways gently and swings on a spring when your pointer brushes past it. Hidden on phones; quiet under the frame governor and reduced motion.
