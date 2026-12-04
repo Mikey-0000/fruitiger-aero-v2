@@ -518,7 +518,7 @@
 
         const s = settings();
 
-        if (s.screensaver === false || reduced.matches) return;
+        if (s.screensaver === false || reduced.matches || document.documentElement.dataset.inpod) return; // the pod has its own sleep screen
 
         const minutes = Math.max(0.2, Number(s.screensaverMinutes) || 1);
 

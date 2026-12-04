@@ -63,3 +63,13 @@ html[data-gapp~="calendar"] body { align-content: start; }
 html[data-gapp~="calendar"] body { display: block !important; height: 100%; overflow: auto; }
 html[data-gapp~="calendar"] body > * { grid-row: auto !important; }
 html[data-gapp~="mail"] body { grid-template-rows: auto auto minmax(120px, 28vh) 1fr !important; }
+html[data-gapp~="todo"] body, html[data-gapp~="chat"] body { overflow-x: hidden; }
+html[data-gapp~="todo"] input, html[data-gapp~="chat"] input { min-width: 0; max-width: 100%; }
+
+/* v4.4: five more apps that were cramped at phone / pod width */
+html[data-gapp~="codelab"] #main { flex-direction: column; } html[data-gapp~="codelab"] #ed { flex: 1 1 42%; min-height: 130px; } html[data-gapp~="codelab"] #out { flex: 1 1 48%; min-height: 130px; }
+html[data-gapp~="studio"] #top { flex-direction: column; overflow: auto; } html[data-gapp~="studio"] #bin, html[data-gapp~="studio"] #props { width: auto; max-height: 150px; border: 0; border-bottom: 1px solid #2f7fb0; flex-shrink: 0; } html[data-gapp~="studio"] #pv { min-height: 190px; flex-shrink: 0; }
+html[data-gapp~="beats"] .row { grid-template-columns: 34px repeat(16, minmax(0, 1fr)); gap: 1px; } html[data-gapp~="beats"] .c { min-width: 0; }
+html[data-gapp~="focus"] body { justify-content: flex-start; overflow: auto; padding-top: 16px; }
+html[data-gapp~="peers"] body { flex-direction: column; } html[data-gapp~="peers"] #rooms { width: auto; display: flex; flex-direction: row; gap: 6px; overflow-x: auto; border-right: 0; border-bottom: 1px solid #2f7fb0; padding: 6px 8px; flex-shrink: 0; } html[data-gapp~="peers"] #rooms > * { flex: 0 0 auto; white-space: nowrap; }
+html[data-gapp~="codelab"] #ed { width: 100% !important; max-width: none; } html[data-gapp~="codelab"] #t { width: 100%; box-sizing: border-box; }

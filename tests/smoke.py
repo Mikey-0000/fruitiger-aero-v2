@@ -535,6 +535,9 @@ def main():
         check("screenshot saved to Pictures", page.evaluate(
             "JSON.parse(localStorage.getItem('aeroFileSystemV1')||'[]').some(f=>f.parent==='pictures'&&f.name.startsWith('Screenshot'))"))
 
+        # green orb cursor: present on the desktop and inside an app page
+        check("green orb cursor is active", page.evaluate("!!window.aeroCursor && !!document.getElementById('aero-orb')") or not page.evaluate("matchMedia('(hover: hover) and (pointer: fine)').matches"))
+
         # AERO pod: the OS runs in a 300x400 screen with phone layout, and the click wheel drives it
         pp = browser.new_page(viewport={"width": 1100, "height": 760})
         pp.goto(f"http://127.0.0.1:{PORT}/pod.html")
