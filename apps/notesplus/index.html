@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Notes+</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.on{background:linear-gradient(#bff4ff,#37c8ff)}
+#main{flex:1;display:flex;min-height:0}#list{width:190px;border-right:1px solid #2f7fb0;overflow:auto;background:#0d2c46;padding:6px;display:grid;gap:4px;align-content:start}
+.n{padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}.n:hover{background:rgba(255,255,255,.08)}.n.sel{background:rgba(120,210,255,.2);border-color:#5aaedc}.n small{display:block;color:#8fc4e0;font-size:10px}
+#mid{flex:1;display:flex;flex-direction:column;min-width:0}#title{padding:8px 12px;font-size:18px;background:transparent;border:0;border-bottom:1px solid #2f7fb0;color:#fff;outline:0}
+#ed{flex:1;resize:none;border:0;outline:0;padding:12px;background:#071a2c;color:#d8efff;font:13px/1.55 Consolas,monospace}
+#view{flex:1;overflow:auto;padding:14px;line-height:1.55}#view h1,#view h2,#view h3{margin:.4em 0 .2em}#view code{background:rgba(255,255,255,.1);padding:1px 5px;border-radius:4px}#view a{color:#7fe0ff;cursor:pointer}#view a.miss{color:#ffb38a}#view img{max-width:100%;border-radius:8px;border:1px solid #5aaedc;background:#fff}
+#side{width:170px;border-left:1px solid #2f7fb0;background:#0d2c46;padding:8px;overflow:auto}#side b{display:block;margin:4px 0}#graph{flex:1;width:100%}
+.draw{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:5}.draw div{background:#0d2c46;border:1px solid #5aaedc;border-radius:14px;padding:10px;display:grid;gap:6px}.draw canvas{background:#fff;border-radius:8px;touch-action:none;cursor:crosshair}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="bar"><button class="btn" id="new">＋ New</button><button class="btn on" id="m-edit">Edit</button><button class="btn" id="m-view">Preview</button><button class="btn" id="m-graph">Graph</button><button class="btn" id="draw">✏ Drawing</button><button class="btn" id="del">Delete</button><input id="q" placeholder="Search notes" style="padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;margin-left:auto"></div>
+<div id="main"><div id="list"></div><div id="mid"><input id="title" placeholder="Title"><textarea id="ed" spellcheck="false" placeholder="Write here. Link notes with [[Another note]]. Use - [ ] for checklists."></textarea><div id="view" hidden></div><canvas id="graph" hidden></canvas></div><div id="side"><b>Backlinks</b><div id="bl"></div><b>Links out</b><div id="out"></div></div></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $ = id => document.getElementById(id), KEY = "aeroNotesPlusV1";
+ let db = { notes: [{ id: "n1", title: "Welcome", body: "# Welcome\nThis is **Notes+**: notes that link to each other.\n\n- [ ] Try a checklist\n- [x] Open the Graph tab\n\nSee [[Ideas]] for more.", draw: {}, t: Date.now() }, { id: "n2", title: "Ideas", body: "## Ideas\nBack to [[Welcome]].\n\nUse `{{draw}}` via the Drawing button to embed sketches.", draw: {}, t: Date.now() }], sel: "n1" };
+ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.notes?.length) db = s; } catch {}
+ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+ let mode = "edit"; const cur = () => db.notes.find(n => n.id === db.sel) || db.notes[0];
+ const links = n => [...n.body.matchAll(/\[\[([^\]]+)\]\]/g)].map(m => m[1].trim());
+ const byTitle = t => db.notes.find(n => n.title.toLowerCase() === t.toLowerCase());
+ const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+ function md(n) {
+  return esc(n.body).split("\n").map((l, i) => {
+   let h = l.replace(/^### (.*)/, "<h3>$1</h3>").replace(/^## (.*)/, "<h2>$1</h2>").replace(/^# (.*)/, "<h1>$1</h1>");
+   h = h.replace(/^- \[( |x)\] (.*)/, (_, c, t) => `<div><input type="checkbox" data-l="${i}" ${c === "x" ? "checked" : ""}> ${t}</div>`).replace(/^- (.*)/, "<div>• $1</div>");
+   h = h.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/`(.+?)`/g, "<code>$1</code>");
+   h = h.replace(/\[\[([^\]]+)\]\]/g, (_, t) => `<a data-t="${t}" class="${byTitle(t) ? "" : "miss"}">${t}</a>`);
+   h = h.replace(/\{\{draw:(\w+)\}\}/g, (_, id) => n.draw[id] ? `<img src="${n.draw[id]}">` : "");
+   return /^<(h\d|div)/.test(h) ? h : h + "<br>";
+  }).join("");
+ }
+ function list() {
+  const q = $("q").value.toLowerCase(), box = $("list"); box.replaceChildren();
+  db.notes.filter(n => !q || (n.title + n.body).toLowerCase().includes(q)).sort((a, b) => b.t - a.t).forEach(n => { const d = document.createElement("div"); d.className = "n" + (n.id === db.sel ? " sel" : ""); d.innerHTML = `<b></b><small></small>`; d.children[0].textContent = n.title || "Untitled"; d.children[1].textContent = n.body.replace(/\s+/g, " ").slice(0, 36); d.onclick = () => { db.sel = n.id; render(); }; box.appendChild(d); });
+ }
+ function side() {
+  const n = cur(), bl = db.notes.filter(o => o.id !== n.id && links(o).some(t => t.toLowerCase() === n.title.toLowerCase()));
+  $("bl").replaceChildren(...(bl.length ? bl : [{ title: "none" }]).map(o => { const d = document.createElement("div"); d.className = o.id ? "n" : ""; d.textContent = o.title; if (o.id) d.onclick = () => { db.sel = o.id; render(); }; return d; }));
+  const out = [...new Set(links(n))];
+  $("out").replaceChildren(...(out.length ? out : ["none"]).map(t => { const d = document.createElement("div"); d.className = "n"; d.textContent = t; d.onclick = () => open(t); return d; }));
+ }
+ function open(t) { let n = byTitle(t); if (!n) { n = { id: "n" + Date.now(), title: t, body: "", draw: {}, t: Date.now() }; db.notes.push(n); } db.sel = n.id; save(); render(); }
+ function graph() {
+  const c = $("graph"), r = c.getBoundingClientRect(); c.width = r.width; c.height = r.height; const g = c.getContext("2d");
+  const N = db.notes.map((n, i) => ({ n, x: c.width / 2 + Math.cos(i) * 90, y: c.height / 2 + Math.sin(i) * 90, vx: 0, vy: 0 })), E = [];
+  N.forEach(a => links(a.n).forEach(t => { const b = N.find(x => x.n.title.toLowerCase() === t.toLowerCase()); if (b) E.push([a, b]); }));
+  for (let it = 0; it < 220; it++) { N.forEach(a => { N.forEach(b => { if (a !== b) { const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + 40; a.vx += dx / d2 * 40; a.vy += dy / d2 * 40; } }); a.vx += (c.width / 2 - a.x) * .004; a.vy += (c.height / 2 - a.y) * .004; }); E.forEach(([a, b]) => { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - 110) * .02; a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f; }); N.forEach(a => { a.x += a.vx; a.y += a.vy; a.vx *= .8; a.vy *= .8; }); }
+  g.clearRect(0, 0, c.width, c.height); g.strokeStyle = "rgba(160,220,255,.5)"; E.forEach(([a, b]) => { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
+  N.forEach(a => { g.fillStyle = a.n.id === db.sel ? "#7fe0ff" : "#2f8fc0"; g.beginPath(); g.arc(a.x, a.y, 9, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = "12px Segoe UI"; g.textAlign = "center"; g.fillText(a.n.title, a.x, a.y - 14); });
+  c.onclick = e => { const b = c.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, h = N.find(a => Math.hypot(a.x - x, a.y - y) < 14); if (h) { db.sel = h.n.id; setMode("edit"); } };
+  window.__graph = { nodes: N.length, edges: E.length };
+ }
+ function setMode(m) { mode = m; $("ed").hidden = m !== "edit"; $("view").hidden = m !== "view"; $("graph").hidden = m !== "graph"; ["edit", "view", "graph"].forEach(k => $("m-" + k).classList.toggle("on", k === m)); render(); }
+ function render() {
+  const n = cur(); list(); side(); $("title").value = n.title;
+  if (mode === "edit") $("ed").value = n.body;
+  if (mode === "view") { const v = $("view"); v.innerHTML = md(n); v.querySelectorAll("a[data-t]").forEach(a => a.onclick = () => open(a.dataset.t)); v.querySelectorAll("input[data-l]").forEach(i => i.onchange = () => { const L = n.body.split("\n"); L[+i.dataset.l] = L[+i.dataset.l].replace(/\[( |x)\]/, i.checked ? "[x]" : "[ ]"); n.body = L.join("\n"); n.t = Date.now(); save(); }); }
+  if (mode === "graph") graph();
+ }
+ $("ed").oninput = () => { const n = cur(); n.body = $("ed").value; n.t = Date.now(); save(); list(); side(); };
+ $("title").oninput = () => { const n = cur(); n.title = $("title").value; save(); list(); side(); };
+ $("new").onclick = () => { const n = { id: "n" + Date.now(), title: "New note", body: "", draw: {}, t: Date.now() }; db.notes.push(n); db.sel = n.id; save(); setMode("edit"); $("title").focus(); $("title").select(); };
+ $("del").onclick = () => { if (db.notes.length < 2) return; db.notes = db.notes.filter(n => n.id !== db.sel); db.sel = db.notes[0].id; save(); render(); };
+ $("m-edit").onclick = () => setMode("edit"); $("m-view").onclick = () => setMode("view"); $("m-graph").onclick = () => setMode("graph"); $("q").oninput = list;
+ $("draw").onclick = () => {
+  const o = document.createElement("div"); o.className = "draw"; o.innerHTML = '<div><canvas width="420" height="260"></canvas><span><button class="btn" id="dk">Insert</button> <button class="btn" id="dc">Cancel</button> <input type="color" id="col" value="#0b5a8a"></span></div>'; document.body.appendChild(o);
+  const c = o.querySelector("canvas"), g = c.getContext("2d"); g.lineWidth = 3; g.lineCap = "round"; let on = false;
+  c.onpointerdown = e => { on = true; const b = c.getBoundingClientRect(); g.strokeStyle = o.querySelector("#col").value; g.beginPath(); g.moveTo(e.clientX - b.left, e.clientY - b.top); c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (!on) return; const b = c.getBoundingClientRect(); g.lineTo(e.clientX - b.left, e.clientY - b.top); g.stroke(); }; c.onpointerup = () => on = false;
+  o.querySelector("#dc").onclick = () => o.remove();
+  o.querySelector("#dk").onclick = () => { const n = cur(), id = "d" + Date.now().toString(36); n.draw[id] = c.toDataURL("image/png"); n.body += `\n{{draw:${id}}}\n`; n.t = Date.now(); save(); o.remove(); render(); };
+ };
+ addEventListener("resize", () => mode === "graph" && graph());
+ setMode("edit");
+ window.__notes = { count: () => db.notes.length, setMode, graph: () => window.__graph, backlinks: t => db.notes.filter(o => links(o).some(x => x.toLowerCase() === t.toLowerCase())).length, db: () => db };
+})();
+</script></body></html>

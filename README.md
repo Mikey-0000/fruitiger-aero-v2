@@ -193,3 +193,11 @@ A material pass: the same glass everywhere, lit by one light.
 - Tab hidden = effects pause. Reduce glass and reduced-motion switch the extras off.
 
 The "refractive edge" is a lit lens rim, not true optical distortion.
+
+## v2.9 - Mind and space
+
+- **Aero Assistant** (Ctrl+Space): an offline, rule-based orb. It opens and closes apps, tiles windows, saves and loads workspaces, sets timers and reminders, converts units, does maths and changes the look. No cloud AI is involved.
+- **Smarter shell**: time-aware Start suggestions, a task-view timeline (Ctrl+Alt+Y), palette unit conversions and colour swatches, weather/focus/music-aware wallpaper, picture-in-picture, and an accessibility pass (labels, F6 region cycling, colour-blind-safe mode).
+- **Windowing**: tiling (Alt+Shift+T), saved workspaces (Coding, Chill, Focus), and Mission Control (F9) with drag between desktops.
+- **Feel**: rain and wipeable fog on the glass, magnetic snapping, bounce on drag release, throw-driven shadows, a sunrise boot and sunset shutdown, glass/aqua/retro cursors with a sparkle trail, and crystal and retro sound packs.
+- **Nine new apps**: Music Studio, Notes 2, Calendar and Mail, Aero Chat (BroadcastChannel), Mini IDE, 3D Playground, Arcade 2 (with two-tab Pong and a daily challenge), Widget Builder and Theme Gallery. Photos gains collage and make-wallpaper.

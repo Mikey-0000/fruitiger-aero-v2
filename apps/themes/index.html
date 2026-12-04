@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Theme Gallery</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:linear-gradient(#0f3a5c,#06182a);overflow:auto}
+body{padding:12px;display:grid;gap:12px;align-content:start}.btn{padding:4px 12px;border-radius:99px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.card{border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.06);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.card img{width:100%;height:96px;object-fit:cover;display:block}.card div{padding:8px 10px;display:grid;gap:5px}.card small{color:#8fc4e0}.sw{display:flex;gap:4px}.sw i{width:16px;height:16px;border-radius:50%;border:1px solid #fff}
+textarea,input{width:100%;padding:6px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:12px Consolas,monospace}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+</style></head><body>
+<div><b style="font-size:17px">Theme Gallery</b> <small style="color:#8fc4e0">Presets, plus export and import as a share code.</small></div>
+<div id="grid"></div>
+<div class="row"><button class="btn" id="exp">Export my theme</button><button class="btn" id="imp">Import code</button><button class="btn" id="rev">Revert last apply</button><span id="msg" style="color:#8fc4e0"></span></div>
+<textarea id="code" rows="3" placeholder="Your share code appears here. Paste someone else's and press Import."></textarea>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $ = id => document.getElementById(id), SK = "aeroSystemSettingsV1";
+ const P = [
+  { n: "Morning Aqua", theme: "aqua", wall: "default", colour: "#83c8eb", opacity: 80, blur: 15, glassSoft: 65 },
+  { n: "Glass Meadow", theme: "meadow", wall: "green-grass", colour: "#9be39a", opacity: 74, blur: 18, glassSoft: 70 },
+  { n: "Golden Hour", theme: "sunset", wall: "sunset-meadow", colour: "#ffc48a", opacity: 70, blur: 20, glassSoft: 80 },
+  { n: "Night Bay", theme: "night", wall: "night-bay", colour: "#5a7ccf", opacity: 78, blur: 16, glassSoft: 55 },
+  { n: "Sakura Frost", theme: "sakura", wall: "sakura-sky", colour: "#ffb8d4", opacity: 72, blur: 22, glassSoft: 85 },
+  { n: "Winter Glass", theme: "winter", wall: "winter-glass", colour: "#cfe9ff", opacity: 82, blur: 24, glassSoft: 75 },
+  { n: "Neon Rain", theme: "cyberpunk", wall: "cyberpunk", colour: "#ff3fb0", opacity: 70, blur: 14, glassSoft: 45 },
+  { n: "Vapor Dream", theme: "vaporwave", wall: "vaporwave", colour: "#b58cff", opacity: 72, blur: 20, glassSoft: 70 },
+  { n: "Deep Dive", theme: "aqua", wall: "deep-aqua", colour: "#4aa8d8", opacity: 76, blur: 18, glassSoft: 60 },
+  { n: "Crisp Light", theme: "aqua", wall: "american-aqua", colour: "#a8d8f0", opacity: 90, blur: 8, glassSoft: 35 }
+ ];
+ const read = () => { try { return JSON.parse(localStorage.getItem(SK) || "{}") || {}; } catch { return {}; } };
+ let undo = null;
+ function apply(p) { const s = read(); undo = JSON.stringify(s); const patch = { theme: p.theme, colour: p.colour, opacity: p.opacity, blur: p.blur, glassSoft: p.glassSoft }; if (p.wall) patch.wallpaper = `assets/wallpapers/${p.wall}.webp`; try { localStorage.setItem(SK, JSON.stringify({ ...s, ...patch })); $("msg").textContent = `Applied ${p.n || "theme"}.`; parent.postMessage({ aero: "notify", title: "Theme Gallery", text: `Applied ${p.n || "theme"}.` }, location.origin); } catch { /* ignore */ } }
+ P.forEach(p => { const c = document.createElement("div"); c.className = "card"; c.innerHTML = `<img src="../../assets/wallpapers/${p.wall}.webp" alt=""><div><b></b><span class="sw"><i style="background:${p.colour}"></i><small>${p.theme} · blur ${p.blur} · soft ${p.glassSoft}</small></span><button class="btn">Apply</button></div>`; c.querySelector("b").textContent = p.n; c.querySelector("button").onclick = () => apply(p); $("grid").appendChild(c); });
+ const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+ const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))));
+ $("exp").onclick = () => { const s = read(), w = String(s.wallpaper || "").match(/wallpapers\/([\w-]+)\.webp$/)?.[1]; const o = { n: "Shared theme", theme: s.theme || "aqua", wall: w || "default", colour: s.colour, opacity: s.opacity, blur: s.blur, glassSoft: s.glassSoft ?? 65 }; $("code").value = "AEROTHEME:" + enc(o); $("code").select(); try { navigator.clipboard?.writeText($("code").value); $("msg").textContent = "Copied. Send it to a friend."; } catch { $("msg").textContent = "Select and copy the code."; } };
+ $("imp").onclick = () => { try { const o = dec($("code").value.trim().replace(/^AEROTHEME:/, "")); if (!o || typeof o !== "object" || !/^[\w-]+$/.test(o.wall || "default")) throw 0; apply({ n: o.n || "Imported theme", theme: String(o.theme), wall: o.wall, colour: /^#[0-9a-f]{6}$/i.test(o.colour) ? o.colour : "#83c8eb", opacity: Math.max(20, Math.min(100, +o.opacity || 80)), blur: Math.max(0, Math.min(40, +o.blur || 15)), glassSoft: Math.max(0, Math.min(100, +o.glassSoft || 65)) }); } catch { $("msg").textContent = "That code is not valid."; } };
+ $("rev").onclick = () => { if (undo) { localStorage.setItem(SK, undo); undo = null; $("msg").textContent = "Reverted."; } };
+ window.__themes = { presets: P.length, apply: i => apply(P[i]), exp: () => { $("exp").click(); return $("code").value; }, imp: c => { $("code").value = c; $("imp").click(); return $("msg").textContent; }, enc, dec };
+})();
+</script></body></html>

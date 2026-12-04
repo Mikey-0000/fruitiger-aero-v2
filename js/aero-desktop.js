@@ -1114,7 +1114,7 @@
 
     });
 
-    window.aeroDesktops = { switchTo: switchDesktop, current: () => currentDesk };
+    window.aeroDesktops = { switchTo: switchDesktop, current: () => currentDesk, count: () => DESKS, of: id => applications[id]?.vd ?? 0, move(id, desk) { const app = applications[id]; if (!app || desk < 0 || desk >= DESKS) return false; app.vd = desk; applyDesk(0); paintSwitcher(); return true; } };
 
     paintSwitcher();
 

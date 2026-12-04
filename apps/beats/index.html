@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Music Studio</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:auto}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:7px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.on{background:linear-gradient(#bff4ff,#37c8ff)}
+#roll{display:grid;gap:2px;padding:10px;overflow:auto;flex:1;align-content:start}
+.row{display:grid;grid-template-columns:44px repeat(16,1fr);gap:2px}.row b{font-size:10px;color:#8fc4e0;align-self:center}
+.c{height:20px;border-radius:4px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);cursor:pointer}.c.on{background:linear-gradient(#bff4ff,#37c8ff);box-shadow:0 0 8px #37c8ff}.c.now{outline:2px solid #fff}.c:nth-child(4n+2){border-left-color:rgba(255,255,255,.35)}
+#pads{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:0 10px 10px}.pad{height:54px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.05));color:#fff;font-weight:600;cursor:pointer}.pad:active,.pad.hit{background:linear-gradient(#e4fff0,#4be08a);color:#06391f}
+.pad small{display:block;font-weight:400;opacity:.7}label{display:flex;gap:5px;align-items:center}input[type=range]{width:90px}.hint{color:#8fc4e0;font-size:11px;padding:0 10px 8px}
+</style></head><body>
+<div class="bar"><button class="btn" id="play">▶ Play</button><label>BPM <input type="range" id="bpm" min="60" max="180" value="104"><b id="bv">104</b></label>
+<label>Sound <select id="inst"><option value="bell">Glass bell</option><option value="pad">Soft pad</option><option value="lead">Saw lead</option><option value="bass">Bass</option></select></label>
+<label>Scale <select id="scale"><option value="0,2,4,7,9">Major pent.</option><option value="0,3,5,7,10">Minor pent.</option><option value="0,2,3,5,7,8,10">Natural minor</option></select></label>
+<button class="btn" id="rec">● Rec pads</button><button class="btn" id="pre">Preset</button><button class="btn" id="clr">Clear</button><button class="btn" id="exp">Export WAV</button><span id="msg" class="hint"></span></div>
+<div id="roll"></div><div id="pads"></div><div class="hint">Click the grid to place notes. Pads: A S D F G H J K. Record while playing to loop a drum take.</div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $ = id => document.getElementById(id), KEY = "aeroBeatsV1", ROWS = 8, STEPS = 16;
+ const DRUMS = ["Kick","Snare","Hat","Clap","Tom","Rim","Cowbell","Crash"], KEYS = "asdfghjk";
+ let st = { bpm: 104, inst: "bell", scale: "0,2,4,7,9", notes: Array.from({length: ROWS}, () => Array(STEPS).fill(0)), drums: Array.from({length: 8}, () => Array(STEPS).fill(0)) };
+ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.notes) st = s; } catch {}
+ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+ let ctx, master, playing = false, step = 0, nextT = 0, timer = 0, rec = false;
+ const audio = () => { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .7; master.connect(ctx.destination); } if (ctx.state === "suspended") ctx.resume(); return ctx; };
+ const env = (g, t, a, d, p) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(p, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
+ const noise = (c, d) => { const b = c.createBuffer(1, Math.max(1, c.sampleRate * d), c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; };
+ function drum(c, out, i, t) {
+  const g = c.createGain(); g.connect(out);
+  if (i === 0) { const o = c.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .14); env(g, t, .005, .3, 1); o.connect(g); o.start(t); o.stop(t + .4); }
+  else if (i === 1 || i === 3) { const n = noise(c, .3), f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = i === 1 ? 1800 : 1200; env(g, t, .002, i === 1 ? .17 : .12, .8); n.connect(f); f.connect(g); n.start(t); }
+  else if (i === 2 || i === 7) { const n = noise(c, .6), f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7000; env(g, t, .001, i === 2 ? .05 : .5, .4); n.connect(f); f.connect(g); n.start(t); }
+  else if (i === 4) { const o = c.createOscillator(); o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(90, t + .2); env(g, t, .004, .3, .8); o.connect(g); o.start(t); o.stop(t + .4); }
+  else if (i === 5) { const o = c.createOscillator(); o.type = "square"; o.frequency.value = 1700; env(g, t, .001, .04, .25); o.connect(g); o.start(t); o.stop(t + .08); }
+  else { [540, 800].forEach(f => { const o = c.createOscillator(); o.type = "square"; o.frequency.value = f; const gg = c.createGain(); env(gg, t, .002, .18, .12); o.connect(gg); gg.connect(out); o.start(t); o.stop(t + .25); }); }
+ }
+ function note(c, out, kind, semis, t, len) {
+  const f = 261.63 * Math.pow(2, semis / 12), g = c.createGain(); g.connect(out);
+  if (kind === "bell") [1, 2.76, 5.4].forEach((m, k) => { const o = c.createOscillator(); o.frequency.value = f * m; const gg = c.createGain(); env(gg, t, .004, 1.1 / (k + 1), .2 / (k + 1)); o.connect(gg); gg.connect(g); o.start(t); o.stop(t + 1.3); });
+  else { const o = c.createOscillator(); o.type = kind === "pad" ? "triangle" : "sawtooth"; o.frequency.value = kind === "bass" ? f / 4 : f; const fl = c.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = kind === "lead" ? 2600 : 900; env(g, t, kind === "pad" ? .08 : .01, len * 1.3, kind === "bass" ? .5 : .22); o.connect(fl); fl.connect(g); o.start(t); o.stop(t + len * 1.6 + .2); }
+ }
+ const pitches = () => st.scale.split(",").map(Number);
+ const semi = r => { const p = pitches(), k = ROWS - 1 - r; return p[k % p.length] + 12 * Math.floor(k / p.length) - 12; };
+ function schedule(c, out, s, t, spb) {
+  st.notes.forEach((row, r) => { if (row[s]) note(c, out, st.inst, semi(r), t, spb * 2); });
+  st.drums.forEach((row, i) => { if (row[s]) drum(c, out, i, t); });
+ }
+ function tick() { const spb = 60 / st.bpm / 4; while (nextT < ctx.currentTime + .12) { const s = step; schedule(ctx, master, s, nextT, spb); setTimeout(() => mark(s), Math.max(0, (nextT - ctx.currentTime) * 1000)); nextT += spb; step = (step + 1) % STEPS; } }
+ function mark(s) { document.querySelectorAll(".c.now").forEach(e => e.classList.remove("now")); document.querySelectorAll(`.c[data-s="${s}"]`).forEach(e => e.classList.add("now")); curStep = s; }
+ let curStep = 0;
+ function play(on) { playing = on; $("play").textContent = on ? "■ Stop" : "▶ Play"; clearInterval(timer); if (on) { audio(); step = 0; nextT = ctx.currentTime + .05; tick(); timer = setInterval(tick, 25); } else mark(-1); }
+ function build() {
+  const r = $("roll"); r.replaceChildren();
+  for (let i = 0; i < ROWS; i++) { const row = document.createElement("div"); row.className = "row"; row.innerHTML = `<b>${["C","D","E","G","A"][(ROWS - 1 - i) % 5] || ""}</b>`; for (let s = 0; s < STEPS; s++) { const c = document.createElement("div"); c.className = "c" + (st.notes[i][s] ? " on" : ""); c.dataset.s = s; c.onclick = () => { st.notes[i][s] ^= 1; c.classList.toggle("on"); if (st.notes[i][s]) { audio(); note(ctx, master, st.inst, semi(i), ctx.currentTime, .3); } save(); }; row.appendChild(c); } r.appendChild(row); }
+  DRUMS.forEach((n, i) => { const row = document.createElement("div"); row.className = "row"; row.innerHTML = `<b>${n}</b>`; for (let s = 0; s < STEPS; s++) { const c = document.createElement("div"); c.className = "c" + (st.drums[i][s] ? " on" : ""); c.dataset.s = s; c.onclick = () => { st.drums[i][s] ^= 1; c.classList.toggle("on"); save(); }; row.appendChild(c); } r.appendChild(row); });
+ }
+ function pad(i) { audio(); drum(ctx, master, i, ctx.currentTime); const e = document.querySelectorAll(".pad")[i]; e.classList.add("hit"); setTimeout(() => e.classList.remove("hit"), 90); if (rec && playing) { st.drums[i][curStep] = 1; save(); build(); } }
+ DRUMS.forEach((n, i) => { const b = document.createElement("button"); b.className = "pad"; b.innerHTML = `${n}<small>${KEYS[i].toUpperCase()}</small>`; b.onpointerdown = () => pad(i); $("pads").appendChild(b); });
+ addEventListener("keydown", e => { if (e.target.matches("input,select,textarea") || e.ctrlKey || e.metaKey) return; const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0) pad(i); if (e.code === "Space") { e.preventDefault(); play(!playing); } });
+ $("play").onclick = () => play(!playing);
+ $("bpm").value = st.bpm; $("bv").textContent = st.bpm; $("bpm").oninput = () => { st.bpm = +$("bpm").value; $("bv").textContent = st.bpm; save(); };
+ $("inst").value = st.inst; $("inst").onchange = () => { st.inst = $("inst").value; save(); };
+ $("scale").value = st.scale; $("scale").onchange = () => { st.scale = $("scale").value; save(); };
+ $("rec").onclick = () => { rec = !rec; $("rec").classList.toggle("on", rec); };
+ $("clr").onclick = () => { st.notes.forEach(r => r.fill(0)); st.drums.forEach(r => r.fill(0)); save(); build(); };
+ const PRESETS = [
+  { bpm: 96, inst: "bell", scale: "0,2,4,7,9", n: [[0,3,6,9,12],[1,5,9,13],[2,10],[4,12],[7,15],[0,8],[3,11],[6,14]], d: [[0,4,8,12],[4,12],[0,2,4,6,8,10,12,14],[],[],[],[],[]] },
+  { bpm: 120, inst: "lead", scale: "0,3,5,7,10", n: [[0,6],[2,8,14],[4,10],[1,12],[3,7],[5,13],[9],[11,15]], d: [[0,3,6,8,11],[4,12],[2,6,10,14],[12],[],[],[],[15]] },
+  { bpm: 84, inst: "pad", scale: "0,2,3,5,7,8,10", n: [[0,8],[],[2,10],[],[4,12],[],[6,14],[]], d: [[0,10],[4,12],[0,4,8,12],[],[],[],[],[0]] }
+ ];
+ let pi = 0;
+ $("pre").onclick = () => { const p = PRESETS[pi++ % PRESETS.length]; st.bpm = p.bpm; st.inst = p.inst; st.scale = p.scale; st.notes = Array.from({length: ROWS}, (_, r) => { const a = Array(STEPS).fill(0); (p.n[r] || []).forEach(s => a[s] = 1); return a; }); st.drums = Array.from({length: 8}, (_, r) => { const a = Array(STEPS).fill(0); (p.d[r] || []).forEach(s => a[s] = 1); return a; }); $("bpm").value = st.bpm; $("bv").textContent = st.bpm; $("inst").value = st.inst; $("scale").value = st.scale; save(); build(); };
+ // ---- WAV export (2 loops, offline render)
+ function wav(buf) { const n = buf.length, ch = buf.getChannelData(0), out = new DataView(new ArrayBuffer(44 + n * 2)); const w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0))); w(0, "RIFF"); out.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, buf.sampleRate, true); out.setUint32(28, buf.sampleRate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, "data"); out.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, ch[i])) * 32767, true); return out.buffer; }
+ async function exportWav() {
+  const spb = 60 / st.bpm / 4, dur = spb * STEPS * 2 + 1.5, rate = 22050, oc = new OfflineAudioContext(1, Math.ceil(dur * rate), rate), m = oc.createGain(); m.gain.value = .7; m.connect(oc.destination);
+  for (let k = 0; k < STEPS * 2; k++) schedule(oc, m, k % STEPS, .05 + k * spb, spb);
+  const buf = await oc.startRendering(), bytes = new Uint8Array(wav(buf)); let bin = ""; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  const url = "data:audio/wav;base64," + btoa(bin), name = `Beat ${new Date().toISOString().slice(0, 16).replace("T", " ").replace(":", "-")}.wav`;
+  try { await (parent.aeroApps?.ensureFS?.() ?? null); const files = JSON.parse(localStorage.getItem("aeroFileSystemV1") || "[]"); files.push({ id: "beat" + Date.now(), name, type: "audio", parent: "music", content: url }); localStorage.setItem("aeroFileSystemV1", JSON.stringify(files)); parent.postMessage({ aero: "refresh-explorer" }, location.origin); $("msg").textContent = "Saved to Music: " + name; } catch { $("msg").textContent = "Could not save to Music."; }
+  const a = document.createElement("a"); a.href = url; a.download = name; a.click(); window.__beatsWav = bytes.length;
+ }
+ $("exp").onclick = () => { $("msg").textContent = "Rendering…"; exportWav(); };
+ build();
+ window.__beats = { state: () => st, wavSize: () => window.__beatsWav || 0, exportWav, play, toggle: (r, s) => { st.notes[r][s] ^= 1; build(); } };
+})();
+</script></body></html>

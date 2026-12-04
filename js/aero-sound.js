@@ -268,6 +268,59 @@
 
         },
 
+        // v2.9 crystal pack: small high bells
+
+        crys(t) {
+
+            tone(1568, t, 0.5, 0.05, "triangle");
+            tone(2349, t + 0.02, 0.4, 0.025, "sine");
+
+        },
+
+        crys2(t) {
+
+            tone(1319, t, 0.6, 0.05, "triangle");
+            tone(1975, t + 0.07, 0.6, 0.04, "triangle");
+            tone(2637, t + 0.14, 0.7, 0.03, "sine");
+
+        },
+
+        crys3(t) {
+
+            tone(1760, t, 0.4, 0.04, "triangle", 1175);
+            tone(1175, t + 0.08, 0.5, 0.03, "sine");
+
+        },
+
+        // v2.9 retro pack: square-wave blips
+
+        blip(t) {
+
+            tone(880, t, 0.06, 0.05, "square", 1320);
+
+        },
+
+        blip2(t) {
+
+            tone(523, t, 0.07, 0.05, "square");
+            tone(784, t + 0.07, 0.07, 0.05, "square");
+            tone(1046, t + 0.14, 0.1, 0.05, "square");
+
+        },
+
+        blip3(t) {
+
+            tone(784, t, 0.07, 0.05, "square");
+            tone(392, t + 0.07, 0.12, 0.05, "square");
+
+        },
+
+        sweep(t) {
+
+            tone(300, t, 0.2, 0.04, "sawtooth", 1200);
+
+        },
+
         // Bubble pop: a click, a tiny noise burst and a high ping
 
         pop(t) {
@@ -317,7 +370,12 @@
        PUBLIC API
        ==================================== */
 
-    const WATER = { bloop: "drip", tink: "dew", tonk: "dewlow", whoosh: "glide" };
+    const PACKS = {
+        water: { bloop: "drip", tink: "dew", tonk: "dewlow", whoosh: "glide" },
+        aqua: { bloop: "drip", tink: "dew", tonk: "dewlow", whoosh: "glide", pop: "drip" },
+        crystal: { bloop: "crys", tink: "crys2", tonk: "crys3", whoosh: "glide" },
+        retro: { bloop: "blip", tink: "blip2", tonk: "blip3", whoosh: "sweep", pop: "blip" }
+    };
 
     const lastPlayed = {};
 
@@ -329,7 +387,9 @@
 
         // v2.8: the water theme swaps the glassy defaults for softer droplets
 
-        if (settings().soundTheme !== "classic") name = WATER[name] || name;
+        const theme = settings().soundTheme || "water";
+
+        name = (PACKS[theme] || {})[name] || name;
 
         if (!sounds[name]) return;
 

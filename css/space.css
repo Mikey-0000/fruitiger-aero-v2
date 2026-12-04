@@ -1,0 +1,69 @@
+/* ========================================
+   AERO OS v2.9 - SPACE (tiling, Mission Control, rain on glass, cinematic boot, cursors)
+   ======================================== */
+
+/* ---------- tiling ---------- */
+html .app-window.tiled:not(.is-dragging) {
+    transition:
+        left .42s var(--g-spring, cubic-bezier(.34, 1.56, .64, 1)), top .42s var(--g-spring, cubic-bezier(.34, 1.56, .64, 1)),
+        width .42s var(--g-ease, ease), height .42s var(--g-ease, ease),
+        --g-bd .6s ease, box-shadow .4s ease, backdrop-filter .4s ease, -webkit-backdrop-filter .4s ease;
+    max-width: none; max-height: none;
+}
+html[data-tiling="on"] .app-window.tiled .window-titlebar { cursor: move; }
+
+/* ---------- Mission Control ---------- */
+#mission-button {
+    position: relative; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex-shrink: 0; cursor: pointer;
+    background: linear-gradient(#ffffff50, #ffffff10 48%, #00000020 50%, #ffffff20); border: 1px solid #ffffff60; border-radius: 7px;
+    box-shadow: inset 0 1px 2px #ffffff50, 0 3px 8px #00000020; transition: 180ms ease;
+}
+#mission-button:hover { background: #a8eaff70; box-shadow: 0 0 18px #9beaff, inset 0 1px 3px white; }
+.mc-ic { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 24px; height: 18px; }
+.mc-ic i { border-radius: 2px; background: linear-gradient(#fff, #9fe0ff); border: 1px solid rgba(255, 255, 255, .9); box-shadow: 0 0 6px rgba(150, 230, 255, .8); }
+
+#mission { position: fixed; inset: 0; z-index: 100008; display: flex; flex-direction: column; gap: 16px; padding: 28px 34px; color: #fff; background: rgba(5, 40, 80, .55); backdrop-filter: blur(18px) saturate(130%); -webkit-backdrop-filter: blur(18px) saturate(130%); animation: gBlurIn .3s ease backwards; }
+#mission[hidden] { display: none; }
+.mc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mc-ws { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mc-chip { padding: 5px 14px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .7); background: linear-gradient(rgba(255, 255, 255, .4), rgba(255, 255, 255, .1)); color: #fff; cursor: pointer; font: 13px "Segoe UI", sans-serif; text-shadow: 0 1px 3px rgba(0, 40, 80, .6); }
+.mc-chip:hover, .mc-chip.on { background: linear-gradient(rgba(190, 245, 255, .7), rgba(90, 200, 245, .5)); box-shadow: 0 0 14px rgba(130, 230, 255, .7); }
+.mc-x { width: 34px; height: 34px; padding: 0; font-size: 20px; cursor: pointer; }
+.mc-cols { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; min-height: 0; }
+.mc-col { border-radius: 20px; padding: 12px; border: 1px solid rgba(255, 255, 255, .45); background: linear-gradient(160deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .05)); box-shadow: inset 0 1px 2px rgba(255, 255, 255, .5); display: flex; flex-direction: column; min-height: 0; transition: background .2s, box-shadow .2s; }
+.mc-col.cur { box-shadow: inset 0 1px 2px rgba(255, 255, 255, .6), 0 0 26px rgba(130, 230, 255, .6); }
+.mc-col.over { background: rgba(130, 230, 255, .3); }
+.mc-col h4 { margin: 0 0 8px; cursor: pointer; font-weight: 600; text-shadow: 0 1px 4px rgba(0, 40, 80, .6); }
+.mc-cards { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-content: start; }
+.mc-card { border-radius: 14px; overflow: hidden; cursor: grab; border: 1px solid rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .15); box-shadow: 0 8px 20px rgba(0, 20, 60, .35); transition: transform .3s var(--g-spring, ease); }
+.mc-card:hover, .mc-card:focus-visible { transform: translateY(-4px) scale(1.03); }
+.mc-th { height: 92px; display: grid; place-items: center; background: linear-gradient(160deg, #6fc4f0, #2a7fbf) center / cover no-repeat; }
+.mc-th img { width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4)); }
+.mc-t { padding: 6px 9px; font-size: 12px; background: rgba(255, 255, 255, .25); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-empty { grid-column: 1 / -1; text-align: center; opacity: .6; padding: 22px 0; font-size: 12px; }
+html.mc-open #assist-orb { display: none; }
+
+/* ---------- rain + fog on glass, cursor trail ---------- */
+#rain-glass { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9400; pointer-events: none; }
+#rain-glass[hidden] { display: none; }
+#cursor-trail { position: fixed; inset: 0; z-index: 100020; pointer-events: none; }
+#cursor-trail[hidden] { display: none; }
+
+/* ---------- cinematic boot + shutdown ---------- */
+.cine { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.cine-sky { position: absolute; inset: 0; background: linear-gradient(#020a1a 0%, #0a2c55 55%, #1c5e8f 100%); animation: cineSkyRise 4.2s ease-out forwards; }
+.cine-sun { position: absolute; left: 50%; bottom: 30%; width: 220px; height: 220px; margin-left: -110px; border-radius: 50%; background: radial-gradient(circle, #fffbe0 0%, #ffe28a 28%, rgba(255, 190, 90, .55) 52%, rgba(255, 150, 60, 0) 72%); filter: blur(1px); animation: cineSunRise 4.2s cubic-bezier(.2, .7, .2, 1) forwards; }
+.cine-sun i { position: absolute; inset: 62px; border-radius: 50%; background: #fffdf0; box-shadow: 0 0 60px 20px rgba(255, 235, 170, .9); }
+.cine-rays { position: absolute; left: 50%; bottom: 30%; width: 900px; height: 900px; margin: 0 0 -450px -450px; background: repeating-conic-gradient(from 0deg, rgba(255, 240, 190, .18) 0 4deg, transparent 4deg 14deg); -webkit-mask: radial-gradient(circle, #000, transparent 65%); mask: radial-gradient(circle, #000, transparent 65%); opacity: 0; animation: cineRays 4.2s ease-out forwards, cineSpin 40s linear infinite; }
+.cine-pane { position: absolute; left: 0; right: 0; bottom: 0; height: 36%; background: linear-gradient(180deg, rgba(190, 235, 255, .28), rgba(60, 150, 210, .35)); border-top: 1px solid rgba(255, 255, 255, .7); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 1px 2px rgba(255, 255, 255, .8); }
+.cine-sea { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(rgba(255, 220, 140, .0), rgba(255, 220, 140, .18)); mix-blend-mode: screen; }
+@keyframes cineSunRise { from { transform: translateY(260px) scale(.7); opacity: .2; } to { transform: translateY(-110px) scale(1.05); opacity: 1; } }
+@keyframes cineSkyRise { from { filter: brightness(.35); } to { filter: brightness(1.15); } }
+@keyframes cineRays { from { opacity: 0; } 70% { opacity: .7; } to { opacity: .45; } }
+@keyframes cineSpin { to { rotate: 360deg; } }
+.cine-set .cine-sun { animation-name: cineSunSet; }
+.cine-set .cine-sky { animation-name: cineSkySet; background: linear-gradient(#0a1030 0%, #5a2a6a 50%, #e0784a 100%); }
+@keyframes cineSunSet { from { transform: translateY(-110px) scale(1.05); } to { transform: translateY(300px) scale(.8); opacity: .1; } }
+@keyframes cineSkySet { from { filter: brightness(1.1); } to { filter: brightness(.3); } }
+
+@media (prefers-reduced-motion: reduce) { .cine-sun, .cine-sky, .cine-rays { animation-duration: .01s; } #assist-orb { animation: none; } }

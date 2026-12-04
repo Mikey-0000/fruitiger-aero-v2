@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero IDE</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.on{background:linear-gradient(#bff4ff,#37c8ff)}
+#tabs{display:flex;gap:2px;padding:4px 6px 0;background:#08192b;overflow:auto}.tab{padding:5px 12px;border-radius:8px 8px 0 0;background:#0d2c46;cursor:pointer;white-space:nowrap;border:1px solid #2f7fb0;border-bottom:0}.tab.sel{background:#071a2c;color:#fff;box-shadow:inset 0 2px 0 #37c8ff}.tab i{font-style:normal;margin-left:8px;opacity:.6}
+#main{flex:1;display:flex;min-height:0}#side{width:170px;border-right:1px solid #2f7fb0;background:#0d2c46;overflow:auto;padding:6px;display:grid;gap:4px;align-content:start}#side b{font-size:11px;color:#8fc4e0;margin-top:4px}
+.sn{padding:4px 8px;border-radius:7px;cursor:pointer;background:rgba(255,255,255,.06);font-size:12px}.sn:hover{background:rgba(120,210,255,.25)}
+#ed{flex:1;position:relative;display:flex;min-width:0}#ln{width:38px;padding:10px 4px;text-align:right;color:#5f8ca8;font:13px/1.5 Consolas,monospace;background:#061625;overflow:hidden;user-select:none;white-space:pre}
+#code{flex:1;resize:none;border:0;outline:0;padding:10px;background:#071a2c;color:#d8efff;font:13px/1.5 Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
+#ac{position:absolute;z-index:3;background:#0d2c46;border:1px solid #5aaedc;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:120px}#ac div{padding:3px 10px;font:12px Consolas,monospace;cursor:pointer}#ac div.sel{background:#2f8fc0}
+#out{width:38%;display:flex;flex-direction:column;border-left:1px solid #2f7fb0}#log{flex:1;overflow:auto;padding:8px;font:12px Consolas,monospace;background:#05121f;white-space:pre-wrap}#log .e{color:#ff9d9d}#out iframe{flex:1;border:0;background:#fff;display:none}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="bar"><button class="btn" id="run">▶ Run</button><button class="btn" id="new">＋ File</button><button class="btn" id="ren">Rename</button><button class="btn" id="exp">Save to Documents</button><span style="color:#8fc4e0;font-size:11px">Ctrl+Enter runs · Tab accepts a suggestion · .js runs here · .html previews</span></div>
+<div id="tabs"></div>
+<div id="main"><div id="side"></div><div id="ed"><div id="ln"></div><textarea id="code" spellcheck="false"></textarea><div id="ac" hidden></div></div><div id="out"><div id="log"></div><iframe id="pv" sandbox="allow-scripts"></iframe></div></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $ = id => document.getElementById(id), KEY = "aeroIdeV1";
+ const SNIP = { "for loop": "for (let i = 0; i < 10; i++) {\n  console.log(i);\n}\n", "fetch json": "const r = await fetch(url);\nconst data = await r.json();\n", "class": "class Thing {\n  constructor(x) { this.x = x; }\n  hello() { return `hi ${this.x}`; }\n}\n", "debounce": "const debounce = (fn, ms = 200) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };\n", "html page": "<!DOCTYPE html>\n<html><body style=\"font:16px sans-serif;background:#cfeaff\">\n<h1>Hello glass</h1>\n<script>document.body.append(' ' + new Date().toLocaleTimeString())<\/script>\n</body></html>\n" };
+ const STORE = { "fizzbuzz.js": "for (let i = 1; i <= 30; i++) console.log(i % 15 ? i % 5 ? i % 3 ? i : 'Fizz' : 'Buzz' : 'FizzBuzz');\n", "primes.js": "const p = []; for (let n = 2; p.length < 20; n++) if (p.every(x => n % x)) p.push(n);\nconsole.log(p.join(' '));\n", "clock.html": "<!DOCTYPE html><body style=\"margin:0;display:grid;place-items:center;height:100vh;background:linear-gradient(#7fd0ff,#e6f8ff);font:700 64px 'Segoe UI'\"><div id=t></div><script>setInterval(()=>t.textContent=new Date().toLocaleTimeString(),250)<\/script>", "sort-demo.js": "const a = [5, 3, 9, 1, 7];\nconsole.log('sorted', [...a].sort((x, y) => x - y));\n" };
+ const WORDS = ["console.log", "function", "const", "let", "return", "async", "await", "document.querySelector", "addEventListener", "setTimeout", "setInterval", "JSON.stringify", "JSON.parse", "Array.from", "Object.entries", "Math.random", "Math.floor", "localStorage", "fetch", "class", "import", "export", "new Promise", "requestAnimationFrame"];
+ let db = { files: [{ name: "hello.js", code: "// Press Ctrl+Enter\nconst glass = ['frost', 'tint', 'shine'];\nglass.forEach((g, i) => console.log(i + 1, g));\nconsole.log('Done at', new Date().toLocaleTimeString());\n" }], sel: 0 };
+ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.files?.length) db = s; } catch {}
+ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+ const cur = () => db.files[db.sel] || db.files[0];
+ function tabs() { const t = $("tabs"); t.replaceChildren(); db.files.forEach((f, i) => { const d = document.createElement("div"); d.className = "tab" + (i === db.sel ? " sel" : ""); d.innerHTML = "<span></span><i title='Close'>×</i>"; d.children[0].textContent = f.name; d.onclick = e => { if (e.target.tagName === "I") { if (db.files.length > 1) { db.files.splice(i, 1); db.sel = Math.max(0, Math.min(db.sel, db.files.length - 1)); save(); load(); } } else { db.sel = i; save(); load(); } }; t.appendChild(d); }); }
+ function side() { const s = $("side"); s.replaceChildren(); const h = t => { const b = document.createElement("b"); b.textContent = t; s.appendChild(b); }; h("Snippets"); Object.entries(SNIP).forEach(([n, c]) => { const d = document.createElement("div"); d.className = "sn"; d.textContent = n; d.onclick = () => { const e = $("code"), p = e.selectionStart; e.value = e.value.slice(0, p) + c + e.value.slice(e.selectionEnd); e.focus(); e.selectionStart = e.selectionEnd = p + c.length; changed(); }; s.appendChild(d); }); h("Script store"); Object.keys(STORE).forEach(n => { const d = document.createElement("div"); d.className = "sn"; d.textContent = "＋ " + n; d.onclick = () => { if (!db.files.some(f => f.name === n)) db.files.push({ name: n, code: STORE[n] }); db.sel = db.files.findIndex(f => f.name === n); save(); load(); }; s.appendChild(d); }); }
+ function lines() { const n = $("code").value.split("\n").length; $("ln").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n"); $("ln").scrollTop = $("code").scrollTop; }
+ function load() { $("code").value = cur().code; tabs(); lines(); }
+ function changed() { cur().code = $("code").value; save(); lines(); suggest(); }
+ let sug = [], si = 0;
+ function suggest() {
+  const e = $("code"), p = e.selectionStart, m = e.value.slice(0, p).match(/[\w.]+$/); const ac = $("ac");
+  if (!m || m[0].length < 2) { ac.hidden = true; sug = []; return; }
+  const own = [...new Set(e.value.match(/[A-Za-z_]\w{3,}/g) || [])]; sug = [...WORDS, ...own].filter(w => w.startsWith(m[0]) && w !== m[0]).slice(0, 6);
+  if (!sug.length) { ac.hidden = true; return; } si = 0; ac.hidden = false; ac.replaceChildren(...sug.map((w, i) => { const d = document.createElement("div"); d.textContent = w; d.className = i === 0 ? "sel" : ""; d.onmousedown = ev => { ev.preventDefault(); accept(i); }; return d; }));
+  const lines = e.value.slice(0, p).split("\n"); ac.style.left = Math.min(240, 50 + lines[lines.length - 1].length * 7.8) + "px"; ac.style.top = Math.min(260, 14 + lines.length * 19.5 - e.scrollTop) + "px";
+ }
+ function accept(i) { const e = $("code"), p = e.selectionStart, m = e.value.slice(0, p).match(/[\w.]+$/); const w = sug[i]; e.value = e.value.slice(0, p - m[0].length) + w + e.value.slice(p); e.selectionStart = e.selectionEnd = p - m[0].length + w.length; $("ac").hidden = true; changed(); }
+ $("code").oninput = changed; $("code").onscroll = () => $("ln").scrollTop = $("code").scrollTop;
+ $("code").onkeydown = e => {
+  if (!$("ac").hidden && (e.key === "Tab" || e.key === "Enter")) { e.preventDefault(); accept(si); return; }
+  if (!$("ac").hidden && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); si = (si + (e.key === "ArrowDown" ? 1 : sug.length - 1)) % sug.length; [...$("ac").children].forEach((d, i) => d.classList.toggle("sel", i === si)); return; }
+  if (e.key === "Escape") $("ac").hidden = true;
+  if (e.key === "Tab") { e.preventDefault(); const t = e.target, p = t.selectionStart; t.value = t.value.slice(0, p) + "  " + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = p + 2; changed(); }
+  if (e.key === "Enter" && e.ctrlKey) { e.preventDefault(); run(); }
+ };
+ let result = "";
+ function run() {
+  const f = cur(), log = $("log"), pv = $("pv"); log.textContent = ""; result = "";
+  if (/\.html?$/i.test(f.name)) { log.style.display = "none"; pv.style.display = "block"; pv.srcdoc = f.code; result = "html"; return; }
+  pv.style.display = "none"; log.style.display = "block";
+  const doc = `<script>const send=(k,a)=>parent.postMessage({ide:k,t:a.map(x=>{try{return typeof x==='string'?x:JSON.stringify(x)}catch{return String(x)}}).join(' ')},'*');console.log=(...a)=>send('log',a);console.error=(...a)=>send('err',a);addEventListener('error',e=>send('err',[e.message]));(async()=>{try{${f.code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){send('err',[String(e)])}send('end',[])})()<\/script>`;
+  pv.srcdoc = doc; pv.style.display = "none";
+ }
+ addEventListener("message", e => { const d = e.data; if (!d || !d.ide || e.source !== $("pv").contentWindow) return; if (d.ide === "end") { result += "\n"; return; } const l = document.createElement("div"); if (d.ide === "err") l.className = "e"; l.textContent = d.t; $("log").appendChild(l); result += d.t + "\n"; });
+ $("run").onclick = run;
+ $("new").onclick = () => { let n = "untitled" + (db.files.length + 1) + ".js"; db.files.push({ name: n, code: "" }); db.sel = db.files.length - 1; save(); load(); $("code").focus(); };
+ $("ren").onclick = () => { const n = prompt("File name", cur().name); if (n) { cur().name = n.slice(0, 30); save(); tabs(); } };
+ $("exp").onclick = async () => { try { await (parent.aeroApps?.ensureFS?.() ?? null); const fs = JSON.parse(localStorage.getItem("aeroFileSystemV1") || "[]"); fs.push({ id: "ide" + Date.now(), name: cur().name.endsWith(".txt") ? cur().name : cur().name + ".txt", type: "text", parent: "documents", content: cur().code }); localStorage.setItem("aeroFileSystemV1", JSON.stringify(fs)); parent.postMessage({ aero: "refresh-explorer" }, location.origin); parent.postMessage({ aero: "notify", title: "Aero IDE", text: "Saved to Documents." }, location.origin); } catch {} };
+ side(); load();
+ window.__ide = { files: () => db.files.length, run, output: () => $("log").textContent, setCode: c => { $("code").value = c; changed(); }, suggest: s => { $("code").value = s; $("code").selectionStart = $("code").selectionEnd = s.length; suggest(); return sug.slice(); } };
+})();
+</script></body></html>

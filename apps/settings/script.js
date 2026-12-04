@@ -898,7 +898,8 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
     ["lang-select", "language"],
     ["perf-mode", "perfMode"],
     ["glass-quality", "glassQuality"],
-    ["sound-theme", "soundTheme"]
+    ["sound-theme", "soundTheme"],
+    ["cursor-pack", "cursorPack"]
 ].forEach(([id, key]) => {
 
     const select = document.getElementById(id);
@@ -923,7 +924,11 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
 
 [
     ["glass-sun", "glassSun", true],
-    ["glass-bokeh", "glassBokeh", true]
+    ["glass-bokeh", "glassBokeh", true],
+    ["cursor-trail", "cursorTrail", false],
+    ["ctx-wall", "ctxWall", true],
+    ["rain-glass-box", "rainGlass", true],
+    ["cb-safe", "cbSafe", false]
 ].forEach(([id, key, fallback]) => {
 
     const box = document.getElementById(id);

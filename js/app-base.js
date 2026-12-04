@@ -19,7 +19,7 @@
 (() => {
     const me = document.currentScript && document.currentScript.src;
     if (!me) return;
-    const NEW = /\/apps\/(studio|draw|maps|vault|terrarium|pixel|focus|mindmap|codelab|synth|blocks|photolab)\//;
+    const NEW = /\/apps\/(studio|draw|maps|vault|terrarium|pixel|focus|mindmap|codelab|synth|blocks|photolab|beats|notesplus|planner|peers|ide|playground|arcade2|widgets|themes)\//;
     const name = (location.pathname.match(/\/apps\/([^/]+)\//) || [])[1] || "";
     document.documentElement.dataset.gapp = (NEW.test(location.pathname) ? "new " : "") + name;
     const link = document.createElement("link");

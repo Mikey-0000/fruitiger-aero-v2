@@ -16,7 +16,8 @@ PORT = int(os.environ.get("PORT", "8123"))
 APPS = ["terminal", "taskmgr", "photos", "paint", "games", "clock", "mail", "calc", "todo", "recorder", "chat",
         "notepad", "explorer", "media-player", "aero-net", "settings",
         "tube", "radio", "calendar", "contacts", "notes", "viewer", "weather", "synth", "blocks", "photolab",
-        "terrarium", "pixel", "draw", "codelab", "mindmap", "maps", "focus", "vault", "studio"]
+        "terrarium", "pixel", "draw", "codelab", "mindmap", "maps", "focus", "vault", "studio",
+        "beats", "notesplus", "planner", "peers", "ide", "playground", "arcade2", "widgets", "themes"]
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -368,6 +369,47 @@ def main():
         check("minimise finishes", page.evaluate("document.getElementById('settings-window').style.display") == "none")
         check("app pages load the glass tokens", page.evaluate("document.getElementById('terrarium-browser') ? !!document.getElementById('terrarium-browser').contentDocument.querySelector('link[href*=\"glass-app.css\"]') : true"))
         check("water sound theme plays", page.evaluate("(() => { aeroSound.play('drip'); return true; })()"))
+
+        # v2.9 mind + space
+        page.evaluate("aeroAssistant.open(); aeroAssistant.ask('what is 12 * 4')")
+        page.wait_for_timeout(1500)
+        check("assistant does maths", "48" in (page.evaluate("document.getElementById('assist').textContent") or ""))
+        check("unit conversion", "3.1" in str(page.evaluate("aeroMind.convert('5 km in miles')")))
+        page.evaluate("aeroAssistant.close()")
+        page.evaluate("aeroApps.open('notepad'); aeroApps.open('explorer')")
+        page.wait_for_timeout(500)
+        page.evaluate("aeroTile.set(true)")
+        page.wait_for_timeout(900)
+        check("tiling arranges windows", page.evaluate("document.querySelectorAll('.app-window.tiled').length") >= 2)
+        page.evaluate("aeroTile.set(false)")
+        check("untile restores", page.evaluate("document.querySelectorAll('.app-window.tiled').length") == 0)
+        page.evaluate("aeroWorkspaces.save('SmokeWS')")
+        check("workspace saved", "SmokeWS" in page.evaluate("aeroWorkspaces.list()"))
+        page.evaluate("aeroMission.open()")
+        page.wait_for_timeout(300)
+        check("mission control lists windows", page.evaluate("document.querySelectorAll('#mission .mc-card').length") >= 1)
+        page.evaluate("aeroMission.close()")
+        page.evaluate("aeroRainGlass.set('rain')")
+        page.wait_for_timeout(1800)
+        check("rain drops on glass", page.evaluate("aeroRainGlass.drops()") > 0)
+        page.evaluate("aeroRainGlass.set('off')")
+        page.evaluate("aeroCursor.set('aqua')")
+        check("cursor pack applies", page.evaluate("!!document.getElementById('cursor-pack-style')"))
+        page.evaluate("aeroCursor.set('default')")
+        check("boot sunrise present", page.evaluate("!!document.querySelector('#boot-screen .cine')"))
+        page.evaluate("aeroPip.toggle('notepad')")
+        check("picture-in-picture", page.evaluate("document.getElementById('notepad-window').classList.contains('pip')"))
+        page.evaluate("aeroPip.toggle('notepad')")
+        for hook, app in [("__beats","beats"),("__notes","notesplus"),("__planner","planner"),("__chat","peers"),("__ide","ide"),("__play","playground"),("__a2","arcade2"),("__widgets","widgets"),("__themes","themes")]:
+            page.evaluate(f"aeroApps.open('{app}')")
+            ok = False
+            try:
+                page.wait_for_function(f"(() => {{ const f = document.getElementById('{app}-browser'); return f && f.contentWindow && f.contentWindow.{hook}; }})()", timeout=6000)
+                ok = True
+            except Exception:
+                pass
+            check(f"{app} app loads", ok)
+            page.evaluate(f"aeroApps.close('{app}')")
 
         # profiles are isolated
         page.evaluate("__aeroProfile.add('Guest')")

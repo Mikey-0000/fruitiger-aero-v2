@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Widget Builder</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}
+input,select{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+#main{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0}#code{display:grid;grid-template-rows:repeat(3,1fr);border-right:1px solid #2f7fb0;min-height:0}
+#code label{display:flex;flex-direction:column;min-height:0;font-size:11px;color:#8fc4e0;padding:3px 6px}textarea{flex:1;resize:none;border:1px solid #2f7fb0;border-radius:6px;background:#071a2c;color:#d8efff;font:12px/1.4 Consolas,monospace;padding:6px;white-space:pre;min-height:0}
+#right{display:flex;flex-direction:column;min-height:0}#stage{flex:1;display:grid;place-items:center;background:linear-gradient(#7ad0ff,#dff4ff)}#stage iframe{border:1px solid #fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);background:transparent}
+#mine{max-height:34%;overflow:auto;padding:6px 8px;display:grid;gap:4px}.w{display:flex;gap:6px;align-items:center;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.07)}.w span{flex:1}
+</style></head><body>
+<div class="bar"><input id="nm" value="My widget" style="width:130px"><label>W <input id="w" type="number" value="200" style="width:64px"></label><label>H <input id="h" type="number" value="130" style="width:64px"></label>
+<select id="tpl"><option value="">Templates…</option><option value="clock">Glass clock</option><option value="quote">Quote of the day</option><option value="count">Click counter</option></select>
+<button class="btn" id="add">Add to desktop</button><span id="msg" style="color:#8fc4e0"></span></div>
+<div id="main"><div id="code"><label>HTML<textarea id="html" spellcheck="false"></textarea></label><label>CSS<textarea id="css" spellcheck="false"></textarea></label><label>JavaScript<textarea id="js" spellcheck="false"></textarea></label></div>
+<div id="right"><div id="stage"><iframe id="pv" sandbox="allow-scripts"></iframe></div><div id="mine"></div></div></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $ = id => document.getElementById(id), KEY = "aeroCustomWidgetsV1";
+ const T = {
+  clock: { html: '<div id="t"></div><div id="d"></div>', css: 'body{margin:0;height:100vh;display:grid;place-content:center;text-align:center;color:#fff;font-family:Segoe UI;text-shadow:0 2px 8px rgba(0,50,100,.6);background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.06))}#t{font-size:44px;font-weight:200}#d{font-size:12px;opacity:.9}', js: 'const f=()=>{const n=new Date();t.textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});d.textContent=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"})};f();setInterval(f,10000)' },
+  quote: { html: '<p id="q"></p>', css: 'body{margin:0;height:100vh;display:grid;place-items:center;padding:14px;box-sizing:border-box;color:#07324c;font:italic 15px Georgia;text-align:center;background:linear-gradient(rgba(255,255,255,.7),rgba(190,235,255,.5))}', js: 'const Q=["Make it glassy.","Blur is a feature.","Ship the bubble.","Less noise, more light."];q.textContent=Q[new Date().getDate()%Q.length]' },
+  count: { html: '<button id="b">0</button>', css: 'body{margin:0;height:100vh;display:grid;place-items:center;background:rgba(255,255,255,.25)}button{font:700 34px Segoe UI;width:86px;height:86px;border-radius:50%;border:2px solid #fff;color:#06324b;background:radial-gradient(circle at 30% 25%,#fff,#6fd0ff);cursor:pointer}', js: 'let n=+localStorage.getItem("c")||0;b.textContent=n;b.onclick=()=>{b.textContent=++n;try{localStorage.setItem("c",n)}catch{}}' }
+ };
+ let list = []; try { list = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch {}
+ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {} };
+ const doc = (h, c, j) => `<!DOCTYPE html><html><head><style>html,body{margin:0}${c}</style></head><body>${h}<script>${j.replace(/<\/script/gi, "<\\/script")}<\/script></body></html>`;
+ function prev() { const f = $("pv"); f.style.width = $("w").value + "px"; f.style.height = $("h").value + "px"; f.srcdoc = doc($("html").value, $("css").value, $("js").value); }
+ let t; ["html", "css", "js", "w", "h"].forEach(i => $(i).oninput = () => { clearTimeout(t); t = setTimeout(prev, 300); });
+ $("tpl").onchange = () => { const x = T[$("tpl").value]; if (x) { $("html").value = x.html; $("css").value = x.css; $("js").value = x.js; $("nm").value = $("tpl").selectedOptions[0].textContent; prev(); } $("tpl").value = ""; };
+ function mine() { const b = $("mine"); b.replaceChildren(); list.forEach(w => { const d = document.createElement("div"); d.className = "w"; d.innerHTML = "<span></span><button class='btn'>Edit</button><button class='btn'>Remove</button>"; d.children[0].textContent = `${w.name} (${w.w}×${w.h})`; d.children[1].onclick = () => { $("nm").value = w.name; $("w").value = w.w; $("h").value = w.h; $("html").value = w.html; $("css").value = w.css; $("js").value = w.js; prev(); }; d.children[2].onclick = () => { list = list.filter(x => x.id !== w.id); save(); mine(); }; b.appendChild(d); }); }
+ $("add").onclick = () => { const n = $("nm").value.trim() || "Widget"; const ex = list.find(w => w.name === n); const o = { id: ex?.id || "cw" + Date.now(), name: n, w: +$("w").value || 200, h: +$("h").value || 130, html: $("html").value, css: $("css").value, js: $("js").value, x: ex?.x ?? 220 + list.length * 30, y: ex?.y ?? 120 + list.length * 30 }; if (ex) Object.assign(ex, o); else list.push(o); save(); mine(); $("msg").textContent = "On your desktop."; parent.postMessage({ aero: "refresh-desktop" }, location.origin); };
+ $("tpl").value = ""; $("html").value = T.clock.html; $("css").value = T.clock.css; $("js").value = T.clock.js; mine(); prev();
+ window.__widgets = { count: () => list.length, add: () => $("add").click(), tpl: k => { $("tpl").value = k; $("tpl").onchange(); } };
+})();
+</script></body></html>

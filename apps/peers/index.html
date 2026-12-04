@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Chat</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex}#rooms{width:150px;border-right:1px solid #2f7fb0;background:#0d2c46;padding:8px;display:grid;gap:4px;align-content:start}
+.room{padding:7px 9px;border-radius:9px;cursor:pointer;border:1px solid transparent}.room.sel{background:rgba(120,210,255,.2);border-color:#5aaedc}.room small{display:block;color:#8fc4e0;font-size:10px}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}#head{padding:8px 12px;border-bottom:1px solid #2f7fb0;background:linear-gradient(#134869,#0b2f4a);display:flex;gap:8px;align-items:center}#head input{padding:3px 8px;border-radius:8px;border:1px solid #5d96b8;width:110px}
+#log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:75%;padding:7px 12px;border-radius:16px;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 4px 12px rgba(0,20,50,.3);align-self:flex-start;backdrop-filter:blur(8px)}
+.m.me{align-self:flex-end;background:linear-gradient(rgba(190,245,255,.55),rgba(80,190,240,.4));color:#04293f}.m small{display:block;opacity:.7;font-size:10px;margin-bottom:1px}
+#form{display:flex;gap:6px;padding:8px;border-top:1px solid #2f7fb0}#in{flex:1;padding:7px 12px;border-radius:99px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.btn{padding:5px 14px;border-radius:99px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4be08a;margin-right:4px}
+</style></head><body>
+<div id="rooms"></div>
+<div id="main"><div id="head"><b id="rt"></b><small id="peers"></small><span style="flex:1"></span>Name <input id="nick"></div><div id="log"></div><div id="form"><input id="in" placeholder="Message… (open Aero Chat in a second tab to talk to yourself)"><button class="btn" id="send">Send</button></div></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $ = id => document.getElementById(id), KEY = "aeroChatV1";
+ const ROOMS = ["General", "Glass Lab", "Games"], BOTS = { General: ["Bloop", "Hi! Ask me for the time, a joke or the weather."], "Glass Lab": ["Pane", "I only talk about blur, tint and noise."], Games: ["Pixel", "High scores or it didn't happen."] };
+ let db = { nick: "Guest" + Math.floor(Math.random() * 900 + 100), logs: {} }; try { Object.assign(db, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
+ let room = "General"; const me = Math.random().toString(36).slice(2, 8), seen = new Set(), peers = new Map();
+ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+ const bc = "BroadcastChannel" in window ? new BroadcastChannel("aero-chat-" + location.origin) : null;
+ const JOKES = ["Why did the window go to therapy? Too many panes.", "I would tell a UDP joke but you might not get it.", "There are 10 kinds of people: those who know binary and those who don't."];
+ function bot(room, text) {
+  const [n] = BOTS[room], t = text.toLowerCase();
+  const r = /time/.test(t) ? "It's " + new Date().toLocaleTimeString() : /joke/.test(t) ? JOKES[Math.floor(Math.random() * JOKES.length)] : /weather/.test(t) ? "Probably glassy with a chance of bubbles." : /blur|glass|tint/.test(t) ? "More blur, less noise, never both at 100." : /score/.test(t) ? "Open Arcade 2 and beat the daily challenge." : null;
+  if (r) setTimeout(() => add({ id: "b" + Date.now(), room, from: n, text: r, t: Date.now(), bot: true }, true), 600);
+ }
+ function add(m, local) { if (seen.has(m.id)) return; seen.add(m.id); (db.logs[m.room] = db.logs[m.room] || []).push(m); db.logs[m.room] = db.logs[m.room].slice(-120); save(); if (m.room === room) draw(); if (!local && !m.mine && m.room !== room) {/* unread */ } }
+ function draw() {
+  $("rt").textContent = "# " + room; const log = $("log"); log.replaceChildren();
+  const list = db.logs[room] || []; if (!list.length) { const [n, t] = BOTS[room]; list.push({ id: "w" + room, from: n, text: t, t: Date.now(), bot: true }); }
+  list.forEach(m => { const d = document.createElement("div"); d.className = "m" + (m.from === db.nick && !m.bot ? " me" : ""); d.innerHTML = "<small></small><span></span>"; d.children[0].textContent = m.from + " · " + new Date(m.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); d.children[1].textContent = m.text; log.appendChild(d); });
+  log.scrollTop = log.scrollHeight; $("peers").innerHTML = `<span class="dot"></span>${peers.size + 1} online`;
+  $("rooms").replaceChildren(...ROOMS.map(r => { const d = document.createElement("div"); d.className = "room" + (r === room ? " sel" : ""); d.innerHTML = "<b></b><small></small>"; d.children[0].textContent = "# " + r; d.children[1].textContent = (db.logs[r] || []).slice(-1)[0]?.text?.slice(0, 22) || "No messages"; d.onclick = () => { room = r; draw(); }; return d; }));
+ }
+ function send() { const t = $("in").value.trim(); if (!t) return; $("in").value = ""; const m = { id: me + Date.now(), room, from: db.nick, text: t, t: Date.now() }; add(m, true); bc?.postMessage({ k: "msg", m, who: me }); bot(room, t); }
+ if (bc) { bc.onmessage = e => { const d = e.data; if (d.k === "msg") add(d.m, false); if (d.k === "hi") { peers.set(d.who, Date.now()); bc.postMessage({ k: "yo", who: me }); draw(); } if (d.k === "yo") { peers.set(d.who, Date.now()); draw(); } if (d.k === "bye") { peers.delete(d.who); draw(); } }; bc.postMessage({ k: "hi", who: me }); addEventListener("pagehide", () => bc.postMessage({ k: "bye", who: me })); setInterval(() => { peers.forEach((t, k) => { if (Date.now() - t > 20000) peers.delete(k); }); bc.postMessage({ k: "yo", who: me }); }, 8000); }
+ $("nick").value = db.nick; $("nick").onchange = () => { db.nick = $("nick").value.trim().slice(0, 16) || db.nick; save(); };
+ $("send").onclick = send; $("in").onkeydown = e => { if (e.key === "Enter") send(); };
+ draw(); window.__chat = { send: t => { $("in").value = t; send(); }, peers: () => peers.size, log: r => (db.logs[r || room] || []).length, id: me };
+})();
+</script></body></html>
