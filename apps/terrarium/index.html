@@ -63,7 +63,7 @@ canvas{max-width:100%;max-height:100%;border-radius:22px;border:2px solid rgba(2
     g.restore();
   }
   function drawFish(f, s, t) {
-    const age = (Date.now() - f.born) / DAY, sz = (0.45 + Math.min(1, age / 3) * .75) * 18, hue = f.hue;
+    const age = Math.max(0, (Date.now() - f.born) / DAY), sz = (0.45 + Math.min(1, age / 3) * .75) * 18, hue = f.hue;
     g.save(); g.translate(f.x, f.y); g.scale(s.dir, 1); const tail = Math.sin(t / 130 + s.wob) * .4;
     g.fillStyle = `hsl(${hue},85%,${58}%)`; g.beginPath(); g.ellipse(0, 0, sz, sz * .6, 0, 0, 7); g.fill();
     g.fillStyle = `hsl(${hue + 20},85%,45%)`; g.beginPath(); g.moveTo(-sz * .8, 0); g.lineTo(-sz * 1.6, -sz * .6 + tail * sz); g.lineTo(-sz * 1.6, sz * .6 + tail * sz); g.closePath(); g.fill();

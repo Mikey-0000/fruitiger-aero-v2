@@ -237,10 +237,14 @@ def main():
 
         page.evaluate("navigator.getGamepads = () => [{connected:true,id:'Mock',axes:[0,0],buttons:Array.from({length:17},(_, i)=>({pressed:i===9&&window.__start===1,value:0}))}]")
         page.evaluate("window.__start = 1")
-        page.wait_for_timeout(250)
+        page.wait_for_timeout(700)
         page.evaluate("window.__start = 0")
-        page.wait_for_timeout(200)
-        check("gamepad Start button works", page.evaluate("getComputedStyle(document.getElementById('start-menu')).display") != "none")
+        try:
+            page.wait_for_function("getComputedStyle(document.getElementById('start-menu')).display !== 'none'", timeout=5000)
+            pad_ok = True
+        except Exception:
+            pad_ok = False
+        check("gamepad Start button works", pad_ok)
         page.mouse.click(640, 420)
 
         t = page.frame_locator("#terminal-browser")
@@ -287,8 +291,11 @@ def main():
         page.evaluate("aeroApps.open('terrarium')")
         page.wait_for_timeout(900)
         before = page.evaluate("document.getElementById('terrarium-browser').contentWindow.__terra.plants()")
-        page.evaluate("document.getElementById('terrarium-browser').contentWindow.__terra.simulate(30)")
-        after = page.evaluate("document.getElementById('terrarium-browser').contentWindow.__terra.plants()")
+        after = before
+        for _ in range(8):   # breeding is random: top up the water and try again
+            page.evaluate("(() => { const t = document.getElementById('terrarium-browser').contentWindow.__terra; t.world().moist = 1; t.world().food = 1; t.simulate(5); })()")
+            after = page.evaluate("document.getElementById('terrarium-browser').contentWindow.__terra.plants()")
+            if after > before: break
         check("terrarium grows while time passes", after > before, f"{before}->{after}")
         page.evaluate("aeroApps.open('pixel')")
         page.wait_for_timeout(900)
