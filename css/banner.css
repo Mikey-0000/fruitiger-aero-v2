@@ -2,13 +2,13 @@
 #developer-tag {
     display: block !important; width: 150px; height: 262px; padding: 0 !important; top: 4px; overflow: visible;
     background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; clip-path: none !important;
-    filter: drop-shadow(0 0 14px rgba(120,225,255,.55)) drop-shadow(0 10px 16px rgba(0,60,120,.28));
+    filter: drop-shadow(0 0 10px rgba(255,255,255,.8)) drop-shadow(0 0 22px rgba(150,225,255,.5)) drop-shadow(0 8px 14px rgba(0,70,130,.22));
     animation: none !important; rotate: 0deg; transform: rotate(var(--bn-rot, 0deg)); transform-origin: 50% 22%; transition: filter .35s ease; text-decoration: none;
 }
 #developer-tag::before, #developer-tag::after { display: none !important; }
 #developer-tag.bn-idle { animation: bnBob 7s ease-in-out infinite !important; }
 @keyframes bnBob { 0%, 100% { translate: 0 0; rotate: -2deg; } 50% { translate: 0 10px; rotate: 2deg; } }
-#developer-tag:hover { filter: drop-shadow(0 0 24px rgba(150,240,255,.9)) drop-shadow(0 10px 16px rgba(0,60,120,.3)); }
+#developer-tag:hover { filter: drop-shadow(0 0 16px rgba(255,255,255,.95)) drop-shadow(0 0 32px rgba(150,235,255,.8)) drop-shadow(0 8px 14px rgba(0,70,130,.25)); }
 
 #developer-tag .bn-jelly { position: absolute; left: 0; top: 0; width: 150px; height: 262px; overflow: visible; pointer-events: none; }
 .bn-bell { transform-box: fill-box; transform-origin: 50% 0; animation: bnPulse 3.4s cubic-bezier(.45,0,.2,1) infinite; }
@@ -19,12 +19,12 @@
 .bn-spark { animation: bnTw 2.6s ease-in-out infinite; } .bn-spark:nth-child(2n) { animation-delay: .8s; } .bn-spark:nth-child(3n) { animation-delay: 1.5s; }
 @keyframes bnTw { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
 
-#developer-tag .tag-monogram { position: absolute; left: 0; right: 0; top: 22px; z-index: 3; text-align: center; font-size: 46px; line-height: 1; letter-spacing: -3px; background: none; -webkit-text-fill-color: #fff; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.9), 0 0 22px rgba(120,230,255,.9), 0 2px 4px rgba(0,60,120,.5); filter: none; }
+#developer-tag .tag-monogram { display: none !important; position: absolute; left: 0; right: 0; top: 22px; z-index: 3; text-align: center; font-size: 46px; line-height: 1; letter-spacing: -3px; background: none; -webkit-text-fill-color: #fff; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.9), 0 0 22px rgba(120,230,255,.9), 0 2px 4px rgba(0,60,120,.5); filter: none; }
 #developer-tag .tag-monogram span { -webkit-text-fill-color: #d8ffb8; text-shadow: 0 0 10px rgba(190,255,140,.95); filter: none; }
-#developer-tag strong { position: absolute; left: 0; right: 0; top: 122px; z-index: 3; margin: 0; display: flex; justify-content: center; align-items: center; gap: 7px; color: #fff; font-weight: 600; font-size: 13px; letter-spacing: 2.2px; text-shadow: 0 1px 2px rgba(0,40,90,.85), 0 0 12px rgba(0,80,150,.75); }
+#developer-tag strong { position: absolute; left: 0; right: 0; top: 122px; z-index: 3; margin: 0; display: flex; justify-content: center; align-items: center; gap: 7px; color: #0e6b96; font-weight: 700; font-size: 13px; letter-spacing: 2.2px; text-shadow: 0 0 3px #fff, 0 0 8px #fff, 0 0 14px rgba(255,255,255,.9); }
 #developer-tag strong::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8dff9a; box-shadow: 0 0 8px #8dff9a, 0 0 0 2px rgba(255,255,255,.5); animation: bnDot 2.4s ease-in-out infinite; }
 @keyframes bnDot { 50% { box-shadow: 0 0 14px #8dff9a, 0 0 0 4px rgba(141,255,154,.25); } }
-#developer-tag small { position: absolute; left: 0; right: 0; top: 142px; z-index: 3; text-align: center; margin: 0; color: #eaffff; opacity: .95; letter-spacing: 4px; font-size: 9px; text-shadow: 0 1px 2px rgba(0,40,90,.85), 0 0 10px rgba(0,80,150,.7); }
+#developer-tag small { position: absolute; left: 0; right: 0; top: 142px; z-index: 3; text-align: center; margin: 0; color: #2a86b0; opacity: 1; letter-spacing: 4px; font-size: 9px; font-weight: 600; text-shadow: 0 0 3px #fff, 0 0 8px #fff, 0 0 12px rgba(255,255,255,.9); }
 #developer-tag small::after { content: " \2197"; letter-spacing: 0; }
 
 .bn-tip { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -4px); opacity: 0; pointer-events: none; white-space: nowrap; padding: 6px 12px; border-radius: 99px; font: 600 11px/1 "Segoe UI", sans-serif; letter-spacing: .5px; color: #0b4a73;

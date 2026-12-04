@@ -265,5 +265,5 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 
 ## v3.8 - Signature jellyfish
 
-- The MIKEY-0000 signature is now a drawn jellyfish: a glassy bell that pulses, nine tentacles and four oral arms that wave (SVG animation, no scripts per frame), twinkling bioluminescent specks, and the name and monogram glowing on it.
+- The MIKEY-0000 signature is now a drawn jellyfish: a clear, white Frutiger-glass bell that pulses, nine tentacles and four oral arms that wave (SVG animation, no scripts per frame), twinkling specks, and the name in aqua with a white halo.
 - It bobs gently and darts sideways when your pointer brushes past; hover speeds up the swim and shows "View the source on GitHub". Hidden on phones; calms down under the frame governor and reduced motion.

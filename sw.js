@@ -1,7 +1,7 @@
 // AERO OS service worker: works offline after the first visit.
 // Pages and code use network-first (so updates arrive); images and fonts use cache-first.
 
-const VERSION = "aero-v3.8.1";
+const VERSION = "aero-v3.8.2";
 
 const CORE = ["./", "index.html", "manifest.webmanifest", "css/v2.css", "css/glam.css", "css/os.css", "css/controls.css", "css/os2.css", "css/glass2.css", "css/mind.css", "css/space.css", "css/v3.css", "css/gov.css", "css/mobile.css", "css/lumen.css", "css/welcome.css", "css/intro.css", "css/fxlab.css", "css/banner.css", "css/app-light.css", "css/app-mobile.css"];
 
