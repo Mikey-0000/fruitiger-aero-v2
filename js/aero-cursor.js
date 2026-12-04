@@ -28,6 +28,7 @@ html.aero-gorb input:not([type=checkbox]):not([type=radio]):not([type=range]):no
 @media (prefers-reduced-motion: reduce) { .aero-orb-rip { display: none; } }`;
     document.head.appendChild(css);
 
+    const TOP = window === window.top;
     const el = document.createElement("div"); el.id = "aero-orb"; el.setAttribute("aria-hidden", "true");
     el.innerHTML = '<i class="r"></i><i class="d"></i>';
     const ring = el.firstChild, dot = el.lastChild;
@@ -36,37 +37,57 @@ html.aero-gorb input:not([type=checkbox]):not([type=radio]):not([type=range]):no
     const TXT = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=color]):not([type=file]),textarea,[contenteditable=""],[contenteditable="true"]';
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
+    /* Only the top page draws the orb. Pages inside frames (apps, the pod screen) report where the pointer is, in their own
+       coordinates; each parent adds the frame's position (and scale) and passes it up, so there is always exactly one orb. */
     function frame() {
         const k = reduced.matches ? 0.5 : 0.2;
         rx += (x - rx) * k; ry += (y - ry) * k;
         ring.style.transform = `translate3d(${rx.toFixed(2)}px,${ry.toFixed(2)}px,0)`;
         raf = (Math.abs(x - rx) > .15 || Math.abs(y - ry) > .15) ? requestAnimationFrame(frame) : 0;
     }
-    function move(e) {
-        x = e.clientX; y = e.clientY;
+    let lt = 0;
+    function place(px, py, hot, txt) {
+        clearTimeout(lt); x = px; y = py;
         dot.style.transform = `translate3d(${x}px,${y}px,0)`;
         if (!shown) { shown = true; rx = x; ry = y; el.classList.add("on"); }
         if (!raf) raf = requestAnimationFrame(frame);
-        const t = e.target;
-        if (t && t.closest) { el.classList.toggle("hot", !!t.closest(HOT)); el.classList.toggle("txt", !!t.closest(TXT)); }
+        el.classList.toggle("hot", !!hot); el.classList.toggle("txt", !!txt);
     }
-    function enable() {
-        if (!document.body) return;
-        root.classList.add("aero-gorb"); if (!el.isConnected) document.body.appendChild(el);
-    }
-    function disable() { root.classList.remove("aero-gorb"); el.remove(); shown = false; el.classList.remove("on"); }
-    function sync() { if (wanted()) enable(); else disable(); }
-
-    addEventListener("mousemove", move, { passive: true, capture: true });
-    addEventListener("mousedown", e => {
+    function press(px, py) {
         el.classList.add("dn");
         if (reduced.matches) return;
-        const r = document.createElement("i"); r.className = "aero-orb-rip"; r.style.left = e.clientX + "px"; r.style.top = e.clientY + "px"; document.body.appendChild(r); setTimeout(() => r.remove(), 600);
-    }, { passive: true, capture: true });
-    addEventListener("mouseup", () => el.classList.remove("dn"), { passive: true, capture: true });
-    root.addEventListener("mouseleave", () => { shown = false; el.classList.remove("on"); });
-    root.addEventListener("mouseenter", () => { /* the next mousemove shows it again */ });
-    addEventListener("blur", () => { el.classList.remove("on", "dn"); shown = false; });
+        const r = document.createElement("i"); r.className = "aero-orb-rip"; r.style.left = px + "px"; r.style.top = py + "px"; document.body.appendChild(r); setTimeout(() => r.remove(), 600);
+    }
+    const release = () => el.classList.remove("dn");
+    const leave = () => { shown = false; el.classList.remove("on", "dn"); };
+
+    const up = o => { try { window.parent.postMessage({ aero: "orb", ...o }, location.origin); } catch { /* ignore */ } };
+    let pend = null, sched = 0;
+    function send(o) { // coalesce moves to one message per frame
+        if (o.t === "m") { pend = o; if (!sched) sched = requestAnimationFrame(() => { sched = 0; if (pend) up(pend); pend = null; }); } else { if (pend) { up(pend); pend = null; } up(o); }
+    }
+    const hit = t => { const c = t && t.closest; return c ? [!!t.closest(HOT), !!t.closest(TXT)] : [false, false]; };
+
+    addEventListener("mousemove", e => { const [h, t] = hit(e.target); if (TOP) place(e.clientX, e.clientY, h, t); else send({ t: "m", x: e.clientX, y: e.clientY, h, tx: t }); }, { passive: true, capture: true });
+    addEventListener("mousedown", e => { if (TOP) press(e.clientX, e.clientY); else send({ t: "d", x: e.clientX, y: e.clientY }); }, { passive: true, capture: true });
+    addEventListener("mouseup", () => { if (TOP) release(); else send({ t: "u" }); }, { passive: true, capture: true });
+    root.addEventListener("mouseleave", () => { if (TOP) leave(); else send({ t: "l" }); });
+    addEventListener("blur", () => { if (TOP) leave(); });
+
+    if (!TOP) { /* relay from nested frames (the pod screen holds a document that holds app frames) */ }
+    addEventListener("message", e => {
+        if (e.origin !== location.origin || !e.data || e.data.aero !== "orb" || !wanted()) return;
+        const f = [...document.querySelectorAll("iframe")].find(i => { try { return i.contentWindow === e.source; } catch { return false; } });
+        if (!f) return;
+        const r = f.getBoundingClientRect(), k = f.offsetWidth ? r.width / f.offsetWidth : 1, d = e.data;
+        const px = r.left + (d.x || 0) * k + f.clientLeft * k, py = r.top + (d.y || 0) * k + f.clientTop * k;
+        if (!TOP) { up({ ...d, x: px - 0, y: py - 0 }); return; }
+        if (d.t === "m") place(px, py, d.h, d.tx); else if (d.t === "d") press(px, py); else if (d.t === "u") release(); else if (d.t === "l") { clearTimeout(lt); lt = setTimeout(leave, 90); } // the page below sends its own move right away if the pointer stays in the window
+    });
+
+    function enable() { if (!document.body) return; root.classList.add("aero-gorb"); if (TOP && !el.isConnected) document.body.appendChild(el); }
+    function disable() { root.classList.remove("aero-gorb"); el.remove(); shown = false; el.classList.remove("on"); }
+    function sync() { if (wanted()) enable(); else disable(); }
     addEventListener("storage", e => { if (e.key === KEY || e.key === SK) sync(); });
 
     function setPackDefault() { try { const o = JSON.parse(localStorage.getItem(SK)) || {}; if (o.cursorPack && o.cursorPack !== "default") { o.cursorPack = "default"; localStorage.setItem(SK, JSON.stringify(o)); try { window.aeroCursor?.set?.("default"); } catch { /* ignore */ } } } catch { /* ignore */ } }
