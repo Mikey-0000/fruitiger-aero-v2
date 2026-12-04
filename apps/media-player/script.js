@@ -1631,3 +1631,8 @@ drawVisualiser();
     addEventListener("storage", e => { if (e.key === "aeroMediaVolume") sync(); });
     addEventListener("message", e => { if (e.origin === location.origin && e.data?.aero === "mixer") sync(); });
 })();
+
+window.addEventListener("message", e => {
+    if (e.origin !== location.origin || e.data?.aero !== "pod-key") return;
+    document.getElementById({ play: "play-button", next: "next-button", prev: "previous-button" }[e.data.key])?.click();
+});

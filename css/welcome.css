@@ -31,3 +31,4 @@
 .wl-hint { font-size: 11px; opacity: .7; letter-spacing: 1px; }
 @media (max-width: 700px) { .wl-tile { width: 78px; } .wl-bar { width: 160px; } .wl-hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .wl-ring { animation: none; } }
+@media (max-width: 420px) { #welcome-screen h1 { font-size: 30px !important; letter-spacing: 0; } .wl-tile { width: 84px; } }

@@ -273,3 +273,7 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 - **Import Music** now keeps what you import in your browser's own storage (IndexedDB), so tracks and videos survive refreshes. Nothing is uploaded anywhere and nothing is added to the site's files.
 - File names like `Mariya_Takeuchi_-_Plastic_Love.m4a` become a tidy title and artist. Rows have a pencil (edit title and artist, look for the cover again) and a bin (remove from the library; your original file is untouched).
 - Covers: a glossy generated cover appears straight away, then the app looks up the real cover online on your device (Apple's public search) and swaps it in. If you are offline the generated cover stays.
+
+## v4.0: AERO pod
+
+Type `pod` (or `ipod on`) in the Run box, or open `pod.html`, to run the whole OS inside a glossy Frutiger Aero music player. The screen is a real 300 x 400 window, so the phone layout applies exactly. Click wheel: MENU goes back (closes the launcher or minimises the window), the centre button opens or closes the app launcher, dragging round the ring scrolls, and the left, right and bottom marks send previous, next and play/pause to an open Aero Media Player. `ipod off` returns to the normal desktop; the choice is remembered and `?nopod` bypasses it.

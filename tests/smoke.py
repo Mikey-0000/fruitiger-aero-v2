@@ -535,6 +535,24 @@ def main():
         check("screenshot saved to Pictures", page.evaluate(
             "JSON.parse(localStorage.getItem('aeroFileSystemV1')||'[]').some(f=>f.parent==='pictures'&&f.name.startsWith('Screenshot'))"))
 
+        # AERO pod: the OS runs in a 300x400 screen with phone layout, and the click wheel drives it
+        pp = browser.new_page(viewport={"width": 1100, "height": 760})
+        pp.goto(f"http://127.0.0.1:{PORT}/pod.html")
+        pp.wait_for_function("[...document.querySelectorAll('#pod-screen')].length===1", timeout=15000)
+        pf = None
+        for _ in range(60):
+            pf = next((f for f in pp.frames if "inpod=1" in f.url), None)
+            if pf and pf.evaluate("!!window.aeroPod && !!window.aeroPhone"): break
+            pp.wait_for_timeout(500)
+        check("pod: OS loads in the pod screen with phone layout", bool(pf) and pf.evaluate("document.documentElement.dataset.phone==='on' && innerWidth===300 && innerHeight===400"))
+        if pf:
+            pf.evaluate("window.aeroPhone.launcher()")
+            pp.wait_for_timeout(300)
+            pp.evaluate("document.querySelector('#pod-wheel .c').click()")
+            pp.wait_for_timeout(400)
+            check("pod: centre button toggles the app launcher", pf.evaluate("document.getElementById('phone-launcher').hidden===true"))
+        pp.close()
+
         check("no uncaught page errors", not errors, "; ".join(errors[:3]))
         browser.close()
 
