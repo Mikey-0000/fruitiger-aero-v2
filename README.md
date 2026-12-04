@@ -175,3 +175,21 @@ Not testable from the build environment: real YouTube playback and radio streams
 - **Games:** Racing (pseudo-3D), Tower Defence, Falling Blocks, and an arcade scoreboard with medals and achievements that pop up as toasts.
 - **Shell:** the 1-2-3 desktop switcher now flips like a cube, saved window layouts (`layout save coding`, `layout load coding`), voice commands (Ctrl+Alt+M or `voice`), notification centre grouped by app with Open/Snooze/Dismiss, file sharing through a link with no server (Ctrl+K then `share name`), theme editor colour wheel and per-theme share links.
 - **Wow:** live 3D wallpapers rendered in a shader (ocean, forest, city) that follow the mouse, time of day and weather (`wall3d ocean` or Settings); Starfield, Matrix rain and Bubble pipes screensavers; a guided tour (`tour`); and some hidden things to find.
+
+## v2.8 - Soft glass
+
+A material pass: the same glass everywhere, lit by one light.
+
+- **Layered glass windows** (`css/glass2.css`): frosted blur, grain, top-edge highlight, inner shadow, outer glow, refractive rim. Active windows clear up; unfocused ones frost over and go milky.
+- **Sun-driven light** (`js/aero-glass.js`): one light source follows the clock (or `?tod=`). Shadows lengthen and glass warms toward dusk, and a moon light takes over at night.
+- **Backdrop tint**: each window picks up a faint colour from the wallpaper behind it, and re-samples as you move it.
+- **Specular sweep** when a window gains focus or you hover its title bar.
+- **Aero details**: gleaming min/max, a red close button that pulses, gel buttons, shimmering progress bars, a deeper Start orb with a blooming ring, per-app colour glow under taskbar buttons, glass plates for desktop icons, soft tooltips.
+- **Aero Peek**: rest on a taskbar button and every other window turns to a glass outline.
+- **Motion**: spring window open, genie-squeeze minimise, blur-to-sharp menus.
+- **Atmosphere**: bloom around the sun, drifting bokeh and dust behind the glass, glass lock screen with the clock on its own pane.
+- **One design system**: `css/glass2.css` (shell) and `css/glass-app.css` (loaded by `app-base.js` into every app). Newer apps (Studio, Draw, Maps, Vault, Terrarium, Pixel, Focus, Mind Map, Code Lab, Synth, Blocks, Photo Lab) get the full material.
+- **Settings > Themes & Effects**: glass quality (High/Balanced/Light), a single glass softness slider, sun lighting, bokeh, and a Water/Classic UI sound theme. Run words: `glass high|balanced|light`, `glass soft 40`, `bokeh`.
+- Tab hidden = effects pause. Reduce glass and reduced-motion switch the extras off.
+
+The "refractive edge" is a lit lens rim, not true optical distortion.

@@ -14,6 +14,20 @@
     apply();
 })();
 
+
+// v2.8 soft glass: shared tokens + material for every app page
+(() => {
+    const me = document.currentScript && document.currentScript.src;
+    if (!me) return;
+    const NEW = /\/apps\/(studio|draw|maps|vault|terrarium|pixel|focus|mindmap|codelab|synth|blocks|photolab)\//;
+    const name = (location.pathname.match(/\/apps\/([^/]+)\//) || [])[1] || "";
+    document.documentElement.dataset.gapp = (NEW.test(location.pathname) ? "new " : "") + name;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = me.replace(/js\/app-base\.js(\?.*)?$/, "css/glass-app.css");
+    document.head.appendChild(link);
+})();
+
 // Language packs: load the shared translator next to this file
 (() => {
     if (window.__aeroI18n) return;

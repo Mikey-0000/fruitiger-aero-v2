@@ -291,13 +291,21 @@ function flyToTaskbar(app, done) {
 
     win.classList.add("is-leaving");
 
+    // v2.8: a genie squeeze. The lower edge is pulled toward the button first,
+    // so the window narrows into a funnel while it slides down.
+
+    const tx = Math.max(8, Math.min(92, ((to.left + to.width / 2 - from.left) / Math.max(1, from.width)) * 100));
+
+    const full = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
+
     const animation = win.animate(
         [
-            { transform: "none", opacity: 1, filter: "blur(0px)" },
-            { transform: `translate(${dx * 0.6}px, ${dy * 0.5}px) scale(0.55)`, opacity: 0.85, offset: 0.55 },
-            { transform: `translate(${dx}px, ${dy}px) scale(0.08)`, opacity: 0, filter: "blur(2px)" }
+            { transform: "none", opacity: 1, filter: "blur(0px)", clipPath: full },
+            { transform: `translate(${dx * 0.18}px, ${dy * 0.35}px) scale(0.92, 0.86)`, opacity: 1, filter: "blur(0px)", clipPath: `polygon(0% 0%, 100% 0%, ${tx + 14}% 100%, ${tx - 14}% 100%)`, offset: 0.4 },
+            { transform: `translate(${dx * 0.7}px, ${dy * 0.78}px) scale(0.5, 0.42)`, opacity: 0.8, filter: "blur(1px)", clipPath: `polygon(${tx - 24}% 0%, ${tx + 24}% 0%, ${tx + 5}% 100%, ${tx - 5}% 100%)`, offset: 0.78 },
+            { transform: `translate(${dx}px, ${dy}px) scale(0.08)`, opacity: 0, filter: "blur(2px)", clipPath: `polygon(${tx - 6}% 0%, ${tx + 6}% 0%, ${tx}% 100%, ${tx}% 100%)` }
         ],
-        { duration: 320, easing: "cubic-bezier(0.55, 0, 0.7, 0.2)" }
+        { duration: 440, easing: "cubic-bezier(0.5, 0, 0.75, 0.3)" }
     );
 
     let finished = false;
@@ -321,7 +329,7 @@ function flyToTaskbar(app, done) {
     animation.onfinish = finish;
     animation.oncancel = finish;
 
-    setTimeout(finish, 450);
+    setTimeout(finish, 560);
 
 }
 

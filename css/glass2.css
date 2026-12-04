@@ -1,0 +1,602 @@
+/* ========================================
+   AERO OS v2.8 - SOFT GLASS
+   One set of glass tokens, shared by the shell and every app.
+   js/aero-glass.js feeds the live values (sun, tint, quality).
+   ======================================== */
+
+@property --g-bd {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: rgba(0, 0, 0, 0);
+}
+
+:root {
+    /* ---- geometry scale ---- */
+    --g-r-sm: 6px;
+    --g-r-md: 10px;
+    --g-r-lg: 18px;
+
+    /* ---- one slider: 0 = flat, 1 = very soft ---- */
+    --g-soft: 0.65;
+
+    /* ---- light (sun / moon), set by JS ---- */
+    --g-lx: 0;
+    --g-len: 1;
+    --g-sun-angle: 125deg;
+    --g-warm: rgba(255, 190, 120, 0);
+    --g-glow: rgba(120, 220, 255, 0.35);
+
+    /* ---- material ---- */
+    --g-blur: var(--aero-glass-blur, 15px);
+    --g-sat: 150%;
+    --g-bri: 1.02;
+    --g-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .5 0 0 0 -.12'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+
+    /* ---- shadow scale ---- */
+    --g-shx: calc(var(--g-lx) * -14px * var(--g-len));
+    --g-shy: calc(10px + 8px * var(--g-len));
+    --g-shb: calc(28px + 14px * var(--g-len));
+    --g-sh-1: 0 2px 6px rgba(0, 30, 60, 0.28);
+    --g-sh-2: 0 8px 24px rgba(0, 30, 70, 0.32);
+    --g-sh-3: var(--g-shx) var(--g-shy) var(--g-shb) rgba(0, 25, 70, 0.42);
+
+    --g-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --g-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- quality levels ---------- */
+
+html[data-glass="balanced"] {
+    --g-blur: min(var(--aero-glass-blur, 15px), 10px);
+    --g-sat: 125%;
+}
+
+html[data-glass="light"] {
+    --g-blur: 0px;
+    --g-sat: 100%;
+    --g-noise: none;
+}
+
+html[data-glass="light"] .app-window,
+html[data-glass="light"] .desktop-icon,
+html[data-glass="light"] .ctx-menu {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html[data-glass="light"] .app-window {
+    background: linear-gradient(180deg, rgba(222, 240, 252, 0.94), rgba(178, 214, 238, 0.92)) !important;
+}
+
+html[data-glass="light"] .app-window { transition: none !important; }
+
+html[data-glass="light"] #g-bokeh,
+html[data-glass="light"] #g-bloom,
+html[data-glass="light"] .g-spec { display: none !important; }
+
+/* Hidden tab / reduced glass: nothing animates for no one */
+
+html[data-hidden] *,
+html[data-hidden] *::before,
+html[data-hidden] *::after { animation-play-state: paused !important; }
+
+/* ========================================
+   WINDOWS: layered glass
+   frosted blur / grain / top highlight / inner shadow / outer glow
+   ======================================== */
+
+html .app-window {
+    contain: none;
+    isolation: isolate;
+    border-radius: var(--g-r-md);
+    border: 1px solid rgba(255, 255, 255, calc(0.55 + var(--g-soft) * 0.3));
+
+    background:
+        linear-gradient(var(--wall-tint, transparent), var(--wall-tint, transparent)),
+        var(--g-noise),
+        linear-gradient(var(--g-sun-angle),
+            rgba(255, 255, 255, calc(var(--g-soft) * 0.62)) 0,
+            rgba(255, 255, 255, calc(var(--g-soft) * 0.12)) 26%,
+            rgba(255, 255, 255, 0) 27%,
+            rgba(5, 50, 85, 0.12) 70%,
+            rgba(255, 255, 255, calc(var(--g-soft) * 0.3))),
+        linear-gradient(180deg, rgba(255, 255, 255, calc(var(--g-soft) * 0.55)), rgba(255, 255, 255, 0.06) 40px, transparent 96px),
+        linear-gradient(var(--g-warm), var(--g-warm)),
+        linear-gradient(var(--g-bd), var(--g-bd)),
+        var(--aero-glass-colour);
+    background-blend-mode: soft-light, overlay, normal, normal, normal, normal, normal;
+
+    backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(var(--g-bri));
+    -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(var(--g-bri));
+
+    box-shadow:
+        0 0 0 1px rgba(10, 50, 85, 0.55),
+        var(--g-shx) var(--g-shy) var(--g-shb) rgba(0, 25, 70, 0.4),
+        0 0 32px 2px var(--g-glow),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+        inset 0 -16px 32px rgba(0, 70, 120, 0.14),
+        inset 0 0 18px rgba(255, 255, 255, 0.12);
+
+    transition:
+        --g-bd 0.6s ease,
+        box-shadow 0.4s ease,
+        backdrop-filter 0.4s ease,
+        -webkit-backdrop-filter 0.4s ease;
+
+    animation: gSpringOpen 0.46s var(--g-ease);
+}
+
+html .app-window.is-active {
+    --g-bri: 1.05;
+    box-shadow:
+        0 0 0 1px rgba(8, 45, 80, 0.7),
+        var(--g-shx) calc(var(--g-shy) + 6px) calc(var(--g-shb) + 14px) rgba(0, 22, 70, 0.5),
+        0 0 40px 4px var(--g-glow),
+        inset 0 1px 1px #fff,
+        inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+        inset 0 -16px 32px rgba(0, 70, 120, 0.12),
+        inset 0 0 22px rgba(255, 255, 255, 0.2);
+}
+
+/* Inactive glass frosts over and goes milky (Windows 7 behaviour) */
+
+html .app-window:not(.is-active) {
+    --g-sat: 100%;
+    --g-bri: 1.08;
+    backdrop-filter: blur(calc(var(--g-blur) * 1.5)) saturate(95%) brightness(var(--g-bri));
+    -webkit-backdrop-filter: blur(calc(var(--g-blur) * 1.5)) saturate(95%) brightness(var(--g-bri));
+    box-shadow:
+        0 0 0 1px rgba(10, 50, 85, 0.4),
+        calc(var(--g-shx) * 0.6) calc(var(--g-shy) * 0.7) calc(var(--g-shb) * 0.7) rgba(0, 25, 60, 0.28),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8),
+        inset 0 -10px 24px rgba(0, 70, 120, 0.08);
+}
+
+html .app-window::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(244, 250, 255, 0.55), rgba(216, 234, 247, 0.4));
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+
+html .app-window:not(.is-active)::before { opacity: calc(0.35 + var(--g-soft) * 0.65); }
+
+html .app-window:not(.is-active) .window-titlebar > span { opacity: 0.72; }
+html .app-window:not(.is-active) .window-controls button { opacity: 0.62; filter: saturate(0.5); }
+html .app-window:not(.is-active) .window-controls:hover button { opacity: 1; filter: none; }
+
+/* Refractive rim: a bevelled lens ring just inside the border */
+
+html[data-glass="high"] .app-window .window-content,
+html:not([data-glass]) .app-window .window-content {
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.55),
+        0 0 6px 1px rgba(150, 225, 255, 0.35),
+        inset 0 0 8px rgba(0, 40, 80, 0.12);
+}
+
+/* Specular sweep: light slides over the glass when it gains focus */
+
+.g-spec {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+}
+
+.g-spec::after {
+    content: "";
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: -40%;
+    width: 36%;
+    transform: skewX(-22deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.55), transparent);
+    filter: blur(2px);
+}
+
+html .app-window.is-active .g-spec { animation: gSweepA 1.5s ease-out both; }
+html .app-window .window-titlebar:hover ~ .g-spec { animation: gSweepB 1.3s ease-out both; }
+
+@keyframes gSweepA {
+    0% { opacity: 0; }
+    12% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes gSweepB {
+    0% { opacity: 0; }
+    12% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.g-spec::after { animation: none; }
+html .app-window.is-active .g-spec::after { animation: gStreakA 1.5s var(--g-ease) both; }
+html .app-window .window-titlebar:hover ~ .g-spec::after { animation: gStreakB 1.3s var(--g-ease) both; }
+
+@keyframes gStreakA { from { left: -40%; } to { left: 120%; } }
+@keyframes gStreakB { from { left: -40%; } to { left: 120%; } }
+
+/* Spring window motion */
+
+@keyframes gSpringOpen {
+    0% { opacity: 0; transform: scale(0.86) translateY(20px); }
+    45% { opacity: 1; transform: scale(1.028) translateY(-3px); }
+    70% { transform: scale(0.992) translateY(1px); }
+    100% { opacity: 1; transform: none; }
+}
+
+html .app-window.is-dragging { animation: none; transition: none; }
+
+html .app-window.maximised { border-radius: 0; }
+
+/* ========================================
+   WINDOW CONTROLS: glowing, gleaming
+   ======================================== */
+
+html .window-controls { gap: 1px; padding: 0 2px 0 0; }
+
+html .window-controls button {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-top: 0;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.28) 48%, rgba(8, 60, 100, 0.25) 50%, rgba(160, 225, 255, 0.5));
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+        inset 0 -4px 8px rgba(80, 190, 255, 0.35),
+        0 2px 4px rgba(0, 40, 70, 0.35);
+    transition: all 0.2s var(--g-ease);
+}
+
+html .window-controls button::after {
+    content: "";
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: -80%;
+    width: 50%;
+    transform: skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+    pointer-events: none;
+}
+
+html .window-controls button:hover::after { animation: gGleam 0.7s ease-out; }
+
+@keyframes gGleam { from { left: -80%; } to { left: 160%; } }
+
+html .window-controls button:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(150, 230, 255, 0.6) 48%, rgba(20, 130, 200, 0.55) 50%, rgba(160, 240, 255, 0.9));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 0 14px 2px rgba(110, 225, 255, 0.85);
+}
+
+html .window-controls button:last-child {
+    background:
+        linear-gradient(180deg, rgba(255, 190, 170, 0.95), rgba(226, 92, 70, 0.9) 48%, rgba(170, 28, 20, 0.95) 50%, rgba(255, 130, 100, 0.95));
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 200, 190, 0.5),
+        inset 0 -5px 9px rgba(255, 120, 90, 0.7),
+        0 2px 4px rgba(90, 10, 0, 0.45);
+}
+
+html .window-controls button:last-child:hover {
+    background: linear-gradient(180deg, rgba(255, 220, 205, 1), rgba(255, 120, 90, 0.95) 48%, rgba(220, 40, 25, 1) 50%, rgba(255, 150, 120, 1));
+    animation: gClosePulse 1.4s ease-in-out infinite;
+}
+
+@keyframes gClosePulse {
+    0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 220, 210, 0.7), inset 0 -5px 12px rgba(255, 150, 120, 0.9), 0 0 12px 2px rgba(255, 90, 60, 0.7); }
+    50% { box-shadow: inset 0 0 0 1px rgba(255, 220, 210, 0.9), inset 0 -5px 16px rgba(255, 190, 160, 1), 0 0 22px 5px rgba(255, 90, 60, 0.95); }
+}
+
+html .window-controls button:active { transform: translateY(1px); filter: brightness(0.9); }
+
+/* ========================================
+   GEL BUTTONS + SHIMMERING PROGRESS
+   ======================================== */
+
+.gel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    color: #08334f;
+    font-weight: 600;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(210, 240, 255, 0.7) 48%, rgba(90, 190, 240, 0.6) 50%, rgba(190, 245, 255, 0.95));
+    box-shadow:
+        inset 0 1px 1px #fff,
+        inset 0 -6px 10px rgba(60, 180, 240, 0.35),
+        0 3px 8px rgba(0, 50, 90, 0.35);
+    transition: transform 0.25s var(--g-spring), box-shadow 0.25s ease, filter 0.25s;
+}
+
+.gel:hover {
+    transform: translateY(-1px) scale(1.03);
+    box-shadow: inset 0 1px 1px #fff, inset 0 -6px 12px rgba(90, 210, 255, 0.5), 0 0 18px rgba(120, 230, 255, 0.8), 0 4px 10px rgba(0, 50, 90, 0.35);
+}
+
+.gel:active { transform: scale(0.97); filter: brightness(0.94); }
+
+progress,
+.g-progress {
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    background: rgba(0, 40, 80, 0.25);
+    box-shadow: inset 0 2px 4px rgba(0, 30, 60, 0.4), 0 1px 0 rgba(255, 255, 255, 0.5);
+    accent-color: #67d84a;
+}
+
+progress::-webkit-progress-bar { background: transparent; border-radius: 999px; }
+
+progress::-webkit-progress-value {
+    border-radius: 999px;
+    background:
+        linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.7) 50%, transparent 70%) 0 0 / 200% 100%,
+        linear-gradient(180deg, #e7ffb8, #8fe05a 50%, #4fb02a 52%, #9af070);
+    animation: gShimmer 1.8s linear infinite;
+}
+
+progress::-moz-progress-bar {
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e7ffb8, #8fe05a 50%, #4fb02a 52%, #9af070);
+}
+
+@keyframes gShimmer { from { background-position: 200% 0, 0 0; } to { background-position: -200% 0, 0 0; } }
+
+/* ========================================
+   START ORB
+   ======================================== */
+
+html #start-button {
+    border-color: rgba(230, 255, 245, 0.9);
+    background:
+        radial-gradient(ellipse at 50% 120%, rgba(190, 255, 240, 0.65), transparent 55%),
+        radial-gradient(ellipse at 32% 14%, #f4ffe0, #a8ee6c 22%, #3fb04a 46%, #0f6a3a 72%, #04301f);
+    box-shadow:
+        0 3px 12px rgba(0, 0, 0, 0.6),
+        0 0 0 2px rgba(20, 70, 80, 0.55),
+        0 0 20px rgba(120, 255, 190, 0.35),
+        inset 0 2px 6px #fff,
+        inset 0 -7px 14px rgba(0, 70, 45, 0.7),
+        inset 0 0 14px rgba(190, 255, 220, 0.4);
+}
+
+html #start-button::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(from 0deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 35%);
+    -webkit-mask: radial-gradient(circle, transparent 52%, #000 56%, #000 80%, transparent 84%);
+    mask: radial-gradient(circle, transparent 52%, #000 56%, #000 80%, transparent 84%);
+    animation: gOrbSpin 6s linear infinite;
+    opacity: 0.75;
+}
+
+@keyframes gOrbSpin { to { transform: rotate(360deg); } }
+
+.g-ring {
+    position: fixed;
+    z-index: 100003;
+    border-radius: 50%;
+    pointer-events: none;
+    border: 2px solid rgba(200, 255, 235, 0.95);
+    box-shadow: 0 0 18px rgba(130, 255, 200, 0.9), inset 0 0 14px rgba(180, 255, 230, 0.7);
+}
+
+/* ========================================
+   TASKBAR: peek + app glow
+   ======================================== */
+
+.g-under {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: -4px;
+    height: 20px;
+    pointer-events: none;
+    border-radius: 50%;
+    opacity: 0;
+    background: radial-gradient(ellipse at 50% 100%, var(--g-app, rgba(120, 220, 255, 0.9)), transparent 72%);
+    transition: opacity 0.3s ease;
+    z-index: 0;
+}
+
+.taskbar-app.is-active .g-under,
+.taskbar-app:hover .g-under,
+.pinned-app:hover .g-under,
+.pinned-app.is-open .g-under { opacity: 0.85; }
+
+.pinned-app { overflow: visible; }
+
+html.g-peeking .app-window:not(.g-peek-target) {
+    opacity: 0.14 !important;
+    pointer-events: none !important;
+    transition: opacity 0.25s ease !important;
+    outline: 1px solid rgba(255, 255, 255, 0.85);
+    outline-offset: -1px;
+}
+
+html.g-peeking .app-window:not(.g-peek-target) .window-content,
+html.g-peeking .app-window:not(.g-peek-target) iframe { visibility: hidden; }
+
+html.g-peeking .app-window.g-peek-target { z-index: 9990 !important; opacity: 1 !important; }
+
+/* ========================================
+   DESKTOP ICONS: glass plates
+   ======================================== */
+
+html .desktop-icon {
+    border-radius: var(--g-r-md);
+    border-color: rgba(255, 255, 255, 0.28);
+    background:
+        linear-gradient(165deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05) 46%, rgba(10, 70, 120, 0.12)),
+        rgba(255, 255, 255, 0.02);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.55),
+        inset 0 -8px 14px rgba(0, 60, 110, 0.12),
+        0 4px 14px rgba(0, 30, 70, 0.22);
+    transition: transform 0.35s var(--g-spring), background 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+
+html[data-glass="high"] .desktop-icon,
+html:not([data-glass]) .desktop-icon {
+    backdrop-filter: blur(5px) saturate(130%);
+    -webkit-backdrop-filter: blur(5px) saturate(130%);
+}
+
+html .desktop-icon:hover {
+    transform: translateY(-4px);
+    background:
+        linear-gradient(165deg, rgba(255, 255, 255, 0.46), rgba(200, 240, 255, 0.12) 50%, rgba(10, 80, 130, 0.14)),
+        rgba(255, 255, 255, 0.04);
+    box-shadow:
+        inset 0 1px 2px #fff,
+        inset 0 -8px 16px rgba(80, 200, 255, 0.22),
+        0 12px 26px rgba(0, 40, 90, 0.34),
+        0 0 22px rgba(140, 230, 255, 0.4);
+}
+
+html .desktop-icon::before {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 4px;
+    height: 36%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: linear-gradient(rgba(255, 255, 255, 0.35), transparent);
+}
+
+/* ========================================
+   MENUS, FLYOUTS, TOOLTIPS: blur to sharp
+   ======================================== */
+
+@keyframes gBlurIn {
+    0% { opacity: 0; filter: blur(10px); transform: translateY(6px) scale(0.97); }
+    100% { opacity: 1; filter: blur(0); transform: none; }
+}
+
+html .ctx-menu:not([hidden]),
+html #start-menu[style*="block"],
+html #start-menu[style*="flex"],
+html #jump-list:not([hidden]),
+html #desktop-menu:not([hidden]) {
+    animation: gBlurIn 0.32s var(--g-ease) backwards;
+}
+
+html .ctx-menu { border-radius: var(--g-r-md); box-shadow: var(--g-sh-2), inset 0 1px 0 #fff, inset 0 -10px 20px rgba(0, 80, 140, 0.08); }
+html #start-menu { border-radius: var(--g-r-lg); }
+
+#g-tip {
+    position: fixed;
+    z-index: 100004;
+    max-width: 260px;
+    padding: 5px 10px;
+    border-radius: var(--g-r-sm);
+    font: 12px "Segoe UI", sans-serif;
+    color: #0c3350;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(205, 233, 250, 0.82));
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: var(--g-sh-2), inset 0 1px 0 #fff;
+    backdrop-filter: blur(10px) saturate(1.4);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
+    animation: gBlurIn 0.22s var(--g-ease) backwards;
+}
+
+#g-tip[hidden] { display: none; }
+
+/* ========================================
+   ATMOSPHERE: bloom, bokeh
+   ======================================== */
+
+#g-bloom {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: screen;
+    opacity: 0.75;
+    background:
+        radial-gradient(ellipse 38% 46% at var(--g-bx, 70%) var(--g-by, 12%), var(--g-bloom, rgba(255, 244, 205, 0.55)), transparent 70%),
+        radial-gradient(ellipse 60% 24% at 50% 100%, rgba(150, 230, 255, 0.18), transparent 70%);
+    transition: opacity 2s ease;
+}
+
+#g-bokeh {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+html[data-perf="on"] #g-bokeh,
+html[data-perf="on"] #g-bloom { display: none; }
+
+html[data-a11y~="flat"] #g-bokeh,
+html[data-a11y~="flat"] #g-bloom,
+html[data-a11y~="flat"] .g-spec { display: none; }
+
+html[data-a11y~="flat"] .app-window { backdrop-filter: none; }
+
+/* ========================================
+   LOGIN + LOCK: a pane of glass
+   ======================================== */
+
+html #login-screen .login-panel {
+    border-radius: 26px;
+    background:
+        var(--g-noise),
+        linear-gradient(150deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.08) 45%, rgba(10, 80, 130, 0.14));
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(26px) saturate(150%) brightness(1.06);
+    -webkit-backdrop-filter: blur(26px) saturate(150%) brightness(1.06);
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.9),
+        inset 0 -20px 40px rgba(0, 90, 150, 0.14),
+        0 24px 70px rgba(0, 35, 80, 0.45),
+        0 0 50px rgba(150, 230, 255, 0.25);
+}
+
+/* the big lock-screen clock sits on its own pane of glass */
+
+html #login-screen .lock-clock {
+    padding: 14px 30px 18px;
+    border-radius: 28px;
+    background: var(--g-noise), linear-gradient(160deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 50%, rgba(10, 80, 130, 0.12));
+    background-blend-mode: overlay, normal;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.85), inset 0 -16px 30px rgba(0, 90, 150, 0.12), 0 18px 50px rgba(0, 35, 80, 0.35);
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    html .app-window { animation: none; }
+    .g-spec, #g-bokeh { display: none; }
+    html .window-controls button:last-child:hover { animation: none; }
+}

@@ -1,9 +1,9 @@
 // AERO OS service worker: works offline after the first visit.
 // Pages and code use network-first (so updates arrive); images and fonts use cache-first.
 
-const VERSION = "aero-v2.7.0";
+const VERSION = "aero-v2.8.0";
 
-const CORE = ["./", "index.html", "manifest.webmanifest", "css/v2.css", "css/glam.css", "css/os.css", "css/controls.css", "css/os2.css"];
+const CORE = ["./", "index.html", "manifest.webmanifest", "css/v2.css", "css/glam.css", "css/os.css", "css/controls.css", "css/os2.css", "css/glass2.css"];
 
 self.addEventListener("install", event => {
 

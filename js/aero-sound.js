@@ -236,6 +236,38 @@
 
         },
 
+        // v2.8 water theme: soft droplets and glass chimes
+
+        drip(t) {
+
+            tone(880, t, 0.22, 0.07, "sine", 1500);
+            tone(1320, t + 0.045, 0.3, 0.04, "sine", 1980);
+            tone(2640, t + 0.05, 0.14, 0.012);
+
+        },
+
+        dew(t) {
+
+            tone(660, t, 0.18, 0.08, "sine", 1240);
+            tone(1580, t + 0.03, 0.4, 0.035);
+            tone(2370, t + 0.05, 0.25, 0.014);
+
+        },
+
+        dewlow(t) {
+
+            tone(980, t, 0.2, 0.06, "sine", 520);
+            tone(1480, t + 0.02, 0.22, 0.025, "sine", 760);
+
+        },
+
+        glide(t) {
+
+            noiseBurst(t, 0.22, 0.12, 900, 3200);
+            tone(540, t, 0.26, 0.04, "sine", 1100);
+
+        },
+
         // Bubble pop: a click, a tiny noise burst and a high ping
 
         pop(t) {
@@ -285,13 +317,21 @@
        PUBLIC API
        ==================================== */
 
+    const WATER = { bloop: "drip", tink: "dew", tonk: "dewlow", whoosh: "glide" };
+
     const lastPlayed = {};
 
     function play(name) {
 
         const level = volume();
 
-        if (level <= 0 || !sounds[name]) return;
+        if (level <= 0) return;
+
+        // v2.8: the water theme swaps the glassy defaults for softer droplets
+
+        if (settings().soundTheme !== "classic") name = WATER[name] || name;
+
+        if (!sounds[name]) return;
 
         // Rate-limit identical sounds to stop machine-gunning
 

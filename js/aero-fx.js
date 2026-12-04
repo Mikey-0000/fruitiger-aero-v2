@@ -852,7 +852,7 @@
                 ctx.strokeStyle = ring === 0 ? "rgba(255,255,255,0.95)" : "rgba(170,240,255,0.7)";
 
                 ctx.beginPath();
-                ctx.ellipse(rp.x, rp.y, rr, rr * 0.55, 0, 0, Math.PI * 2);
+                ctx.ellipse(rp.x, rp.y, Math.max(0.01, rr), Math.max(0.01, rr) * 0.55, 0, 0, Math.PI * 2);
                 ctx.stroke();
 
             }

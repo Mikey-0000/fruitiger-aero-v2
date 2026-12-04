@@ -1,0 +1,92 @@
+/* AERO OS v2.8: the shared glass material for app pages.
+   Loaded by js/app-base.js. Tokens match css/glass2.css; the newer apps
+   (data-gapp="new") get the full material, older apps only the tokens. */
+
+:root {
+    --g-r-sm: 6px; --g-r-md: 10px; --g-r-lg: 18px;
+    --g-soft: .65;
+    --g-spring: cubic-bezier(.34, 1.56, .64, 1);
+    --g-edge: rgba(255, 255, 255, .55);
+    --g-panel: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05) 40%, rgba(10, 70, 120, .12));
+    --g-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .5 0 0 0 -.12'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Soft scrollbars everywhere */
+* { scrollbar-width: thin; scrollbar-color: rgba(150, 215, 245, .55) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: linear-gradient(90deg, rgba(190, 235, 255, .7), rgba(100, 180, 225, .6)); border: 2px solid transparent; background-clip: padding-box; border-radius: 99px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Unstyled buttons become gel capsules (zero specificity: any app rule wins) */
+:where(button:not([class]):not([id])) {
+    border-radius: 999px; border: 1px solid rgba(255, 255, 255, .8); color: #0a3a58; padding: 4px 12px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(210, 240, 255, .75) 48%, rgba(100, 195, 240, .6) 50%, rgba(195, 247, 255, .95));
+    box-shadow: inset 0 1px 1px #fff, inset 0 -5px 9px rgba(60, 180, 240, .3), 0 2px 6px rgba(0, 40, 80, .3);
+    transition: transform .25s var(--g-spring), box-shadow .25s;
+}
+:where(button:not([class]):not([id])):hover { transform: translateY(-1px); box-shadow: inset 0 1px 1px #fff, 0 0 14px rgba(120, 230, 255, .75); }
+
+/* ---- the newer apps: same material as the shell ---- */
+
+html[data-gapp~="new"] body {
+    background:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(120, 220, 255, .28), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 100% 110%, rgba(140, 255, 200, .14), transparent 60%),
+        linear-gradient(180deg, #0d3a5d, #06192b);
+}
+html[data-gapp~="new"] .bar,
+html[data-gapp~="new"] .top {
+    background: var(--g-noise), linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .06) 48%, rgba(8, 60, 100, .35) 50%, rgba(80, 170, 220, .2));
+    background-blend-mode: overlay, normal;
+    border-bottom: 1px solid rgba(255, 255, 255, .45);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .7), 0 6px 18px rgba(0, 20, 50, .35);
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+}
+html[data-gapp~="new"] #side,
+html[data-gapp~="new"] #bin {
+    background: var(--g-panel), rgba(8, 40, 70, .55);
+    border-color: rgba(255, 255, 255, .28);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+html[data-gapp~="new"] .card,
+html[data-gapp~="new"] .m,
+html[data-gapp~="new"] #info {
+    background: var(--g-panel), rgba(255, 255, 255, .04);
+    border: 1px solid var(--g-edge);
+    border-radius: var(--g-r-lg);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .55), inset 0 -10px 18px rgba(0, 70, 120, .12), 0 8px 22px rgba(0, 20, 50, .3);
+    backdrop-filter: blur(10px) saturate(130%);
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+}
+html[data-gapp~="new"] .btn {
+    position: relative; overflow: hidden;
+    border-radius: 999px; border: 1px solid rgba(255, 255, 255, .8);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(212, 240, 255, .78) 48%, rgba(95, 190, 240, .62) 50%, rgba(196, 247, 255, .96));
+    box-shadow: inset 0 1px 1px #fff, inset 0 -6px 10px rgba(60, 180, 240, .32), 0 3px 8px rgba(0, 30, 70, .4);
+    transition: transform .25s var(--g-spring), box-shadow .25s, filter .2s;
+}
+html[data-gapp~="new"] .btn:hover { transform: translateY(-1px) scale(1.03); box-shadow: inset 0 1px 1px #fff, inset 0 -6px 12px rgba(90, 210, 255, .5), 0 0 18px rgba(120, 230, 255, .8), 0 4px 10px rgba(0, 30, 70, .4); }
+html[data-gapp~="new"] .btn:active { transform: scale(.97); filter: brightness(.93); }
+html[data-gapp~="new"] .btn.on { background: linear-gradient(180deg, #d8fbff, #6fdcff 48%, #1aa8e6 50%, #8eeaff); box-shadow: inset 0 1px 1px #fff, 0 0 16px rgba(80, 220, 255, .8); }
+html[data-gapp~="new"] input:not([type="range"]):not([type="color"]):not([type="checkbox"]),
+html[data-gapp~="new"] select,
+html[data-gapp~="new"] textarea {
+    border-radius: var(--g-r-md);
+    border: 1px solid rgba(255, 255, 255, .55);
+    background: linear-gradient(180deg, rgba(0, 30, 60, .35), rgba(210, 240, 255, .12));
+    box-shadow: inset 0 2px 5px rgba(0, 20, 50, .45), 0 1px 0 rgba(255, 255, 255, .35);
+    color: #e8f8ff;
+}
+html[data-gapp~="new"] input::placeholder { color: rgba(220, 240, 255, .55); }
+html[data-gapp~="new"] input:focus,
+html[data-gapp~="new"] select:focus,
+html[data-gapp~="new"] textarea:focus { outline: none; box-shadow: inset 0 2px 5px rgba(0, 20, 50, .45), 0 0 0 2px rgba(130, 230, 255, .75), 0 0 16px rgba(120, 230, 255, .55); }
+html[data-gapp~="new"] canvas { border-radius: var(--g-r-md); }
+html[data-gapp~="new"] .lock { padding: 22px; border-radius: 24px; background: var(--g-noise), var(--g-panel); background-blend-mode: overlay, normal; border: 1px solid rgba(255, 255, 255, .55); box-shadow: inset 0 1px 2px rgba(255, 255, 255, .7), 0 20px 50px rgba(0, 20, 50, .5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+html[data-a11y~="flat"][data-gapp~="new"] .bar,
+html[data-a11y~="flat"][data-gapp~="new"] .top,
+html[data-a11y~="flat"][data-gapp~="new"] .card { backdrop-filter: none; -webkit-backdrop-filter: none; }

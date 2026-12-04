@@ -896,7 +896,9 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
 
 [
     ["lang-select", "language"],
-    ["perf-mode", "perfMode"]
+    ["perf-mode", "perfMode"],
+    ["glass-quality", "glassQuality"],
+    ["sound-theme", "soundTheme"]
 ].forEach(([id, key]) => {
 
     const select = document.getElementById(id);
@@ -904,6 +906,31 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
     select.value = settings[key] || select.options[0].value;
 
     select.addEventListener("change", () => { settings[key] = select.value; saveSettings(); setTimeout(() => window.__aeroI18n?.apply(), 80); });
+
+});
+
+{
+
+    // v2.8 soft glass
+
+    const soft = document.getElementById("glass-soft");
+
+    soft.value = settings.glassSoft ?? 65;
+
+    soft.addEventListener("input", () => { settings.glassSoft = Number(soft.value); saveSettings(); });
+
+}
+
+[
+    ["glass-sun", "glassSun", true],
+    ["glass-bokeh", "glassBokeh", true]
+].forEach(([id, key, fallback]) => {
+
+    const box = document.getElementById(id);
+
+    box.checked = settings[key] ?? fallback;
+
+    box.addEventListener("change", () => { settings[key] = box.checked; saveSettings(); });
 
 });
 

@@ -416,6 +416,21 @@
                         <option value="on">Always on</option>
                         <option value="off">Off</option>
                     </select>
+                    <label for="glass-quality">Glass quality</label>
+                    <select id="glass-quality">
+                        <option value="high">High: full soft glass</option>
+                        <option value="balanced">Balanced: cheaper blur</option>
+                        <option value="light">Light: no blur, fastest</option>
+                    </select>
+                    <label for="glass-soft">Glass softness (one slider for the whole OS)</label>
+                    <input type="range" id="glass-soft" min="0" max="100" step="1">
+                    <label class="checkbox-label"><input type="checkbox" id="glass-sun"> Sun-driven light and shadows</label>
+                    <label class="checkbox-label"><input type="checkbox" id="glass-bokeh"> Floating bokeh and dust behind the glass</label>
+                    <label for="sound-theme">UI sound theme</label>
+                    <select id="sound-theme">
+                        <option value="water">Water: droplets and glass</option>
+                        <option value="classic">Classic</option>
+                    </select>
                     <label class="checkbox-label"><input type="checkbox" id="fx-sky"> Moon and stars at night</label>
                     <label class="checkbox-label"><input type="checkbox" id="fx-fish"> Pet fish aquarium</label>
                     <label class="checkbox-label"><input type="checkbox" id="fx-bootlog"> Show the boot log at startup</label>

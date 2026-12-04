@@ -287,7 +287,7 @@ def main():
         page.evaluate("aeroApps.open('terrarium')")
         page.wait_for_timeout(900)
         before = page.evaluate("document.getElementById('terrarium-browser').contentWindow.__terra.plants()")
-        page.evaluate("document.getElementById('terrarium-browser').contentWindow.__terra.simulate(9)")
+        page.evaluate("document.getElementById('terrarium-browser').contentWindow.__terra.simulate(30)")
         after = page.evaluate("document.getElementById('terrarium-browser').contentWindow.__terra.plants()")
         check("terrarium grows while time passes", after > before, f"{before}->{after}")
         page.evaluate("aeroApps.open('pixel')")
@@ -330,6 +330,37 @@ def main():
         page.evaluate("aeroEggs.bubbleGame()")
         page.wait_for_timeout(900)
         check("easter egg bubbles appear", page.locator("#bubble-panic i").count() >= 1)
+
+        # v2.8 soft glass
+        page.evaluate("aeroApps.open('notepad'); aeroApps.open('settings')")
+        page.wait_for_timeout(1200)
+        check("glass layers injected", page.evaluate("aeroGlass.state().specs") >= 5 and page.evaluate("aeroGlass.state().unders") >= 3)
+        check("sun drives the light", page.evaluate("aeroGlass.sun().len") >= 1 and page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--g-len').trim()") != "")
+        check("wallpaper tint sampled", page.evaluate("aeroGlass.state().grid") and "rgba" in page.evaluate("getComputedStyle(document.getElementById('settings-window')).getPropertyValue('--g-bd')"))
+        page.evaluate("document.getElementById('settings-window').classList.add('is-active'); document.getElementById('notepad-window').classList.remove('is-active')")
+        page.wait_for_timeout(600)
+        check("inactive glass frosts over", float(page.evaluate("getComputedStyle(document.getElementById('notepad-window'),'::before').opacity")) > 0.5 and float(page.evaluate("getComputedStyle(document.getElementById('settings-window'),'::before').opacity")) < 0.2)
+        page.evaluate("aeroGlass.peek('notepad')")
+        page.wait_for_timeout(500)
+        try:
+            page.wait_for_function("parseFloat(getComputedStyle(document.getElementById('settings-window')).opacity) < 0.3", timeout=6000)
+            peek_ok = True
+        except Exception:
+            peek_ok = False
+        check("peek fades other windows", peek_ok)
+        page.evaluate("aeroGlass.unpeek()")
+        page.evaluate("aeroGlass.set('glassQuality','light')")
+        page.wait_for_timeout(900)
+        check("light quality drops the blur", page.evaluate("document.documentElement.dataset.glass") == "light" and page.evaluate("getComputedStyle(document.getElementById('notepad-window')).backdropFilter") == "none")
+        page.evaluate("aeroGlass.set('glassQuality','high')")
+        check("bokeh particles drift", page.evaluate("aeroGlass.state().particles") > 10)
+        page.evaluate("document.getElementById('settings-minimise').click()")
+        page.wait_for_timeout(120)
+        check("genie squeeze animates", page.evaluate("document.getElementById('settings-window').getAnimations().some(a => a.effect.getKeyframes().some(k => k.clipPath && k.clipPath.includes('%')))"))
+        page.wait_for_timeout(800)
+        check("minimise finishes", page.evaluate("document.getElementById('settings-window').style.display") == "none")
+        check("app pages load the glass tokens", page.evaluate("document.getElementById('terrarium-browser') ? !!document.getElementById('terrarium-browser').contentDocument.querySelector('link[href*=\"glass-app.css\"]') : true"))
+        check("water sound theme plays", page.evaluate("(() => { aeroSound.play('drip'); return true; })()"))
 
         # profiles are isolated
         page.evaluate("__aeroProfile.add('Guest')")

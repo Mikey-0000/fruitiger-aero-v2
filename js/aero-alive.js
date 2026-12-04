@@ -30,7 +30,7 @@
             if (d.y > cv.height + 10 || (!raining() && d.y > cv.height * 0.3 && Math.random() < 0.02)) return false;
             if (d.trail.length > 1) { g.strokeStyle = "rgba(225,243,255,.4)"; g.lineWidth = d.r * 0.7; g.beginPath(); g.moveTo(d.trail[0].x, d.trail[0].y); d.trail.forEach(p => g.lineTo(p.x, p.y)); g.stroke(); }
             const gr = g.createRadialGradient(d.x - d.r * 0.3, d.y - d.r * 0.3, 0.2, d.x, d.y, d.r * 1.4); gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(0.4, "rgba(190,225,255,.55)"); gr.addColorStop(1, "rgba(120,170,220,.08)");
-            g.fillStyle = gr; g.beginPath(); g.ellipse(d.x, d.y, d.r, d.r * 1.25, 0, 0, 7); g.fill(); return true;
+            g.fillStyle = gr; g.beginPath(); g.ellipse(d.x, d.y, Math.max(0.01, d.r), Math.max(0.01, d.r) * 1.25, 0, 0, 7); g.fill(); return true;
         });
         if (!document.hidden) raf = requestAnimationFrame(frame);
     }
