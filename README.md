@@ -303,3 +303,7 @@ The site is a static Workers Assets project (`wrangler.jsonc`, worker name `aero
 2. **GitHub Action:** add repo secrets `CLOUDFLARE_API_TOKEN` (Workers edit) and `CLOUDFLARE_ACCOUNT_ID`, and a repo variable `CLOUDFLARE_DEPLOY=true`. `.github/workflows/cloudflare.yml` then deploys on every push to `main`.
 
 GitHub Pages keeps working in parallel.
+
+### v4.6.1: install fix
+
+The Install AERO OS dialog now ends with a real **Install app** button. Browsers only show their install prompt straight from a click, and the old flow asked after the offline save had finished, so it was silently ignored. If the browser offers no prompt (Safari, Firefox, or already installed) the dialog says how to add it from the browser menu or Share sheet.

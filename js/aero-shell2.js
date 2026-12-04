@@ -129,8 +129,7 @@
     window.aeroFocus = { set: focus, on: () => !!window.__aeroFocusOn };
 
     /* ---------- Install as an app ---------- */
-    let installEvent = null; window.addEventListener("beforeinstallprompt", e => { installEvent = e; });
-    function install() { if (installEvent) { installEvent.prompt(); installEvent = null; } else notify("Install", "Use your browser's menu: Install AERO OS (Chrome/Edge) or Add to Home Screen. It then runs offline in its own window."); }
+    function install() { const installEvent = window.aeroInstallEvent; if (installEvent) { try { installEvent.prompt(); } catch {} window.aeroInstallEvent = null; } else notify("Install", "Use your browser's menu: Install AERO OS (Chrome/Edge) or Add to Home Screen. It then runs offline in its own window."); }
 
     /* ---------- Run-box words ---------- */
     const prev = window.aeroRunExtra3;

@@ -802,7 +802,9 @@
 
     let installEvent = null;
 
-    window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); installEvent = event; });
+    window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); installEvent = event; window.aeroInstallEvent = event; });
+
+    const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
     const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 
@@ -840,7 +842,7 @@
 
         let cache = null;
 
-        try { cache = "caches" in window ? await caches.open("aero-v4.6.0") : null; } catch { cache = null; }
+        try { cache = "caches" in window ? await caches.open("aero-v4.6.1") : null; } catch { cache = null; }
 
         let done = 0;
 
@@ -865,17 +867,24 @@
 
         window.aeroSound?.play?.("chime");
 
+        const hint = isIOS() ? " On iPhone/iPad: tap Share, then Add to Home Screen." : " To add it to your device, use your browser's menu: Install app (Chrome/Edge) or Add to Home Screen.";
         let extra = "";
 
-        if (installEvent) {
+        if (installEvent && !standalone()) {
 
-            try { installEvent.prompt(); extra = " Your browser is asking to install the app."; } catch { /* ignore */ }
-
-            installEvent = null;
+            /* Chrome only accepts prompt() straight from a click, so the install gets its own button. */
+            const go = document.createElement("button"); go.className = "ad-ok"; go.textContent = "Install app";
+            go.addEventListener("click", async () => {
+                const ev = installEvent || window.aeroInstallEvent; if (!ev) { msg.textContent = "The browser has no install prompt right now." + hint; go.remove(); return; }
+                try { ev.prompt(); const r = await ev.userChoice; msg.textContent = r && r.outcome === "accepted" ? "Installing AERO OS..." : "Install cancelled. You can try again from the Start menu."; } catch { msg.textContent = "The browser would not show its install prompt." + hint; }
+                installEvent = null; window.aeroInstallEvent = null; go.remove();
+            });
+            veil.querySelector(".ad-buttons").prepend(go);
+            extra = " Press Install app to add it to your device.";
 
         } else if (!standalone()) {
 
-            extra = " To add it to your device, use your browser's Install or Add to Home Screen option.";
+            extra = hint;
 
         }
 
