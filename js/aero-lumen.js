@@ -8,12 +8,13 @@
     const save = (k, v) => { const s = read(); s[k] = v; try { localStorage.setItem(SK, JSON.stringify(s)); } catch {} };
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const on = k => read()[k] !== false;
-    const heavy = () => reduced.matches || +(root.dataset.gov || 0) >= 2 || root.dataset.perf === "on";
+    const heavy = () => reduced.matches || +(root.dataset.gov || 0) >= 1 || root.dataset.perf === "on" || root.dataset.quality === "low";
     const touch = () => root.dataset.phone === "on";
 
     /* ---------- 1. reflections slide across the title bar while dragging ---------- */
     let dragWin = null;
-    const setRefl = w => { if (w) w.style.setProperty("--lm-x", (w.getBoundingClientRect().left / Math.max(1, innerWidth - 200)).toFixed(3)); };
+    let reflRaf = 0;
+    const setRefl = w => { if (!w || reflRaf || heavy()) return; reflRaf = requestAnimationFrame(() => { reflRaf = 0; w.style.setProperty("--lm-x", (parseFloat(w.style.left) / Math.max(1, innerWidth - 200) || .5).toFixed(2)); }); };
     document.addEventListener("pointerdown", e => { const t = e.target.closest?.(".window-titlebar"); if (t) { dragWin = t.closest(".window"); setRefl(dragWin); } }, true);
     document.addEventListener("pointermove", () => { if (dragWin) setRefl(dragWin); }, true);
     document.addEventListener("pointerup", () => { dragWin = null; }, true);
@@ -75,6 +76,7 @@
     function magnify() {
         mRaf = 0; const bar = $("taskbar"); if (!bar) return;
         bar.querySelectorAll(".taskbar-app").forEach(b => {
+            if (!b.offsetParent) return;
             if (mx < 0) { b.style.removeProperty("--lm-s"); b.style.removeProperty("--lm-y"); return; }
             const r = b.getBoundingClientRect(), d = Math.abs(mx - (r.left + r.width / 2)), k = Math.max(0, 1 - d / 110);
             b.style.setProperty("--lm-s", (1 + 0.26 * k * k).toFixed(3)); b.style.setProperty("--lm-y", (-7 * k * k).toFixed(1) + "px");

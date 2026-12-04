@@ -6,40 +6,33 @@ html[data-lumen="on"] .window-titlebar { position: relative; overflow: hidden; }
 html[data-lumen="on"] .window-titlebar::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; border-radius: inherit;
     background: linear-gradient(105deg, transparent 0 30%, rgba(255,255,255,.5) 44%, rgba(255,255,255,.12) 52%, transparent 62% 100%);
-    background-size: 260% 100%; background-position: calc(var(--lm-x, .5) * 100%) 0; mix-blend-mode: soft-light; opacity: .9;
-    transition: background-position .12s linear;
+    background-size: 260% 100%; background-position: calc(var(--lm-x, .5) * 100%) 0; opacity: .55;
 }
 html[data-lumen="on"] .window-titlebar > * { position: relative; z-index: 1; }
 
 /* 2. rim light on the focused window, calmer inactive ones */
 html[data-lumen="on"] .window.is-active {
     box-shadow: 0 0 0 1px var(--lm-accent-a), 0 0 22px -2px var(--lm-accent-a), 0 18px 50px rgba(0,30,60,.35);
-    animation: lmRim 4.5s ease-in-out infinite;
 }
-@keyframes lmRim { 50% { box-shadow: 0 0 0 1px var(--lm-accent-a), 0 0 34px 1px var(--lm-accent-a), 0 18px 50px rgba(0,30,60,.35); } }
 html[data-lumen="on"] .window:not(.is-active) .window-titlebar { opacity: .8; }
 html[data-lumen="on"][data-lm-accent="on"] #taskbar { box-shadow: inset 0 1px 0 var(--lm-accent-a), 0 -6px 26px -10px var(--lm-accent-a); }
 html[data-lumen="on"][data-lm-accent="on"] .taskbar-app.is-active { box-shadow: inset 0 0 0 1px var(--lm-accent-a), 0 0 16px -3px var(--lm-accent-a); }
 
 /* 3. depth of field behind the start menu, launcher and palette */
-#wallpaper-layer, #desktop-icons, .window { transition: filter .35s ease; }
+#wallpaper-layer { transition: filter .35s ease; }
 html.lm-dof #wallpaper-layer { filter: blur(7px) saturate(.75) brightness(.95); }
-html.lm-dof .window { filter: blur(3px) saturate(.8); }
-html.lm-dof #start-menu, html.lm-dof #phone-launcher, html.lm-dof #palette { filter: none; }
 
 /* 4. genie ghost and taskbar magnify */
 .lm-ghost { position: fixed; z-index: 99990; pointer-events: none; border-radius: 10px; background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(140,210,255,.3)); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 8px 30px rgba(0,60,110,.35); backdrop-filter: blur(6px); transform-origin: center; }
 html[data-lumen="on"] .taskbar-app { transition: transform .18s cubic-bezier(.22,1,.36,1), filter .18s; transform: translateY(var(--lm-y, 0)) scale(var(--lm-s, 1)); transform-origin: 50% 100%; }
-html[data-lumen="on"] .taskbar-app[style*="--lm-s"] { filter: drop-shadow(0 6px 8px var(--lm-accent-a)); }
 
 /* 5. sun rays */
-#lm-rays { position: fixed; inset: -20% -10% 30% -10%; pointer-events: none; z-index: 0; mix-blend-mode: screen; opacity: .34; transition: opacity 1.5s;
+#lm-rays { position: fixed; inset: -20% -10% 30% -10%; pointer-events: none; z-index: 0; opacity: .3;
     background: repeating-conic-gradient(from 188deg at 82% -6%, rgba(255,246,200,.0) 0deg 5deg, rgba(255,246,200,.55) 7deg, rgba(255,246,200,0) 10deg 14deg);
     -webkit-mask-image: radial-gradient(ellipse at 82% 0%, #000 0, transparent 70%); mask-image: radial-gradient(ellipse at 82% 0%, #000 0, transparent 70%);
-    animation: lmRays 38s ease-in-out infinite alternate; }
+}
 #lm-rays[data-mood="soft"] { opacity: .16; }
 #lm-rays[hidden] { display: none; }
-@keyframes lmRays { from { transform: rotate(-2.5deg) scale(1); } to { transform: rotate(3deg) scale(1.08); } }
 
 /* 6. glass cards */
 #lm-cards { position: fixed; left: 270px; bottom: 84px; display: flex; align-items: flex-end; gap: 12px; z-index: 1; pointer-events: none; }
@@ -60,7 +53,7 @@ html[data-phone="on"] #lm-cards, html[data-phone="on"] #lm-rays { display: none;
 
 /* 7. login screen */
 html #login-screen { --lg-x: 0; --lg-y: 0; }
-html #login-screen .lg-rays { position: absolute; inset: -30%; pointer-events: none; z-index: 0; mix-blend-mode: screen; opacity: .45;
+html #login-screen .lg-rays { position: absolute; inset: -30%; pointer-events: none; z-index: 0; opacity: .35;
     background: repeating-conic-gradient(from 0deg at 50% 38%, rgba(255,255,255,0) 0 8deg, rgba(255,255,255,.22) 11deg, rgba(255,255,255,0) 15deg 24deg); animation: lgSpin 120s linear infinite;
     -webkit-mask-image: radial-gradient(circle at 50% 38%, #000, transparent 62%); mask-image: radial-gradient(circle at 50% 38%, #000, transparent 62%); }
 @keyframes lgSpin { to { transform: rotate(360deg); } }
@@ -68,8 +61,7 @@ html #login-screen .login-bubble { transform: translate(calc(var(--lg-x) * -46px
 html #login-screen .login-panel { transform: perspective(900px) rotateY(calc(var(--lg-x) * 7deg)) rotateX(calc(var(--lg-y) * -6deg)); transition: transform .35s cubic-bezier(.2,.8,.2,1);
     border-radius: 34px; backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -20px 40px rgba(255,255,255,.06), 0 30px 80px rgba(0,40,90,.45), 0 0 0 1px rgba(255,255,255,.35); overflow: visible; }
-html #login-screen .login-panel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.35) 48%, transparent 60%); background-size: 250% 100%; animation: lgSheen 7s ease-in-out infinite; mix-blend-mode: soft-light; }
+html #login-screen .login-panel::after { display: none; }
 @keyframes lgSheen { 0%, 20% { background-position: 130% 0; } 70%, 100% { background-position: -80% 0; } }
 .lg-hello { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; opacity: .85; margin: -6px 0 14px; text-shadow: 0 1px 8px rgba(0,50,100,.5); }
 html #login-screen .login-avatar { position: relative; overflow: visible; box-shadow: 0 0 40px rgba(160,230,255,.6), inset 0 0 20px rgba(255,255,255,.5); }

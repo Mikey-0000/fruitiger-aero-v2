@@ -37,15 +37,15 @@
             let W, H, cx, cy, S; const fit = () => { W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr); cx = W / 2; cy = H * .47; S = Math.min(W, H); };
             fit(); addEventListener("resize", fit);
             const stopSound = sound();
-            const RIB = Array.from({ length: 7 }, (_, i) => ({ ph: i * 0.9, fx: 1 + i * .05, fy: 1.5 - i * .07, hue: 150 + i * 14, w: .7 + (i % 3) * .35, off: i / 7 }));
-            const dust = Array.from({ length: 160 }, () => ({ a: Math.random() * 6.283, r: .2 + Math.random() * .9, s: .3 + Math.random() * 1, d: Math.random() }));
+            const RIB = Array.from({ length: 3 }, (_, i) => ({ ph: i * 2.1, fx: 1, fy: 1.5, hue: 150 + i * 22, w: 1.6, off: i / 3 }));
+            const dust = Array.from({ length: 60 }, () => ({ a: Math.random() * 6.283, r: .2 + Math.random() * .9, s: .3 + Math.random() * 1, d: Math.random() }));
             let t0 = 0, done = false, raf = 0;
             const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); removeEventListener("resize", fit); removeEventListener("keydown", key, true); stopSound(); host.classList.add("ai-out"); setTimeout(() => { host.remove(); playing = null; resolve(true); }, 420); };
             const key = e => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(); } };
             host.addEventListener("pointerdown", finish); addEventListener("keydown", key, true);
 
             function ribbon(r, T, conv) {
-                const N = 90, amp = (1 - conv) * .62 + .02, spin = T * 1.6 + r.ph;
+                const N = 60, amp = (1 - conv) * .62 + .02, spin = T * 1.6 + r.ph;
                 ctx.beginPath();
                 for (let i = 0; i <= N; i++) {
                     const u = i / N, a = u * 6.283 * 1.15 + spin, k = (1 - u * .35) * amp;
@@ -55,7 +55,7 @@
                 }
                 const g = ctx.createLinearGradient(cx - S * .5, cy, cx + S * .5, cy);
                 g.addColorStop(0, `hsla(${r.hue},95%,60%,0)`); g.addColorStop(.35, `hsla(${r.hue},95%,62%,.85)`); g.addColorStop(.65, `hsla(${r.hue + 25},100%,75%,.9)`); g.addColorStop(1, `hsla(${r.hue},95%,60%,0)`);
-                ctx.strokeStyle = g; ctx.lineWidth = S * .012 * r.w * (1 - conv * .5); ctx.stroke();
+                ctx.strokeStyle = g; ctx.lineWidth = S * .02 * r.w * (1 - conv * .5); ctx.stroke();
                 ctx.lineWidth = S * .003 * r.w; ctx.strokeStyle = `hsla(${r.hue + 20},100%,92%,.85)`; ctx.stroke();
             }
 
