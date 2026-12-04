@@ -1,0 +1,51 @@
+/* AERO OS v3.3: phone layouts for app pages. Linked by js/app-base.js with media="(max-width:700px)". */
+html, body { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+button, .btn, select, input[type=button] { min-height: 36px; }
+input, select, textarea { font-size: 16px !important; } /* stops iOS zooming into fields */
+canvas { touch-action: none; }
+
+/* two/three-pane apps stack vertically */
+html[data-gapp~="contacts"] body, html[data-gapp~="calendar"] body, html[data-gapp~="photolab"] body { grid-template-columns: 1fr !important; grid-template-rows: auto !important; overflow: auto; }
+html[data-gapp~="mail"] body, html[data-gapp~="notes"] body { grid-template-columns: 1fr !important; grid-template-rows: auto minmax(120px, 28vh) 1fr !important; overflow: auto; }
+html[data-gapp~="paint"] body { grid-template-columns: 1fr !important; grid-template-rows: auto auto 1fr !important; }
+html[data-gapp~="tube"] .main { grid-template-columns: 1fr !important; grid-template-rows: 1fr 34% !important; }
+html[data-gapp~="flashcards"] #main, html[data-gapp~="wallmaker"] #main, html[data-gapp~="paintplus"] #main { grid-template-columns: 1fr !important; grid-template-rows: minmax(0, 1fr) auto !important; }
+html[data-gapp~="flashcards"] #decks, html[data-gapp~="wallmaker"] #ctl, html[data-gapp~="paintplus"] #side { order: 2; flex-direction: row !important; flex-wrap: wrap; max-height: 36vh; border-right: 0 !important; border-top: 1px solid #2f7fb0; gap: 8px 12px; }
+html[data-gapp~="paintplus"] #side label, html[data-gapp~="wallmaker"] #ctl label { min-width: 44%; }
+html[data-gapp~="paintplus"] #wrap { order: 1; }
+html[data-gapp~="paintplus"] #stackc { transform-origin: top left; }
+html[data-gapp~="sysmon"] #grid { grid-template-columns: 1fr !important; } html[data-gapp~="sysmon"] #procs { grid-column: 1 !important; }
+html[data-gapp~="boardgames"] #main { flex-direction: column; align-items: center; }
+html[data-gapp~="boardgames"] #board { width: min(94vw, 62vh); } html[data-gapp~="boardgames"] #side { width: 100%; }
+html[data-gapp~="photobooth"] #stage { min-height: 0; }
+html[data-gapp~="aeroweb"] .bar { gap: 4px; } html[data-gapp~="aeroweb"] #url { flex-basis: 100%; order: -1; }
+html[data-gapp~="wxstudio"] .bar > .dim:first-of-type { display: none; }
+
+/* fixed-width widgets shrink instead of overflowing */
+html[data-gapp~="games"] #sol { zoom: .52; } html[data-gapp~="games"] #g48 { zoom: .9; }
+html[data-gapp~="pixel"] body { overflow: auto; } html[data-gapp~="pixel"] #cv { max-width: 100%; height: auto; }
+html[data-gapp~="beats"] .pads, html[data-gapp~="beats"] #pads { flex-wrap: wrap; } html[data-gapp~="beats"] button.pad { min-width: 0; flex: 1 1 22%; }
+html[data-gapp~="chimelab"] .k { width: calc((100vw - 28px) / 13); } html[data-gapp~="chimelab"] .k.b { width: calc((100vw - 28px) / 18); margin: 0 calc(-1 * (100vw - 28px) / 36); } html[data-gapp~="chimelab"] #keys { padding: 10px 6px; gap: 2px; }
+html[data-gapp~="peers"] #nick, html[data-gapp~="peers"] #send { min-width: 0; max-width: 100%; } html[data-gapp~="peers"] .bar { flex-wrap: wrap; }
+html[data-gapp~="calendar"] body, html[data-gapp~="notes"] body, html[data-gapp~="mail"] body { min-width: 0; }
+
+/* generic: anything with an obvious sidebar + main body */
+html[data-gapp] #main[style*="grid"], html[data-gapp~="widgets"] #main, html[data-gapp~="ide"] #main { grid-template-columns: 1fr !important; }
+html[data-gapp~="widgets"] #code { grid-template-rows: repeat(3, minmax(90px, 1fr)); border-right: 0; border-bottom: 1px solid #2f7fb0; }
+
+/* children that were pinned to column spans must collapse into the single column */
+html[data-gapp~="contacts"] body > *, html[data-gapp~="calendar"] body > *, html[data-gapp~="photolab"] body > *, html[data-gapp~="mail"] body > *, html[data-gapp~="notes"] body > *, html[data-gapp~="paint"] body > * { grid-column: 1 !important; grid-row: auto !important; min-width: 0; }
+html[data-gapp~="mail"] aside, html[data-gapp~="notes"] aside { display: flex; gap: 6px; overflow-x: auto; border-right: 0 !important; } html[data-gapp~="mail"] aside button { width: auto; white-space: nowrap; }
+html[data-gapp~="notesplus"] #main, html[data-gapp~="notesplus"] .wrap, html[data-gapp~="notesplus"] body > div:not(.bar) { grid-template-columns: 1fr !important; }
+
+/* flex "sidebar + editor" apps: sidebar becomes a band on top, editor below */
+html[data-gapp~="notesplus"] #main, html[data-gapp~="ide"] #main, html[data-gapp~="draw"] #main { flex-direction: column; }
+html[data-gapp~="notesplus"] #list, html[data-gapp~="ide"] #side { width: 100% !important; max-height: 26vh; border-right: 0 !important; border-bottom: 1px solid #2f7fb0; flex-shrink: 0; }
+html[data-gapp~="notesplus"] #main > :last-child:not(#mid):not(#list) { width: 100% !important; max-height: 28vh; border-left: 0 !important; flex-shrink: 0; }
+html[data-gapp~="notesplus"] #view { writing-mode: horizontal-tb; word-break: break-word; }
+html[data-gapp~="draw"] #main > :not(#stage) { max-height: 30vh; width: 100% !important; overflow: auto; }
+html[data-gapp~="peers"] body, html[data-gapp~="peers"] #app { grid-template-columns: 1fr !important; }
+html[data-gapp~="pixel"] .row, html[data-gapp~="pixel"] body > div { flex-wrap: wrap; max-width: 100%; }
+html[data-gapp~="peers"] #form{min-width:0;width:100%;box-sizing:border-box}
+html[data-gapp~="peers"] #in{min-width:0;width:auto}
+html[data-gapp~="peers"] #send{flex-shrink:0}

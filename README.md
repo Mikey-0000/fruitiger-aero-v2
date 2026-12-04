@@ -224,3 +224,11 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 - **Open anything**: the palette and Run box open files (text and code in Notepad, images in Photos, audio, PDF, video and everything else in Quick Look), folders and web addresses (in Aero Browser 2). Drop a file from your computer on the desktop, paste one, or use `open file` to import it. Files too big for browser storage open for the session only.
 - **Open source**: MIT licence, contributing guide and issue templates.
 - **Discoverable**: description, canonical, social cards, structured data, sitemap and robots.txt.
+
+## v3.3 - Phone
+
+- Phone mode switches on automatically on narrow or touch screens (`phone on|off|auto` in the Run box overrides it).
+- Start opens a full-screen app launcher with search; windows become full-screen sheets that respect safe areas and the on-screen keyboard.
+- Gestures: swipe up on the taskbar for Mission Control, swipe down on a title bar to minimise, swipe from the left edge for the launcher, long-press for the context menu.
+- Apps restack to a single column; all 57 apps were audited for horizontal overflow at 390 px.
+- Not verified on real devices: touch feel and iOS Safari quirks.

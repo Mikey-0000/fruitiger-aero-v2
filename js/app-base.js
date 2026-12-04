@@ -28,6 +28,10 @@
     link.rel = "stylesheet";
     link.href = me.replace(/js\/app-base\.js(\?.*)?$/, "css/glass-app.css");
     document.head.appendChild(link);
+    const m = document.createElement("link");
+    m.rel = "stylesheet"; m.media = "(max-width: 700px)";
+    m.href = me.replace(/js\/app-base\.js(\?.*)?$/, "css/app-mobile.css");
+    document.head.appendChild(m);
 })();
 
 // Language packs: load the shared translator next to this file

@@ -9,10 +9,10 @@
     const read = () => { try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch { return {}; } };
     const notify = (t, x) => window.aeroNotify?.(t, x);
     const NAMES = ["full effects", "ambient layers paused", "lighter glass blur", "performance mode"];
-    let tier = 0, enabled = true, frames = [], lastT = 0, lastEsc = 0, started = 0, stutter = 0, median = 0, raf = 0, pinned = null;
+    let tier = 0, floorTier = 0, enabled = true, frames = [], lastT = 0, lastEsc = 0, started = 0, stutter = 0, median = 0, raf = 0, pinned = null;
 
     function setTier(n, quiet) {
-        n = Math.max(0, Math.min(3, n));
+        n = Math.max(floorTier, Math.min(3, n));
         if (n === tier) return tier;
         tier = n; root.dataset.gov = String(n);
         if (n >= 3) root.dataset.perf = "on"; else if (root.dataset.perf === "on" && !(["on"].includes(read().perfMode))) root.dataset.perf = "off";
@@ -56,7 +56,8 @@
         set(n) { pinned = n === "auto" ? null : n; if (pinned !== null) setTier(pinned, true); else { started = 0; frames = []; } return tier; },
         disable() { const s = read(); s.autoGov = false; localStorage.setItem(SK, JSON.stringify(s)); enabled = false; setTier(0, true); },
         enable() { const s = read(); s.autoGov = true; localStorage.setItem(SK, JSON.stringify(s)); enabled = true; started = 0; frames = []; },
-        reset() { pinned = null; started = 0; frames = []; setTier(0, true); }
+        reset() { pinned = null; started = 0; frames = []; setTier(0, true); },
+        floor(n) { floorTier = Math.max(0, Math.min(2, n | 0)); if (tier < floorTier) setTier(floorTier, true); else if (floorTier === 0 && tier === 1 && pinned === null) setTier(0, true); return floorTier; }
     };
 
     const prev = window.aeroRunExtra3;

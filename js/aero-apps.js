@@ -238,6 +238,8 @@
             return Object.values(applications).map(app => ({
                 id: app.id,
                 title: appTitle(app),
+                icon: (() => { const c = document.getElementById(`${app.id}-task`)?.children[0]; return c && !c.querySelector("img") && c.textContent.trim() ? c.textContent.trim() : ""; })(),
+                iconSrc: document.querySelector(`#${app.id}-task img, #${app.id}-icon img, .pinned-app[data-app="${app.id}"] img`)?.getAttribute("src") || "",
                 open: !!app.isOpen,
                 visible: app.window.style.display === "flex",
                 focused: app.window.classList.contains("is-active")

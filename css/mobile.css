@@ -1,0 +1,61 @@
+/* AERO OS v3.3: phone mode. Everything is scoped to html[data-phone="on"] (set by js/aero-mobile.js). */
+
+html[data-phone="on"], html[data-phone="on"] body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-touch-callout: none; }
+html[data-phone="on"] #taskbar, html[data-phone="on"] #desktop-icons, html[data-phone="on"] .window-titlebar, html[data-phone="on"] #phone-launcher .pl-app { -webkit-user-select: none; user-select: none; }
+html[data-phone="on"] { --taskbar-height: calc(58px + env(safe-area-inset-bottom, 0px)); }
+html[data-phone="on"], html[data-phone="on"] body, html[data-phone="on"] #desktop { height: var(--vvh, 100dvh); }
+
+/* desktop icons: a proper phone home screen grid */
+html[data-phone="on"] #desktop-icons, html[data-phone="on"] #desktop-icons.grid-mode { position: absolute !important; inset: auto !important; pointer-events: auto !important; left: 10px; right: 10px; top: calc(14px + env(safe-area-inset-top, 0px)); display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+html[data-phone="on"] #desktop-icons .desktop-icon, html[data-phone="on"] #desktop-icons.grid-mode .desktop-icon { position: relative !important; left: auto !important; top: auto !important; translate: none !important; transform: none !important; width: auto; min-height: 86px; padding: 6px 2px; gap: 4px; font-size: 11px; white-space: normal; text-align: center; line-height: 1.15; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-phone="on"] .desktop-icon img { width: 46px; height: 46px; }
+
+/* windows: full-screen sheets, big targets, no desktop-only buttons */
+html[data-phone="on"] .app-window { position: fixed !important; left: 0 !important; top: 0 !important; right: 0 !important; width: 100% !important; max-width: none !important; max-height: none !important; height: calc(var(--vvh, 100dvh) - var(--taskbar-height)) !important; border-radius: 0 !important; resize: none; padding-top: env(safe-area-inset-top, 0px); }
+html[data-phone="on"] .app-window .window-titlebar { min-height: 46px; touch-action: none; }
+html[data-phone="on"] .window-controls button { min-width: 46px; min-height: 40px; font-size: 18px; }
+html[data-phone="on"] .window-controls button[id$="-maximise"], html[data-phone="on"] .pop-btn, html[data-phone="on"] .pip-btn { display: none !important; }
+html[data-phone="on"] [class*="resize-handle"], html[data-phone="on"] [class*="resizer"] { display: none !important; }
+html[data-phone="on"] .app-window .window-titlebar > span { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* taskbar becomes a bottom bar that respects the home indicator */
+html[data-phone="on"] #taskbar { height: var(--taskbar-height); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html[data-phone="on"] #pinned-apps .pinned-app { width: 46px; height: 46px; }
+html[data-phone="on"] #mission-button { width: 46px; height: 46px; }
+html[data-phone="on"] #start-menu { display: none !important; }
+html[data-phone="on"].kb-open #taskbar { display: none; }
+html[data-phone="on"].kb-open .app-window { height: var(--vvh, 100dvh) !important; }
+
+/* desktop-only extras off */
+html[data-phone="on"] #snap-pop, html[data-phone="on"] #stack-strips, html[data-phone="on"] #cursor-trail, html[data-phone="on"] #aqua-pet, html[data-phone="on"] #tb-fog,
+html[data-phone="on"] #light-leaks, html[data-phone="on"] #fish-tank, html[data-phone="on"] #gadget-sidebar, html[data-phone="on"] .g-ripple, html[data-phone="on"] #quicklook .ql-f { display: none !important; }
+html[data-phone="on"] #assist-orb { bottom: calc(var(--taskbar-height) + 12px); right: 12px; width: 48px; height: 48px; }
+html[data-phone="on"] #assist { left: 8px; right: 8px; width: auto; bottom: calc(var(--taskbar-height) + 68px); max-height: 60vh; }
+html[data-phone="on"] #quicklook .ql-card, html[data-phone="on"] #share-ask .ql-card { width: 94vw; }
+html[data-phone="on"] #mission { padding: 14px 12px calc(var(--taskbar-height) + 8px); }
+html[data-phone="on"] .mc-cols { grid-template-columns: 1fr; overflow: auto; }
+html[data-phone="on"] .mc-col { min-height: 140px; }
+html[data-phone="on"] .mc-card { cursor: pointer; }
+html[data-phone="on"] .mc-chip { padding: 9px 14px; }
+html[data-phone="on"] #notification-centre, html[data-phone="on"] #action-centre { max-width: 100vw; }
+
+/* the launcher */
+#phone-launcher { position: fixed; inset: 0 0 var(--taskbar-height, 58px) 0; z-index: 9100; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); background: linear-gradient(rgba(10, 70, 120, .62), rgba(8, 50, 100, .78)); backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); animation: plIn .26s var(--g-spring, ease) backwards; }
+#phone-launcher[hidden] { display: none; }
+@keyframes plIn { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+.pl-top { display: flex; gap: 8px; padding: 12px; }
+#pl-q { flex: 1; min-width: 0; padding: 12px 16px; font-size: 16px; /* 16px stops iOS zooming on focus */ border-radius: 999px; border: 1px solid rgba(255, 255, 255, .8); background: rgba(255, 255, 255, .9); color: #0a3a58; outline: none; box-shadow: inset 0 2px 5px rgba(0, 60, 110, .2); }
+#pl-x { width: 46px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .8); background: rgba(255, 255, 255, .25); color: #fff; font-size: 24px; }
+.pl-body { flex: 1; overflow: auto; padding: 0 12px 14px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.pl-sec { margin: 14px 4px 8px; color: #cfeeff; font: 600 13px "Segoe UI", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.pl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; }
+.pl-app { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px; background: none; border: 0; color: #fff; font: 11px "Segoe UI", sans-serif; text-shadow: 0 1px 3px rgba(0, 40, 80, .8); cursor: pointer; min-height: 78px; }
+.pl-ic { display: grid; place-items: center; width: 52px; height: 52px; font-size: 28px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .7); background: linear-gradient(rgba(255, 255, 255, .5), rgba(120, 200, 245, .3) 50%, rgba(40, 140, 210, .45)); box-shadow: inset 0 1px 2px rgba(255, 255, 255, .8), 0 4px 10px rgba(0, 40, 90, .35); transition: transform .2s var(--g-spring, ease); }
+.pl-ic img { width: 36px; height: 36px; object-fit: contain; }
+.pl-app:active .pl-ic { transform: scale(.9); }
+.pl-t { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; text-align: center; }
+.pl-res { display: flex; flex-direction: column; gap: 6px; }
+.pl-row { display: flex; gap: 10px; align-items: center; text-align: left; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .18); color: #fff; font: 14px "Segoe UI", sans-serif; }
+.pl-k { font-size: 11px; opacity: .8; min-width: 52px; text-transform: uppercase; letter-spacing: .05em; }
+html.pl-open #assist-orb { display: none; }
+@media (min-width: 701px) and (hover: hover) { #phone-launcher { display: none !important; } }

@@ -483,6 +483,19 @@ def main():
         page.wait_for_timeout(600)
         check("web search shows a results page with engine buttons", page.evaluate("document.getElementById('aeroweb-browser').contentDocument.querySelectorAll('#ntp .eng button').length") == 4)
 
+        # v3.3 phone mode
+        page.evaluate("aeroPhone.force('on')")
+        page.wait_for_timeout(300)
+        check("phone mode sets html[data-phone]", page.evaluate("document.documentElement.dataset.phone") == "on")
+        page.evaluate("aeroPhone.launcher()")
+        page.wait_for_timeout(300)
+        check("phone launcher lists apps", (page.evaluate("aeroPhone.apps()") or 0) > 20)
+        check("phone launcher opens", page.evaluate("!document.getElementById('phone-launcher').hidden"))
+        page.evaluate("aeroPhone.closeLauncher()")
+        page.evaluate("aeroPhone.force('off')")
+        page.wait_for_timeout(300)
+        check("phone mode turns off", page.evaluate("document.documentElement.dataset.phone") != "on")
+
         # profiles are isolated
         page.evaluate("__aeroProfile.add('Guest')")
         check("profile registry", "Guest" in page.evaluate("__aeroProfile.list()"))
