@@ -551,6 +551,11 @@ def main():
             pp.evaluate("document.querySelector('#pod-wheel .c').click()")
             pp.wait_for_timeout(400)
             check("pod: centre button toggles the app launcher", pf.evaluate("document.getElementById('phone-launcher').hidden===true"))
+        if pf:
+            pp.evaluate("localStorage.setItem('aeroIconLayoutV1','{\"desk\":1}')")
+            pf.evaluate("localStorage.setItem('aeroIconLayoutV1','{\"pod\":1}')")
+            raw = pp.evaluate("[localStorage.getItem('aeroIconLayoutV1'), localStorage.getItem('aeroIconLayoutV1:pod')]")
+            check("pod keeps its own layout, the desktop's is untouched", raw[0] == '{"desk":1}' and raw[1] == '{"pod":1}', str(raw))
         pp.close()
 
         check("no uncaught page errors", not errors, "; ".join(errors[:3]))

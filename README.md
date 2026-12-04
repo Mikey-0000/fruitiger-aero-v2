@@ -281,3 +281,7 @@ Type `pod` (or `ipod on`) in the Run box, or open `pod.html`, to run the whole O
 ### v4.1: the pod grows up
 
 The pod now boots to a Now Playing screen (big cover, title, artist, progress). MENU opens a classic list: Now Playing, Music, Apps, Visualiser, Settings and Sleep. Turn the wheel to move through lists and the centre selects; on Now Playing the wheel is the volume. Left and right marks skip tracks, the bottom mark plays or pauses, and the power tab on top sleeps the screen (any wheel move wakes it to a clock lock screen). The wheel clicks and ticks, the touch point glows, and the page behind the pod has a bubble backdrop tinted by the album cover. Pick Aqua, Lime, Pink or Silver below the pod, or Auto to follow the wallpaper accent, and use Clip for a picture or an 8 second recording of the pod (the browser asks to share this tab). `pod.html` is installable as its own app (`pod.webmanifest`); on a phone it scales up to fill the screen. Run words: `pod`, `pod pink`, `pod off`.
+
+### v4.3: two interfaces, one app
+
+The pod and the desktop share content (files, notes, music, apps, theme, wallpaper) but each keeps its own layout: icon positions, window layout, tiling, pinned and recent apps, gadgets, workspaces, and the phone/startup settings. Inside the pod these are stored under `<key>:pod` (see `js/pod-store.js`); the first time the pod reads one it starts from a copy of the desktop's, then the two drift apart independently.
