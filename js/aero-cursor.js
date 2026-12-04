@@ -11,8 +11,8 @@
 
     const css = document.createElement("style");
     css.textContent = `
-html.aero-orb, html.aero-orb * { cursor: none !important; }
-html.aero-orb input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=color]):not([type=file]), html.aero-orb textarea, html.aero-orb [contenteditable=""], html.aero-orb [contenteditable="true"] { cursor: text !important; }
+html.aero-gorb, html.aero-gorb * { cursor: none !important; }
+html.aero-gorb input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=color]):not([type=file]), html.aero-gorb textarea, html.aero-gorb [contenteditable=""], html.aero-gorb [contenteditable="true"] { cursor: text !important; }
 #aero-orb { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2147483647; pointer-events: none; contain: layout style; opacity: 0; transition: opacity .18s; }
 #aero-orb.on { opacity: 1; } #aero-orb.txt { opacity: 0; }
 #aero-orb .d, #aero-orb .r { position: absolute; border-radius: 50%; will-change: transform; }
@@ -50,9 +50,9 @@ html.aero-orb input:not([type=checkbox]):not([type=radio]):not([type=range]):not
     }
     function enable() {
         if (!document.body) return;
-        root.classList.add("aero-orb"); if (!el.isConnected) document.body.appendChild(el);
+        root.classList.add("aero-gorb"); if (!el.isConnected) document.body.appendChild(el);
     }
-    function disable() { root.classList.remove("aero-orb"); el.remove(); shown = false; el.classList.remove("on"); }
+    function disable() { root.classList.remove("aero-gorb"); el.remove(); shown = false; el.classList.remove("on"); }
     function sync() { if (wanted()) enable(); else disable(); }
 
     addEventListener("mousemove", move, { passive: true, capture: true });
@@ -67,7 +67,7 @@ html.aero-orb input:not([type=checkbox]):not([type=radio]):not([type=range]):not
     addEventListener("blur", () => { el.classList.remove("on", "dn"); shown = false; });
     addEventListener("storage", e => { if (e.key === KEY) sync(); });
 
-    window.aeroCursor = { on: () => root.classList.contains("aero-orb"), set(v) { try { localStorage.setItem(KEY, v ? "on" : "off"); } catch { /* ignore */ } sync(); try { dispatchEvent(new StorageEvent("storage", { key: KEY })); } catch { /* ignore */ } } };
+    window.aeroCursor = { on: () => root.classList.contains("aero-gorb"), set(v) { try { localStorage.setItem(KEY, v ? "on" : "off"); } catch { /* ignore */ } sync(); try { dispatchEvent(new StorageEvent("storage", { key: KEY })); } catch { /* ignore */ } } };
     if (document.body) sync(); else addEventListener("DOMContentLoaded", sync);
 
     const prev = window.aeroRunExtra3;
