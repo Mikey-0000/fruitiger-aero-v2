@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Studio</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.on{background:linear-gradient(#bff4ff,#37c8ff)}
+#top{flex:1;display:flex;min-height:0}#bin{width:180px;border-right:1px solid #2f7fb0;overflow:auto;padding:8px;display:grid;gap:6px;align-content:start;background:#0d2c46}
+.m{border:1px solid #2f7fb0;border-radius:8px;overflow:hidden;cursor:pointer;background:#0b2a44;font-size:11px}.m img{width:100%;height:60px;object-fit:cover;display:block}.m span{display:block;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;min-width:0}canvas{max-width:100%;max-height:100%;background:#000;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#props{width:200px;border-left:1px solid #2f7fb0;padding:8px;display:grid;gap:6px;align-content:start;background:#0d2c46}select,input[type=text],input[type=number]{width:100%;padding:4px;border-radius:6px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+#tl{height:104px;border-top:1px solid #2f7fb0;background:#071a2c;padding:6px 8px;overflow-x:auto;position:relative}#clips{display:flex;gap:3px;height:56px}.clip{flex:none;border:2px solid #2f7fb0;border-radius:6px;background-size:cover;background-position:center;position:relative;cursor:pointer;min-width:40px}.clip.on{border-color:#ffe36a}.clip b{position:absolute;left:3px;bottom:2px;font-size:10px;background:rgba(0,0,0,.6);padding:0 4px;border-radius:4px}
+#aud{height:18px;margin-top:4px;border-radius:5px;background:linear-gradient(90deg,#2a7f5b,#3fbf8a);font-size:11px;padding:0 8px;line-height:18px;color:#04281a}
+input[type=range]{accent-color:#4fd0ff;width:100%}
+</style></head><body>
+<div class="bar"><button class="btn" id="play">▶ Play</button><span id="tc" style="min-width:90px">0.0 / 0.0 s</span><span style="flex:1"></span><label class="btn" style="cursor:pointer">＋ Add files<input type="file" id="file" accept="image/*,audio/*" multiple hidden></label><button class="btn" id="exp">🎬 Export video</button><span id="st" style="color:#a9dcf5"></span></div>
+<div id="top"><div id="bin"><b>Media</b><div id="media" style="display:grid;gap:6px"></div></div><div id="pv"><canvas id="cv" width="640" height="360"></canvas><input type="range" id="scrub" min="0" max="1000" value="0"><video id="vid" controls hidden style="max-width:100%;max-height:34%"></video></div>
+<div id="props"><b>Clip</b><label>Seconds <input type="number" id="dur" min="1" max="12" step=".5" value="3"></label><label>Motion <select id="fx"><option value="zoom">Slow zoom</option><option value="pan">Pan</option><option value="none">None</option></select></label><label>Transition in <select id="tr"><option value="fade">Fade</option><option value="slide">Slide</option><option value="cut">Cut</option></select></label><label>Caption <input type="text" id="cap" placeholder="Optional"></label><div style="display:flex;gap:4px"><button class="btn" id="l">◀</button><button class="btn" id="r">▶</button><button class="btn" id="x">🗑</button></div><button class="btn" id="noaud">Remove soundtrack</button></div></div>
+<div id="tl"><div id="clips"></div><div id="aud" hidden></div></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id),cv=$("cv"),g=cv.getContext("2d"),W=640,H=360;
+ let bin=[],clips=[],sel=-1,audio=null,t=0,playing=0,raf=0,t0=0,exporting=0;
+ const imgs=new Map();
+ const fsAll=()=>{try{return JSON.parse(localStorage.getItem("aeroFileSystemV1")||"[]")}catch{return[]}};
+ async function loadBin(){try{await (parent.aeroApps?.ensureFS?.()??null)}catch{}bin=fsAll().filter(f=>(f.type==="image"||f.type==="audio")&&f.content).map(f=>({id:f.id,name:f.name,type:f.type,src:f.content}));draw()}
+ function paintBin(){const m=$("media");m.innerHTML="";bin.forEach(b=>{const d=document.createElement("div");d.className="m";d.innerHTML=(b.type==="image"?`<img src="${b.src}" alt="">`:`<div style="height:60px;display:grid;place-items:center;font-size:26px">🎵</div>`)+`<span>${b.name.replace(/[<>&]/g,"")}</span>`;d.onclick=()=>use(b);m.appendChild(d)});if(!bin.length)m.textContent="Save pictures and music to your files, or add files here."}
+ function use(b){if(b.type==="audio"){audio=b;$("aud").hidden=false;$("aud").textContent="🎵 "+b.name;return}clips.push({src:b.src,dur:3,fx:"zoom",tr:"fade",cap:""});sel=clips.length-1;ui()}
+ const img=src=>{let i=imgs.get(src);if(!i){i=new Image();i.onload=()=>draw();i.src=src;imgs.set(src,i)}return i};
+ const total=()=>clips.reduce((a,c)=>a+c.dur,0);
+ function cover(im,sc,ox,oy,a){if(!im.complete||!im.naturalWidth)return;const r=Math.max(W/im.naturalWidth,H/im.naturalHeight)*sc,w=im.naturalWidth*r,h=im.naturalHeight*r;g.globalAlpha=a;g.drawImage(im,(W-w)/2+ox,(H-h)/2+oy,w,h);g.globalAlpha=1}
+ function frame(c,lt,alpha,slide){const k=lt/c.dur,im=img(c.src);g.save();if(slide)g.translate((1-alpha)*W,0);const sc=c.fx==="zoom"?1+k*.12:c.fx==="pan"?1.12:1,ox=c.fx==="pan"?(.5-k)*40:0;cover(im,sc,ox,0,slide?1:alpha);g.restore();
+  if(c.cap){g.save();g.globalAlpha=slide?1:alpha;g.font="700 30px Segoe UI";g.textAlign="center";g.fillStyle="rgba(0,0,0,.55)";const w=g.measureText(c.cap).width+30;g.beginPath();g.roundRect(W/2-w/2,H-72,w,46,12);g.fill();g.fillStyle="#fff";g.fillText(c.cap,W/2,H-39);g.restore()}}
+ function draw(){g.fillStyle="#000";g.fillRect(0,0,W,H);if(!clips.length){g.fillStyle="#8fc4e0";g.font="16px Segoe UI";g.textAlign="center";g.fillText("Click pictures in the Media panel to add clips",W/2,H/2);return}
+  let acc=0;for(let i=0;i<clips.length;i++){const c=clips[i];if(t<acc+c.dur||i===clips.length-1){const lt=Math.min(c.dur,t-acc),T=.6;if(i>0&&lt<T&&c.tr!=="cut"){const prev=clips[i-1],p=lt/T;frame(prev,prev.dur,1,0);if(c.tr==="fade")frame(c,lt,p,0);else frame(c,lt,p,1)}else frame(c,lt,1,0);break}acc+=c.dur}
+  $("tc").textContent=`${t.toFixed(1)} / ${total().toFixed(1)} s`;$("scrub").value=total()?t/total()*1000:0}
+ function ui(){paintBin();const box=$("clips");box.innerHTML="";clips.forEach((c,i)=>{const d=document.createElement("div");d.className="clip"+(i===sel?" on":"");d.style.width=Math.max(40,c.dur*28)+"px";d.style.backgroundImage=`url(${c.src})`;d.innerHTML=`<b>${c.dur}s</b>`;d.onclick=()=>{sel=i;ui()};box.appendChild(d)});const c=clips[sel];if(c){$("dur").value=c.dur;$("fx").value=c.fx;$("tr").value=c.tr;$("cap").value=c.cap}draw()}
+ $("dur").onchange=e=>{if(clips[sel]){clips[sel].dur=Math.max(1,Math.min(12,+e.target.value||3));ui()}};$("fx").onchange=e=>{if(clips[sel]){clips[sel].fx=e.target.value;draw()}};$("tr").onchange=e=>{if(clips[sel]){clips[sel].tr=e.target.value;draw()}};$("cap").oninput=e=>{if(clips[sel]){clips[sel].cap=e.target.value;draw()}};
+ $("x").onclick=()=>{if(clips[sel]){clips.splice(sel,1);sel=Math.min(sel,clips.length-1);ui()}};$("l").onclick=()=>{if(sel>0){[clips[sel-1],clips[sel]]=[clips[sel],clips[sel-1]];sel--;ui()}};$("r").onclick=()=>{if(sel>=0&&sel<clips.length-1){[clips[sel+1],clips[sel]]=[clips[sel],clips[sel+1]];sel++;ui()}};$("noaud").onclick=()=>{audio=null;$("aud").hidden=true};
+ $("scrub").oninput=e=>{t=e.target.value/1000*total();draw()};
+ let ac=null,srcNode=null;const stopAudio=()=>{try{srcNode?.stop()}catch{}srcNode=null};
+ function tick(){if(!playing)return;t=(performance.now()-t0)/1000;if(t>=total()){t=total();playing=0;$("play").textContent="▶ Play";draw();stopAudio();return}draw();raf=requestAnimationFrame(tick)}
+ $("play").onclick=()=>{if(playing){playing=0;$("play").textContent="▶ Play";stopAudio();return}if(!clips.length)return;if(t>=total())t=0;playing=1;$("play").textContent="⏸ Pause";t0=performance.now()-t*1000;raf=requestAnimationFrame(tick)};
+ $("file").onchange=async e=>{for(const f of e.target.files){const src=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});const b={id:"l"+Math.random(),name:f.name,type:f.type.startsWith("audio")?"audio":"image",src};bin.push(b);use(b)}ui()};
+ async function exportVideo(){if(!clips.length||exporting)return;exporting=1;$("st").textContent="Recording…";playing=0;t=0;const stream=cv.captureStream(30);let dest=null;
+  try{if(audio){ac=ac||new AudioContext();const buf=await ac.decodeAudioData(await (await fetch(audio.src)).arrayBuffer());dest=ac.createMediaStreamDestination();srcNode=ac.createBufferSource();srcNode.buffer=buf;srcNode.connect(dest);dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));srcNode.start()}}catch{$("st").textContent="Soundtrack could not be decoded; exporting silent."}
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000}),chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{stopAudio();const blob=new Blob(chunks,{type:"video/webm"});const url=URL.createObjectURL(blob);$("vid").hidden=false;$("vid").src=url;const a=document.createElement("a");a.href=url;a.download="aero-studio-movie.webm";a.click();$("st").textContent=`Done: ${(blob.size/1024).toFixed(0)} KB`;window.__studioBlob=blob.size;exporting=0;t=0;draw()};
+  rec.start(200);const s=performance.now(),T=total();(function loop(){const now=performance.now();t=Math.min(T,Math.max(0,(now-s)/1000));draw();$("st").textContent=`Recording ${Math.round(t/T*100)}%`;if(t<T)requestAnimationFrame(loop);else setTimeout(()=>rec.stop(),250)})()}
+ $("exp").onclick=exportVideo;
+ loadBin();ui();window.__studio={clips:()=>clips.length,bin:()=>bin.length,add:i=>use(bin[i]),blob:()=>window.__studioBlob||0,total};
+})();
+</script></body></html>

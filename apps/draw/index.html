@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Draw</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:7px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.on{background:linear-gradient(#bff4ff,#37c8ff)}
+#main{flex:1;display:flex;min-height:0}#stage{flex:1;display:flex;justify-content:center;align-items:center;overflow:auto;background:#12314d}
+svg#art{background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:100%;max-height:100%;touch-action:none;cursor:crosshair}
+#side{width:190px;background:#0d2c46;border-left:1px solid #2f7fb0;padding:8px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.ly{display:flex;gap:4px;align-items:center;padding:4px 6px;border-radius:6px;border:1px solid #2f7fb0;cursor:pointer;background:#0b2a44}.ly.on{background:#1d5b82;border-color:#fff}.ly span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ly button{background:none;border:0;color:#d8f1ff;cursor:pointer}label{display:flex;gap:4px;align-items:center}
+</style></head><body>
+<div class="bar"><button class="btn on" data-t="select">↖ Select</button><button class="btn" data-t="rect">▭</button><button class="btn" data-t="ellipse">◯</button><button class="btn" data-t="line">╱</button><button class="btn" data-t="star">★</button><button class="btn" data-t="text">T</button>
+<label>Fill <input type="color" id="fill" value="#2aa8ff"></label><label>Line <input type="color" id="stroke" value="#0b3c5d"></label><label>Width <input type="range" id="sw" min="0" max="16" value="3" style="width:70px"></label>
+<button class="btn" id="front">↑ Front</button><button class="btn" id="back">↓ Back</button><button class="btn" id="del">🗑 Delete</button><span style="flex:1"></span><button class="btn" id="svg">⬇ SVG</button><button class="btn" id="png">⬇ PNG</button><button class="btn" id="wall">🖼 Make wallpaper</button></div>
+<div id="main"><div id="stage"><svg id="art" viewBox="0 0 960 540" width="960" height="540"></svg></div>
+<div id="side"><b>Layers</b><div id="layers"></div><button class="btn" id="addl">＋ Layer</button><small style="color:#8fc4e0">Drag on the canvas to draw. Select a shape to move it or change its colours.</small></div></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id),svg=$("art"),NS="http://www.w3.org/2000/svg",KEY="aeroDrawV1";
+ let doc={layers:[{id:1,name:"Layer 1",vis:1,shapes:[]}],bg:"#ffffff",next:2},tool="select",curL=1,sel=null,drag=null;
+ try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s?.layers?.length)doc=s}catch{}
+ if(!doc.layers.some(l=>l.shapes.length)&&!localStorage.getItem(KEY)){doc.layers[0].shapes.push({id:doc.next++,k:"rect",x:0,y:0,w:960,h:540,fill:"#bfe9ff",stroke:"none",sw:0},{id:doc.next++,k:"ellipse",x:640,y:60,w:150,h:150,fill:"#ffe36a",stroke:"#ffb300",sw:4},{id:doc.next++,k:"star",x:200,y:200,w:160,h:160,fill:"#ff7ad0",stroke:"#7a1d5d",sw:3},{id:doc.next++,k:"text",x:270,y:440,w:400,h:60,fill:"#0b3c5d",stroke:"none",sw:0,t:"Aero Draw"})}
+ curL=doc.layers[0].id;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(doc))}catch{}};
+ const star=(s)=>{const cx=s.x+s.w/2,cy=s.y+s.h/2,pts=[];for(let i=0;i<10;i++){const r=i%2?.4:1,a=-Math.PI/2+i*Math.PI/5;pts.push((cx+Math.cos(a)*r*s.w/2).toFixed(1)+","+(cy+Math.sin(a)*r*s.h/2).toFixed(1))}return pts.join(" ")};
+ function el(s){let e;if(s.k==="rect"){e=document.createElementNS(NS,"rect");e.setAttribute("x",s.x);e.setAttribute("y",s.y);e.setAttribute("width",Math.abs(s.w));e.setAttribute("height",Math.abs(s.h));e.setAttribute("rx",8)}
+  else if(s.k==="ellipse"){e=document.createElementNS(NS,"ellipse");e.setAttribute("cx",s.x+s.w/2);e.setAttribute("cy",s.y+s.h/2);e.setAttribute("rx",Math.abs(s.w/2));e.setAttribute("ry",Math.abs(s.h/2))}
+  else if(s.k==="line"){e=document.createElementNS(NS,"line");e.setAttribute("x1",s.x);e.setAttribute("y1",s.y);e.setAttribute("x2",s.x+s.w);e.setAttribute("y2",s.y+s.h);e.setAttribute("stroke-linecap","round")}
+  else if(s.k==="star"){e=document.createElementNS(NS,"polygon");e.setAttribute("points",star(s));e.setAttribute("stroke-linejoin","round")}
+  else{e=document.createElementNS(NS,"text");e.setAttribute("x",s.x);e.setAttribute("y",s.y+s.h*.8);e.setAttribute("font-size",Math.max(14,Math.abs(s.h)));e.setAttribute("font-family","Segoe UI, sans-serif");e.setAttribute("font-weight","700");e.textContent=s.t||"Text"}
+  e.setAttribute("fill",s.k==="line"?"none":s.fill);e.setAttribute("stroke",s.stroke==="none"?"none":s.stroke);e.setAttribute("stroke-width",s.k==="line"&&!s.sw?3:s.sw);e.dataset.id=s.id;return e}
+ function render(){svg.innerHTML="";const bg=document.createElementNS(NS,"rect");bg.setAttribute("width",960);bg.setAttribute("height",540);bg.setAttribute("fill",doc.bg);svg.appendChild(bg);
+  doc.layers.forEach(l=>{if(!l.vis)return;const g=document.createElementNS(NS,"g");g.dataset.layer=l.id;l.shapes.forEach(s=>g.appendChild(el(s)));svg.appendChild(g)});
+  if(sel){const s=find(sel);if(s){const r=document.createElementNS(NS,"rect");const x=Math.min(s.x,s.x+s.w),y=Math.min(s.y,s.y+s.h);r.setAttribute("x",x-4);r.setAttribute("y",y-4);r.setAttribute("width",Math.abs(s.w)+8);r.setAttribute("height",Math.abs(s.h)+8);r.setAttribute("fill","none");r.setAttribute("stroke","#1e90ff");r.setAttribute("stroke-dasharray","6 4");r.setAttribute("pointer-events","none");svg.appendChild(r)}}
+  const ls=$("layers");ls.innerHTML="";[...doc.layers].reverse().forEach(l=>{const d=document.createElement("div");d.className="ly"+(l.id===curL?" on":"");d.innerHTML=`<button title="Show/hide">${l.vis?"👁":"🚫"}</button><span>${l.name}</span><button title="Delete layer">✕</button>`;d.onclick=()=>{curL=l.id;render()};d.children[0].onclick=e=>{e.stopPropagation();l.vis=l.vis?0:1;render()};d.children[2].onclick=e=>{e.stopPropagation();if(doc.layers.length>1){doc.layers=doc.layers.filter(x=>x!==l);curL=doc.layers[0].id;render()}};ls.appendChild(d)});save()}
+ const find=id=>{for(const l of doc.layers){const s=l.shapes.find(s=>s.id===id);if(s)return s}};const layerOf=id=>doc.layers.find(l=>l.shapes.some(s=>s.id===id));
+ const pt=e=>{const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*960,y:(e.clientY-r.top)/r.height*540}};
+ svg.addEventListener("pointerdown",e=>{const p=pt(e);svg.setPointerCapture(e.pointerId);
+  if(tool==="select"){const t=e.target.closest("[data-id]");sel=t?+t.dataset.id:null;if(sel){const s=find(sel);drag={mode:"move",sx:p.x,sy:p.y,ox:s.x,oy:s.y};$("fill").value=/^#/.test(s.fill)?s.fill:"#000000"}render();return}
+  const L=doc.layers.find(l=>l.id===curL);const s={id:doc.next++,k:tool,x:p.x,y:p.y,w:1,h:1,fill:$("fill").value,stroke:$("stroke").value,sw:+$("sw").value};if(tool==="text")s.t=prompt("Text?","Hello")||"Text";L.shapes.push(s);sel=s.id;drag={mode:"size",sx:p.x,sy:p.y};render()});
+ svg.addEventListener("pointermove",e=>{if(!drag||!sel)return;const p=pt(e),s=find(sel);if(drag.mode==="move"){s.x=drag.ox+p.x-drag.sx;s.y=drag.oy+p.y-drag.sy}else{s.w=p.x-drag.sx;s.h=p.y-drag.sy;if(s.k==="text"){s.h=Math.max(20,Math.abs(s.h))}}render()});
+ addEventListener("pointerup",()=>{drag=null;if(tool!=="select"&&sel){const s=find(sel);if(s&&Math.abs(s.w)<4&&Math.abs(s.h)<4&&s.k!=="text"){s.w=100;s.h=100;if(s.k==="line")s.h=0;render()}tool="select";document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t==="select"))}});
+ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tool=b.dataset.t;document.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("on",x===b))});
+ $("fill").oninput=e=>{if(sel){find(sel).fill=e.target.value;render()}};$("stroke").oninput=e=>{if(sel){find(sel).stroke=e.target.value;render()}};$("sw").oninput=e=>{if(sel){find(sel).sw=+e.target.value;render()}};
+ $("del").onclick=()=>{if(sel){const l=layerOf(sel);l.shapes=l.shapes.filter(s=>s.id!==sel);sel=null;render()}};
+ $("front").onclick=()=>{if(sel){const l=layerOf(sel),s=find(sel);l.shapes=l.shapes.filter(x=>x!==s);l.shapes.push(s);render()}};$("back").onclick=()=>{if(sel){const l=layerOf(sel),s=find(sel);l.shapes=l.shapes.filter(x=>x!==s);l.shapes.unshift(s);render()}};
+ $("addl").onclick=()=>{const l={id:doc.next++,name:"Layer "+(doc.layers.length+1),vis:1,shapes:[]};doc.layers.push(l);curL=l.id;render()};
+ addEventListener("keydown",e=>{if((e.key==="Delete"||e.key==="Backspace")&&sel&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))$("del").click()});
+ const clean=()=>{const old=sel;sel=null;render();const x=new XMLSerializer().serializeToString(svg).replace("<svg",'<svg xmlns:xlink="http://www.w3.org/1999/xlink"');sel=old;render();return x};
+ function raster(w,h,type,q,cb){const x=clean(),img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);cb(c.toDataURL(type,q))};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(x)}
+ $("svg").onclick=()=>{const a=document.createElement("a");a.download="drawing.svg";a.href="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(clean());a.click()};
+ $("png").onclick=()=>raster(1920,1080,"image/png",1,u=>{const a=document.createElement("a");a.download="drawing.png";a.href=u;a.click()});
+ $("wall").onclick=()=>raster(1920,1080,"image/jpeg",.85,u=>{try{const s=JSON.parse(localStorage.getItem("aeroSystemSettingsV1")||"{}");s.wallpaper=u;localStorage.setItem("aeroSystemSettingsV1",JSON.stringify(s));parent.postMessage({aero:"notify",title:"Aero Draw",text:"Your drawing is now the wallpaper."},location.origin);window.__wall=u.length}catch{parent.postMessage({aero:"notify",title:"Aero Draw",text:"Wallpaper too large to store."},location.origin)}});
+ render();window.__draw={shapes:()=>doc.layers.reduce((a,l)=>a+l.shapes.length,0),layers:()=>doc.layers.length,wall:()=>$("wall").click()};
+})();
+</script></body></html>

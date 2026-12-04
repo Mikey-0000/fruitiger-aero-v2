@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Focus Timer</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px "Segoe UI",sans-serif;color:#d8f1ff;background:linear-gradient(#0f3a5c,#06182a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;overflow:auto}
+.btn{padding:7px 16px;border-radius:10px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.on{background:linear-gradient(#bff4ff,#37c8ff)}
+.ring{position:relative;width:240px;height:240px}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:48px;font-weight:300}.ring small{font-size:13px;color:#8fc4e0}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}label{display:flex;gap:6px;align-items:center}.stat{color:#a9dcf5}
+</style></head><body>
+<div class="row"><button class="btn on" data-m="25">Focus 25</button><button class="btn" data-m="5">Short break 5</button><button class="btn" data-m="15">Long break 15</button></div>
+<div class="ring"><svg width="240" height="240"><circle cx="120" cy="120" r="104" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/><circle id="arc" cx="120" cy="120" r="104" fill="none" stroke="#37c8ff" stroke-width="12" stroke-linecap="round" stroke-dasharray="653.5" stroke-dashoffset="0"/></svg><b><span id="time">25:00</span><small id="mode">Focus</small></b></div>
+<div class="row"><button class="btn on" id="go">▶ Start</button><button class="btn" id="reset">Reset</button></div>
+<label><input type="checkbox" id="dim" checked> Dim the desktop and mute notifications while focusing</label>
+<div class="stat" id="stat"></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id),KEY="aeroFocusStatsV1",C=653.5;
+ let mins=25,total=25*60,left=total,tm=0,end=0,kind="Focus";
+ let stats={};try{stats=JSON.parse(localStorage.getItem(KEY)||"{}")}catch{}
+ const day=()=>new Date().toISOString().slice(0,10);
+ const paintStat=()=>{$("stat").textContent=`Today: ${stats[day()]||0} focus sessions · Total: ${Object.values(stats).reduce((a,b)=>a+b,0)}`};
+ const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+ const paint=()=>{$("time").textContent=fmt(Math.ceil(left));$("arc").style.strokeDashoffset=C*(1-left/total);$("mode").textContent=kind;document.title="Focus "+fmt(Math.ceil(left))};
+ const setFocus=on=>{try{localStorage.setItem("aeroFocusV1",JSON.stringify({on:!!on&&$("dim").checked&&kind==="Focus",t:Date.now()}));parent.postMessage({aero:"focus",on:!!on&&$("dim").checked&&kind==="Focus"},location.origin)}catch{}};
+ function stop(){clearInterval(tm);tm=0;$("go").textContent="▶ Start";setFocus(false)}
+ function finish(){stop();if(kind==="Focus"){stats[day()]=(stats[day()]||0)+1;try{localStorage.setItem(KEY,JSON.stringify(stats))}catch{}}paintStat();left=total;paint();parent.postMessage({aero:"notify",title:"Focus Timer",text:kind==="Focus"?"Session complete. Time for a break!":"Break over. Ready to focus?",force:1},location.origin);try{parent.aeroSound?.play("chime")}catch{}}
+ $("go").onclick=()=>{if(tm){left=Math.max(0,(end-Date.now())/1000);stop();return}end=Date.now()+left*1000;$("go").textContent="⏸ Pause";setFocus(true);tm=setInterval(()=>{left=Math.max(0,(end-Date.now())/1000);paint();if(left<=0)finish()},250)};
+ $("reset").onclick=()=>{stop();left=total;paint()};
+ document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{stop();mins=+b.dataset.m;total=left=mins*60;kind=mins===25?"Focus":mins===5?"Short break":"Long break";document.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b));paint()});
+ addEventListener("pagehide",()=>{try{localStorage.setItem("aeroFocusV1",JSON.stringify({on:false}))}catch{}});
+ paint();paintStat();window.__focus={skip:()=>{left=1;end=Date.now()+1000},left:()=>left};
+})();
+</script></body></html>

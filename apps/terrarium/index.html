@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Terrarium</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#06182a;overflow:hidden}
+body{display:flex;flex-direction:column}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0}
+.btn{padding:5px 12px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.on{background:linear-gradient(#bff4ff,#37c8ff)}
+.stat{margin-left:auto;color:#a9dcf5;font-size:12px}
+#wrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;padding:10px}
+canvas{max-width:100%;max-height:100%;border-radius:22px;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 6px rgba(120,200,240,.15),0 14px 40px rgba(0,0,0,.5);cursor:crosshair}
+.msg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(10,40,70,.85);border:1px solid #5aaedc;border-radius:12px;padding:5px 14px;font-size:12px;opacity:0;transition:opacity .4s;pointer-events:none}.msg.on{opacity:1}
+</style></head><body>
+<div class="top"><button class="btn" id="feed">🍤 Feed</button><button class="btn on" id="plant">🌱 Plant seed</button><button class="btn" id="mist">💧 Mist</button><button class="btn" id="reset">Reset world</button><span class="stat" id="stat"></span></div>
+<div id="wrap"><canvas id="c" width="760" height="470"></canvas></div><div class="msg" id="msg"></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), KEY = "aeroTerrariumV1", c = $("c"), g = c.getContext("2d"), W = 760, H = 470, GROUND = 398;
+  const DAY = 86400000, rnd = (a, b) => a + Math.random() * (b - a);
+  let w;
+  const fresh = () => ({ born: Date.now(), last: Date.now(), plants: [0.2, 0.45, 0.7].map(x => ({ x: x * W, age: 0.4, type: Math.floor(rnd(0, 3)), hue: rnd(95, 150) })), fish: [0, 1, 2].map(i => ({ id: i, born: Date.now() - DAY * 2, x: rnd(80, 680), y: rnd(80, 300), hue: [28, 190, 320][i], gen: 1, size: 1 })), food: 0.6, moist: 0.8, births: 0, algae: 0.5, nextId: 3 });
+  try { w = JSON.parse(localStorage.getItem(KEY) || "null"); } catch {} if (!w || !w.plants) w = fresh();
+  const say = t => { const m = $("msg"); m.textContent = t; m.classList.add("on"); clearTimeout(say.t); say.t = setTimeout(() => m.classList.remove("on"), 3600); };
+
+  /* ---- slow simulation: runs in coarse hour steps, so time away still counts ---- */
+  function simulate(from, to) {
+    let t = from; const H1 = 3600000; let events = { grew: 0, born: 0, seeded: 0 };
+    while (t < to) {
+      const dt = Math.min(H1, to - t), d = dt / DAY; t += dt;
+      const hr = new Date(t).getHours(), light = hr >= 7 && hr <= 19 ? 1 : .15;
+      w.moist = Math.max(0, w.moist - d * .07); w.food = Math.max(0, w.food - d * .12);
+      const happy = w.moist > .15 ? 1 : .2;
+      w.algae = Math.min(1, w.algae + d * (.18 * light * happy) - d * w.fish.length * .02);
+      w.plants.forEach(p => { const before = p.age; p.age += d * .5 * light * happy; if (Math.floor(p.age) > Math.floor(before)) events.grew++; });
+      if (light === 1 && w.plants.length < 14 && w.moist > .3 && Math.random() < dt / DAY * .7) { const par = w.plants[Math.floor(Math.random() * w.plants.length)]; if (par && par.age > 1.5) { w.plants.push({ x: Math.max(20, Math.min(W - 20, par.x + rnd(-90, 90))), age: .05, type: par.type, hue: par.hue + rnd(-10, 10) }); events.seeded++; } }
+      const adults = w.fish.filter(f => (t - f.born) > DAY * 1.5);
+      if (adults.length >= 2 && w.fish.length < 14 && w.food > .25 && Math.random() < dt / DAY * .45) { const a = adults[Math.floor(Math.random() * adults.length)], b = adults[Math.floor(Math.random() * adults.length)]; w.fish.push({ id: w.nextId++, born: t, x: a.x, y: a.y, hue: (a.hue + b.hue) / 2 + rnd(-25, 25), gen: Math.max(a.gen, b.gen) + 1, size: 1 }); w.births++; events.born++; w.food -= .1; }
+    }
+    return events;
+  }
+  const ev = simulate(w.last, Math.min(Date.now(), w.last + 21 * DAY)); w.last = Date.now();
+  const away = Date.now() - (JSON.parse(localStorage.getItem(KEY) || "{}").last || Date.now());
+  if (ev.born || ev.grew > 2) setTimeout(() => say(`While you were away: ${ev.grew} growth spurts${ev.born ? `, ${ev.born} new fish!` : ""}`), 500);
+  const save = () => { w.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(w)); } catch {} };
+  setInterval(() => { simulate(w.last, Date.now()); save(); }, 20000); addEventListener("pagehide", save); save();
+
+  /* ---- drawing ---- */
+  let tool = "plant", t0 = performance.now(), bubbles = [], pellets = [], mist = [], hearts = [];
+  const fishState = new Map();
+  function fishOf(f) { let s = fishState.get(f.id); if (!s) { s = { tx: f.x, ty: f.y, v: 0, dir: 1, wob: Math.random() * 6 }; fishState.set(f.id, s); } return s; }
+  function drawPlant(p, t) {
+    const h = Math.min(1, p.age / 4) * 190 + 14, sway = Math.sin(t / 900 + p.x) * 6 * Math.min(1, p.age);
+    g.save(); g.translate(p.x, GROUND); g.strokeStyle = `hsl(${p.hue},55%,32%)`; g.lineWidth = 3 + Math.min(3, p.age);
+    if (p.type === 0) { // fern fronds
+      const n = 3 + Math.floor(Math.min(p.age, 4)); for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * .35; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(Math.sin(a) * h * .4 + sway, -h * .5, Math.sin(a) * h * .7 + sway * 1.6, -h * Math.cos(a) * .9); g.stroke(); for (let k = 1; k < 6; k++) { const q = k / 6; g.fillStyle = `hsl(${p.hue},60%,${40 + k * 3}%)`; g.beginPath(); g.ellipse(Math.sin(a) * h * .7 * q + sway * q * 1.6 + 6, -h * Math.cos(a) * .9 * q, 9, 3.5, -.7, 0, 7); g.ellipse(Math.sin(a) * h * .7 * q + sway * q * 1.6 - 6, -h * Math.cos(a) * .9 * q, 9, 3.5, .7, 0, 7); g.fill(); } }
+    } else if (p.type === 1) { // reed with flower
+      g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(sway, -h * .5, sway * 1.5, -h); g.stroke();
+      if (p.age > 2.2) { g.fillStyle = `hsl(${(p.hue + 190) % 360},80%,70%)`; for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(sway * 1.5 + Math.cos(i) * 9, -h + Math.sin(i) * 9, 7, 4, i, 0, 7); g.fill(); } g.fillStyle = "#ffe36a"; g.beginPath(); g.arc(sway * 1.5, -h, 4, 0, 7); g.fill(); }
+    } else { // mossy bush
+      const r = 14 + Math.min(p.age, 4) * 13; for (let i = 0; i < 7; i++) { g.fillStyle = `hsla(${p.hue + i * 4},55%,${34 + i * 3}%,.92)`; g.beginPath(); g.arc(Math.cos(i * 1.1) * r * .7 + sway * .4, -r * .6 - Math.sin(i * 1.7) * r * .4, r * (.5 + (i % 3) * .1), 0, 7); g.fill(); }
+    }
+    g.restore();
+  }
+  function drawFish(f, s, t) {
+    const age = (Date.now() - f.born) / DAY, sz = (0.45 + Math.min(1, age / 3) * .75) * 18, hue = f.hue;
+    g.save(); g.translate(f.x, f.y); g.scale(s.dir, 1); const tail = Math.sin(t / 130 + s.wob) * .4;
+    g.fillStyle = `hsl(${hue},85%,${58}%)`; g.beginPath(); g.ellipse(0, 0, sz, sz * .6, 0, 0, 7); g.fill();
+    g.fillStyle = `hsl(${hue + 20},85%,45%)`; g.beginPath(); g.moveTo(-sz * .8, 0); g.lineTo(-sz * 1.6, -sz * .6 + tail * sz); g.lineTo(-sz * 1.6, sz * .6 + tail * sz); g.closePath(); g.fill();
+    g.fillStyle = "rgba(255,255,255,.4)"; g.beginPath(); g.ellipse(sz * .1, -sz * .22, sz * .55, sz * .18, 0, 0, 7); g.fill();
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(sz * .55, -sz * .1, sz * .2, 0, 7); g.fill(); g.fillStyle = "#123"; g.beginPath(); g.arc(sz * .6, -sz * .1, sz * .1, 0, 7); g.fill(); g.restore();
+  }
+  function frame(now) {
+    const t = now - t0, hr = new Date().getHours() + new Date().getMinutes() / 60, day = Math.max(0, Math.min(1, (Math.cos((hr - 13) / 12 * Math.PI) + .35) / 1.35));
+    const sky = g.createLinearGradient(0, 0, 0, GROUND); const lerp = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * day)); g.fillStyle = sky;
+    sky.addColorStop(0, `rgb(${lerp([8, 16, 48], [120, 210, 250])})`); sky.addColorStop(1, `rgb(${lerp([16, 40, 80], [200, 240, 255])})`); g.fillRect(0, 0, W, H);
+    if (day < .5) { g.fillStyle = "rgba(255,255,255,.7)"; for (let i = 0; i < 40; i++) g.fillRect((i * 97) % W, (i * 53) % 220, 1.5, 1.5); }
+    g.fillStyle = `rgba(255,240,170,${.25 + day * .5})`; const sx = 80 + ((hr - 6) / 14) * (W - 160); g.beginPath(); g.arc(sx, 90 - Math.sin(Math.max(0, Math.min(1, (hr - 6) / 14)) * Math.PI) * 50, 34, 0, 7); g.fill();
+    // water
+    const wg = g.createLinearGradient(0, 120, 0, GROUND); wg.addColorStop(0, `rgba(80,190,230,${.15 + day * .1})`); wg.addColorStop(1, `rgba(20,90,140,${.5})`); g.fillStyle = wg; g.fillRect(14, 120, W - 28, GROUND - 120);
+    // soil
+    g.fillStyle = "#5a3b28"; g.fillRect(0, GROUND, W, H - GROUND); g.fillStyle = "#7a5238"; for (let i = 0; i < 90; i++) g.fillRect((i * 83) % W, GROUND + 6 + (i * 37) % 60, 6, 3); g.fillStyle = "#3f7a3a"; g.fillRect(0, GROUND - 4, W, 8);
+    for (let i = 0; i < 24; i++) { g.fillStyle = `rgba(255,255,255,${.08 + .04 * (i % 3)})`; g.beginPath(); g.arc((i * 131) % W, GROUND + 14 + (i * 29) % 46, 5 + i % 4, 0, 7); g.fill(); }
+    w.plants.slice().sort((a, b) => a.age - b.age).forEach(p => drawPlant(p, t));
+    // fish
+    w.fish.forEach(f => {
+      const s = fishOf(f);
+      let tx = s.tx, ty = s.ty; const pel = pellets[0]; if (pel) { tx = pel.x; ty = pel.y; }
+      if (!pel && (Math.hypot(tx - f.x, ty - f.y) < 14 || Math.random() < .004)) { s.tx = rnd(50, W - 50); s.ty = rnd(60, GROUND - 70); }
+      const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) || 1, sp = pel ? 70 : 28; f.x += dx / d * sp / 60; f.y += dy / d * sp / 60; if (Math.abs(dx) > 3) s.dir = dx > 0 ? 1 : -1;
+      if (Math.random() < .004) bubbles.push({ x: f.x, y: f.y - 8, r: rnd(1.5, 4), v: rnd(.4, .9) });
+      drawFish(f, s, t);
+    });
+    pellets.forEach(p => { p.y += .7; g.fillStyle = "#ffcf7a"; g.beginPath(); g.arc(p.x, p.y, 3.2, 0, 7); g.fill(); w.fish.forEach(f => { if (Math.hypot(f.x - p.x, f.y - p.y) < 16) { p.eaten = 1; w.food = Math.min(1, w.food + .08); hearts.push({ x: f.x, y: f.y - 14, v: 1 }); } }); }); pellets = pellets.filter(p => !p.eaten && p.y < GROUND);
+    bubbles.forEach(b => { b.y -= b.v; b.x += Math.sin(b.y / 14) * .3; g.strokeStyle = "rgba(255,255,255,.6)"; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.stroke(); }); bubbles = bubbles.filter(b => b.y > 118);
+    mist.forEach(m => { m.y += m.v; m.life -= .016; g.fillStyle = `rgba(200,235,255,${m.life * .6})`; g.beginPath(); g.arc(m.x, m.y, 2, 0, 7); g.fill(); }); mist = mist.filter(m => m.life > 0);
+    hearts.forEach(h => { h.y -= .5; h.v -= .015; g.globalAlpha = Math.max(0, h.v); g.font = "13px sans-serif"; g.fillText("💗", h.x, h.y); g.globalAlpha = 1; }); hearts = hearts.filter(h => h.v > 0);
+    // glass glare + darkness at night
+    if (day < .4) { g.fillStyle = `rgba(0,10,40,${(.4 - day) * .5})`; g.fillRect(0, 0, W, H); }
+    const gl = g.createLinearGradient(0, 0, W, H); gl.addColorStop(0, "rgba(255,255,255,.18)"); gl.addColorStop(.25, "rgba(255,255,255,0)"); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    requestAnimationFrame(frame);
+  }
+  const pt = e => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  c.addEventListener("pointerdown", e => { const p = pt(e);
+    if (tool === "plant") { if (p.y > GROUND - 10 && w.plants.length < 14) { w.plants.push({ x: p.x, age: .05, type: Math.floor(rnd(0, 3)), hue: rnd(95, 150) }); say("A seed sprouts. It will take days to grow."); save(); } else say("Click the soil to plant a seed."); }
+    else if (tool === "feed") { for (let i = 0; i < 4; i++) pellets.push({ x: p.x + rnd(-12, 12), y: 120 + i * 4 }); }
+    else if (tool === "mist") { w.moist = Math.min(1, w.moist + .12); for (let i = 0; i < 30; i++) mist.push({ x: p.x + rnd(-30, 30), y: p.y, v: rnd(.5, 1.6), life: 1 }); save(); } });
+  const setTool = n => { tool = n; ["plant", "feed", "mist"].forEach(k => $(k).classList.toggle("on", k === n)); };
+  $("plant").onclick = () => setTool("plant"); $("feed").onclick = () => setTool("feed"); $("mist").onclick = () => setTool("mist");
+  $("reset").onclick = () => { if (confirm("Start a brand new terrarium?")) { w = fresh(); fishState.clear(); save(); } };
+  setInterval(() => { const days = ((Date.now() - w.born) / DAY).toFixed(1); $("stat").textContent = `Day ${days} · 🌿 ${w.plants.length} · 🐠 ${w.fish.length} (gen ${Math.max(...w.fish.map(f => f.gen), 1)}) · 💧 ${Math.round(w.moist * 100)}% · 🍤 ${Math.round(w.food * 100)}%`; }, 500);
+  requestAnimationFrame(frame);
+  window.__terra = { world: () => w, simulate: (d) => simulate(w.last, w.last + d * DAY), setLast: v => w.last = v, plants: () => w.plants.length, fish: () => w.fish.length };
+})();
+</script></body></html>

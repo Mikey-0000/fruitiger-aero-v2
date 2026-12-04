@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Password Vault</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:linear-gradient(#0f3a5c,#06182a);overflow:auto}body{padding:14px;display:flex;flex-direction:column;gap:10px}
+.btn{padding:5px 12px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}
+input{padding:6px 8px;border-radius:7px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit;width:100%}
+.card{background:rgba(255,255,255,.08);border:1px solid #2f7fb0;border-radius:12px;padding:10px 12px;display:grid;gap:6px}.row{display:flex;gap:6px;align-items:center}.row span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.lock{margin:auto;text-align:center;max-width:300px;display:grid;gap:10px}.lock h2{margin:0}.err{color:#ff9d9d;min-height:16px}small{color:#8fc4e0}
+</style></head><body><div id="app"></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id),KEY="aeroVaultV1",enc=new TextEncoder(),dec=new TextDecoder();
+ const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ let key=null,items=[],salt=null,timer=0;
+ const derive=async(pw,salt)=>{const m=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])};
+ async function persist(){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(JSON.stringify(items)));localStorage.setItem(KEY,JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(ct)}))}
+ async function unlock(pw){const s=JSON.parse(localStorage.getItem(KEY));salt=unb(s.salt);const k=await derive(pw,salt);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(s.iv)},k,unb(s.data));key=k;items=JSON.parse(dec.decode(pt))}
+ const lockScreen=(msg="")=>{key=null;items=[];clearTimeout(timer);const fresh=!localStorage.getItem(KEY);$("app").innerHTML=`<div class="lock"><div style="font-size:46px">🔐</div><h2>${fresh?"Create your vault":"Vault locked"}</h2><small>${fresh?"Choose a master password. It is never stored, and if you forget it the vault cannot be recovered.":"Enter your master password."}</small><input id="pw" type="password" placeholder="Master password" autocomplete="off">${fresh?'<input id="pw2" type="password" placeholder="Repeat password" autocomplete="off">':""}<div class="err" id="err">${msg}</div><button class="btn" id="go">${fresh?"Create vault":"Unlock"}</button></div>`;
+  const go=async()=>{const pw=$("pw").value;if(pw.length<6){$("err").textContent="Use at least 6 characters.";return}try{if(fresh){if(pw!==$("pw2").value){$("err").textContent="Passwords don't match.";return}salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pw,salt);items=[];await persist()}else await unlock(pw);main()}catch{$("err").textContent="Wrong password."}};
+  $("go").onclick=go;$("pw").onkeydown=e=>{if(e.key==="Enter"){if(fresh)$("pw2").focus();else go()}};if(fresh)$("pw2").onkeydown=e=>{if(e.key==="Enter")go()};$("pw").focus()};
+ const gen=(n=18)=>{const cs="abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*?";const a=crypto.getRandomValues(new Uint32Array(n));return[...a].map(v=>cs[v%cs.length]).join("")};
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ function main(){clearTimeout(timer);timer=setTimeout(()=>lockScreen("Locked after 3 minutes of inactivity."),180000);
+  $("app").innerHTML=`<div class="row"><b style="font-size:16px">🔐 Vault</b><span></span><button class="btn" id="lk">Lock</button></div><div class="card"><b>Add an entry</b><input id="s" placeholder="Site or app"><input id="u" placeholder="Username or email"><div class="row"><input id="p" placeholder="Password"><button class="btn" id="g">Generate</button></div><button class="btn" id="add">Save entry</button></div><div id="list" style="display:grid;gap:8px"></div>`;
+  const list=()=>{$("list").innerHTML=items.length?items.map((it,i)=>`<div class="card"><div class="row"><b>${esc(it.s)}</b><span style="text-align:right;color:#8fc4e0">${esc(it.u)}</span></div><div class="row"><span data-i="${i}" class="pw">••••••••••</span><button class="btn" data-a="show" data-i="${i}">Show</button><button class="btn" data-a="copy" data-i="${i}">Copy</button><button class="btn" data-a="del" data-i="${i}">Delete</button></div></div>`).join(""):'<small>No entries yet.</small>';
+   $("list").querySelectorAll("button").forEach(b=>b.onclick=async()=>{const i=+b.dataset.i;if(b.dataset.a==="show"){const sp=$("list").querySelector(`span[data-i="${i}"]`);sp.textContent=sp.textContent.startsWith("•")?items[i].p:"••••••••••"}else if(b.dataset.a==="copy"){try{await navigator.clipboard.writeText(items[i].p);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)}catch{}}else if(confirm("Delete this entry?")){items.splice(i,1);await persist();list()}})};
+  $("g").onclick=()=>{$("p").value=gen()};$("lk").onclick=()=>lockScreen();$("add").onclick=async()=>{if(!$("s").value||!$("p").value)return;items.push({s:$("s").value,u:$("u").value,p:$("p").value});await persist();main()};
+  list();["pointerdown","keydown"].forEach(t=>document.addEventListener(t,()=>{clearTimeout(timer);timer=setTimeout(()=>lockScreen("Locked after 3 minutes of inactivity."),180000)},{once:true}))}
+ lockScreen();window.__vault={unlocked:()=>!!key,count:()=>items.length,stored:()=>localStorage.getItem(KEY)};
+})();
+</script></body></html>

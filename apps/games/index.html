@@ -45,7 +45,7 @@
 </style>
 </head>
 <body>
-<nav><button class="on" data-g="mines">💣 Minesweeper</button><button data-g="sol">🃏 Solitaire</button><button data-g="snk">🐍 Snake</button><button data-g="g48">🔢 2048</button><button data-g="chs">♞ Chess</button><button data-g="png">🏓 Pong</button><button data-g="brk">🧱 Breakout</button><button data-g="bub">🫧 Bubbles</button></nav>
+<nav><button class="on" data-g="mines">💣 Minesweeper</button><button data-g="sol">🃏 Solitaire</button><button data-g="snk">🐍 Snake</button><button data-g="g48">🔢 2048</button><button data-g="chs">♞ Chess</button><button data-g="png">🏓 Pong</button><button data-g="brk">🧱 Breakout</button><button data-g="bub">🫧 Bubbles</button><button data-g="rac">🏎️ Racing</button><button data-g="tdf">🏰 Defence</button><button data-g="tet">🧩 Blocks</button><button data-g="tro">🏆 Trophies</button></nav>
 
 <section id="mines-s" class="on">
     <div class="bar"><span class="stat">💣 <b id="m-left">10</b></span><button class="btn" id="m-new">New game</button><button class="btn" id="m-flag">🚩 Flag mode</button><span class="stat">⏱ <b id="m-time">0</b></span></div>
@@ -77,7 +77,11 @@
 <section id="png-s"><div class="bar"><span class="stat">You <b id="p-you">0</b> : <b id="p-cpu">0</b> Computer</span><button class="btn" id="p-new">New match</button></div><canvas id="pong" width="520" height="340" class="arc"></canvas><div class="hint">Move the mouse or use ↑ ↓. First to 7 wins.</div></section>
 <section id="brk-s"><div class="bar"><span class="stat">Score <b id="b-score">0</b></span><span class="stat">Lives <b id="b-lives">3</b></span><button class="btn" id="b-new">New game</button></div><canvas id="brick" width="520" height="360" class="arc"></canvas><div class="hint">Move the mouse or use ← →. Click or Space to launch.</div></section>
 <section id="bub-s"><div class="bar"><span class="stat">Score <b id="u-score">0</b></span><button class="btn" id="u-new">New game</button></div><canvas id="bubble" width="400" height="460" class="arc"></canvas><div class="hint">Aim with the mouse (or ← →), click or Space to shoot. Match 3 or more.</div></section>
-<style>.arc{border-radius:12px;border:1px solid #fff;background:linear-gradient(#0e3b63,#0a2540);box-shadow:0 6px 18px rgba(0,60,110,.35);max-width:100%;touch-action:none}.hint{margin-top:8px;color:#3a6d8d;font-size:12px}</style>
+<section id="rac-s"><div class="bar"><span class="stat">Distance <b id="r-score">0</b> m</span><span class="stat">Time <b id="r-time">60</b></span><button class="btn" id="r-new">New race</button></div><canvas id="race" width="520" height="340" class="arc"></canvas><div class="hint">Steer with the mouse (tilt pad), ← → or a gamepad. ↑ gas, ↓ brake. Dodge the traffic.</div></section>
+<section id="tdf-s"><div class="bar"><span class="stat">Wave <b id="d-score">0</b></span><span class="stat">💰 <b id="d-gold">120</b></span><span class="stat">❤ <b id="d-life">10</b></span><button class="btn on" data-tw="arrow">🏹 Arrow 50</button><button class="btn" data-tw="cannon">💣 Cannon 90</button><button class="btn" data-tw="frost">❄ Frost 70</button><button class="btn" id="d-go">▶ Next wave</button><button class="btn" id="d-new">Restart</button></div><canvas id="td" width="528" height="352" class="arc"></canvas><div class="hint">Click a grass tile to build. Enemies follow the path; don't let 10 through.</div></section>
+<section id="tet-s"><div class="bar"><span class="stat">Score <b id="f-score">0</b></span><span class="stat">Lines <b id="f-lines">0</b></span><button class="btn" id="f-new">New game</button></div><canvas id="tetris" width="330" height="440" class="arc"></canvas><div class="hint">← → move, ↑ rotate, ↓ soft drop, Space hard drop.</div></section>
+<section id="tro-s"><div class="bar"><b>🏆 Arcade trophies</b><button class="btn" id="t-reset">Reset scores</button></div><div id="trophies"></div></section>
+<style>.arc{border-radius:12px;border:1px solid #fff;background:linear-gradient(#0e3b63,#0a2540);box-shadow:0 6px 18px rgba(0,60,110,.35);max-width:100%;touch-action:none}.hint{margin-top:8px;color:#3a6d8d;font-size:12px}#trophies{display:grid;gap:6px;max-width:520px}.tr{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.55);border:1px solid #9dc9e0}.tr b{flex:1}.tr span{font-size:20px}</style>
 <script src="../../js/app-base.js"></script>
 <script>
 (() => {
@@ -349,6 +353,123 @@
         }
         (function loop() { if (on("bub-s")) step(); requestAnimationFrame(loop); })(); reset();
         window.__bub = { state: () => ({ score, over, shot: !!shot, count: grid.flat().filter(Boolean).length }), fire, aim: a => { ang = a; } };
+    })();
+})();
+</script>
+
+<script>
+(() => {
+    const $ = id => document.getElementById(id), on = id => $(id).classList.contains("on");
+    const keys = {}; addEventListener("keydown", e => { keys[e.key] = 1; if (/^Arrow|^ $/.test(e.key) && (on("rac-s") || on("tet-s") || on("tdf-s"))) e.preventDefault(); }); addEventListener("keyup", e => { keys[e.key] = 0; });
+    const rel = (c, e) => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height }; };
+    const beep = () => { try { parent.aeroSound?.play("click"); } catch {} };
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    /* ---- Racing (pseudo-3D) ---- */
+    (() => {
+        const c = $("race"), g = c.getContext("2d"), W = 520, H = 340, SEG = 200, N = 400;
+        let pos, x, speed, time, score, cars, over, mx = 0, t = 0;
+        const curve = i => Math.sin(i / 38) * 2.4 + Math.sin(i / 17) * .9;
+        function reset() { pos = 0; x = 0; speed = 0; time = 60; score = 0; over = false; t = 0; cars = Array.from({ length: 26 }, (_, i) => ({ z: 30 + i * 22 + Math.random() * 10, x: [-.55, 0, .55][Math.floor(Math.random() * 3)], col: ["#ff5a5a", "#ffd24a", "#7a5cff", "#4be0a0"][i % 4], v: 20 + Math.random() * 40 })); $("r-time").textContent = 60; }
+        c.addEventListener("pointermove", e => { mx = (rel(c, e).x / W - .5) * 2; }); $("r-new").onclick = reset;
+        function step(dt) {
+            if (!over) {
+                time -= dt; if (time <= 0) { time = 0; over = true; }
+                const gas = keys.ArrowUp || keys.w || true, brake = keys.ArrowDown;
+                speed += (brake ? -140 : gas ? 55 : 0) * dt; speed = Math.max(0, Math.min(230, speed)); if (Math.abs(x) > 1) speed = Math.max(60, speed - 160 * dt);
+                const steer = (keys.ArrowLeft ? -1 : 0) + (keys.ArrowRight ? 1 : 0) + mx * 1.1; x += steer * dt * (speed / 140) * 1.5 - curve(Math.floor(pos / SEG)) * dt * speed / 900 * 2; x = Math.max(-1.6, Math.min(1.6, x));
+                pos += speed * dt * 60; score = Math.floor(pos / SEG * 1.2); $("r-score").textContent = score; $("r-time").textContent = Math.ceil(time);
+                cars.forEach(cr => { cr.z += cr.v * dt * .06; const dz = cr.z - pos / SEG; if (dz < -3) { cr.z = pos / SEG + 40 + Math.random() * 60; cr.x = [-.55, 0, .55][Math.floor(Math.random() * 3)]; } if (dz > 0 && dz < 1.1 && Math.abs(cr.x - x) < .32) { speed *= .35; cr.z += 4; beep(); time = Math.max(0, time - 1.5); } });
+            }
+            const horizon = 120; g.fillStyle = "#6fc8ff"; g.fillRect(0, 0, W, horizon); g.fillStyle = "#ffe9a8"; g.beginPath(); g.arc(380, 70, 28, 0, 7); g.fill(); g.fillStyle = "#4a9a4a"; g.fillRect(0, horizon, W, H - horizon);
+            g.fillStyle = "#5aa8a0"; g.beginPath(); g.moveTo(0, horizon); for (let i = 0; i <= 12; i++) g.lineTo(i * 44, horizon - 18 - ((i * 37) % 30)); g.lineTo(W, horizon); g.fill();
+            const base = Math.floor(pos / SEG); let dx = 0, cx = 0; const drawn = [];
+            for (let i = 0; i < 70; i++) { const seg = base + i, q = i / 70, f = 1 / (1 + q * 9), y = horizon + (H - horizon) * f, scale = f; dx += curve(seg) * .03; cx += dx; const rw = W * .62 * scale, cxp = W / 2 + cx * scale * 1.4 - x * rw * .55; drawn.push({ y, rw, cxp, scale, seg, i }); }
+            for (let i = drawn.length - 1; i > 0; i--) { const a = drawn[i], b = drawn[i - 1], alt = Math.floor(a.seg / 3) % 2; g.fillStyle = alt ? "#3f8f3f" : "#459a45"; g.fillRect(0, a.y, W, b.y - a.y + 1); g.fillStyle = alt ? "#e8e8e8" : "#d03a3a"; g.beginPath(); g.moveTo(a.cxp - a.rw * 1.1, a.y); g.lineTo(a.cxp + a.rw * 1.1, a.y); g.lineTo(b.cxp + b.rw * 1.1, b.y); g.lineTo(b.cxp - b.rw * 1.1, b.y); g.fill(); g.fillStyle = alt ? "#5a5f66" : "#656a72"; g.beginPath(); g.moveTo(a.cxp - a.rw, a.y); g.lineTo(a.cxp + a.rw, a.y); g.lineTo(b.cxp + b.rw, b.y); g.lineTo(b.cxp - b.rw, b.y); g.fill(); if (alt) { g.fillStyle = "#fff"; g.fillRect(a.cxp - a.rw * .02, a.y, a.rw * .04, b.y - a.y + 1); } }
+            cars.map(cr => ({ cr, dz: cr.z - pos / SEG })).filter(o => o.dz > 0 && o.dz < 69).sort((a, b) => b.dz - a.dz).forEach(({ cr, dz }) => { const d = drawn[Math.floor(dz)] || drawn[69], s = d.scale * 120; g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(d.cxp + cr.x * d.rw - s / 2, d.y - 2, s, s * .12); g.fillStyle = cr.col; g.beginPath(); g.roundRect(d.cxp + cr.x * d.rw - s / 2, d.y - s * .5, s, s * .5, s * .1); g.fill(); g.fillStyle = "#9fe0ff"; g.fillRect(d.cxp + cr.x * d.rw - s * .35, d.y - s * .46, s * .7, s * .16); });
+            g.fillStyle = "#1e90ff"; g.beginPath(); g.roundRect(W / 2 - 22, H - 56, 44, 30, 8); g.fill(); g.fillStyle = "#fff"; g.fillRect(W / 2 - 14, H - 52, 28, 8); g.fillStyle = "#111"; g.fillRect(W / 2 - 26, H - 36, 8, 12); g.fillRect(W / 2 + 18, H - 36, 8, 12);
+            g.fillStyle = "rgba(0,30,60,.55)"; g.fillRect(10, 10, 120, 24); g.fillStyle = "#fff"; g.font = "600 13px Segoe UI"; g.textAlign = "left"; g.fillText(Math.round(speed) + " km/h", 18, 27);
+            if (over) { g.fillStyle = "rgba(0,20,40,.7)"; g.fillRect(0, 120, W, 90); g.fillStyle = "#fff"; g.font = "700 28px Segoe UI"; g.textAlign = "center"; g.fillText(`Finished: ${score} m`, W / 2, 174); }
+        }
+        let last = 0; (function loop(now) { if (on("rac-s")) step(Math.min(.05, (now - last) / 1000 || .016)); last = now; requestAnimationFrame(loop); })(0); reset();
+        window.__race = { state: () => ({ score, over, time, speed }), x: () => x };
+    })();
+
+    /* ---- Tower defence ---- */
+    (() => {
+        const c = $("td"), g = c.getContext("2d"), CS = 44, COLS = 12, ROWS = 8;
+        const PATH = [[0, 2], [4, 2], [4, 6], [8, 6], [8, 1], [11, 1], [11, 4], [12, 4]];
+        const cells = new Set(); for (let i = 0; i < PATH.length - 1; i++) { const [a, b] = PATH[i], [c2, d] = PATH[i + 1]; for (let x = Math.min(a, c2); x <= Math.max(a, c2); x++) for (let y = Math.min(b, d); y <= Math.max(b, d); y++) cells.add(x + "," + y); }
+        const pts = PATH.map(([x, y]) => ({ x: x * CS + CS / 2, y: y * CS + CS / 2 })); pts[0].x = -CS / 2; pts[pts.length - 1].x = COLS * CS + CS / 2;
+        const TW = { arrow: { cost: 50, range: 110, rate: .45, dmg: 9, col: "#8a5a2a" }, cannon: { cost: 90, range: 100, rate: 1.4, dmg: 24, splash: 48, col: "#444" }, frost: { cost: 70, range: 90, rate: .9, dmg: 3, slow: .5, col: "#4bb8ff" } };
+        let wave, gold, life, towers, foes, shots, over, kind = "arrow", running, spawnQ, spawnT, fx;
+        function reset() { wave = 0; gold = 120; life = 10; towers = []; foes = []; shots = []; over = false; running = false; spawnQ = 0; fx = []; hud(); }
+        const hud = () => { $("d-score").textContent = wave; $("d-gold").textContent = gold; $("d-life").textContent = life; };
+        document.querySelectorAll("[data-tw]").forEach(b => b.onclick = () => { kind = b.dataset.tw; document.querySelectorAll("[data-tw]").forEach(x => x.classList.toggle("on", x === b)); });
+        $("d-new").onclick = reset; $("d-go").onclick = () => { if (!running && !over) { wave++; spawnQ = 6 + wave * 3; spawnT = 0; running = true; hud(); } };
+        c.addEventListener("pointerdown", e => { const p = rel(c, e), cx = Math.floor(p.x / CS), cy = Math.floor(p.y / CS); if (cells.has(cx + "," + cy) || towers.some(t => t.cx === cx && t.cy === cy) || over) return; const def = TW[kind]; if (gold < def.cost) return; gold -= def.cost; towers.push({ cx, cy, x: cx * CS + CS / 2, y: cy * CS + CS / 2, k: kind, cd: 0 }); beep(); hud(); });
+        function step(dt) {
+            if (running) { spawnT -= dt; if (spawnQ > 0 && spawnT <= 0) { spawnQ--; spawnT = Math.max(.35, .9 - wave * .03); const hp = 24 + wave * 14 + (wave % 5 === 0 ? 40 : 0); foes.push({ i: 0, x: pts[0].x, y: pts[0].y, hp, max: hp, sp: 52 + Math.min(40, wave * 2), slow: 0 }); } if (spawnQ === 0 && !foes.length) { running = false; gold += 20 + wave * 3; hud(); } }
+            foes.forEach(f => { const to = pts[f.i + 1]; if (!to) { f.done = 1; life--; hud(); if (life <= 0) over = true; return; } const dx = to.x - f.x, dy = to.y - f.y, d = Math.hypot(dx, dy), sp = f.sp * (f.slow > 0 ? .5 : 1) * dt; f.slow -= dt; if (d <= sp) { f.x = to.x; f.y = to.y; f.i++; } else { f.x += dx / d * sp; f.y += dy / d * sp; } });
+            foes = foes.filter(f => !f.done && f.hp > 0 || (f.hp <= 0 && (gold += 6, hud(), false)));
+            towers.forEach(t => { const d = TW[t.k]; t.cd -= dt; if (t.cd > 0) return; const tgt = foes.filter(f => Math.hypot(f.x - t.x, f.y - t.y) < d.range).sort((a, b) => b.i - a.i)[0]; if (tgt) { t.cd = d.rate; shots.push({ x: t.x, y: t.y, tgt, d, k: t.k }); } });
+            shots.forEach(s => { const f = s.tgt; if (f.hp <= 0) { s.dead = 1; return; } const dx = f.x - s.x, dy = f.y - s.y, dd = Math.hypot(dx, dy); if (dd < 8) { s.dead = 1; if (s.d.splash) { foes.forEach(o => { if (Math.hypot(o.x - f.x, o.y - f.y) < s.d.splash) o.hp -= s.d.dmg; }); fx.push({ x: f.x, y: f.y, r: 4, max: s.d.splash }); } else f.hp -= s.d.dmg; if (s.d.slow) f.slow = 2; } else { s.x += dx / dd * 320 * dt; s.y += dy / dd * 320 * dt; } });
+            shots = shots.filter(s => !s.dead); fx.forEach(o => o.r += 140 * dt); fx = fx.filter(o => o.r < o.max);
+            g.fillStyle = "#5fae4f"; g.fillRect(0, 0, 528, 352); for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (cells.has(x + "," + y)) { g.fillStyle = "#d8c08a"; g.fillRect(x * CS, y * CS, CS, CS); } else if ((x + y) % 2) { g.fillStyle = "rgba(0,0,0,.05)"; g.fillRect(x * CS, y * CS, CS, CS); }
+            towers.forEach(t => { const d = TW[t.k]; g.fillStyle = d.col; g.beginPath(); g.arc(t.x, t.y, 15, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = "16px sans-serif"; g.textAlign = "center"; g.fillText({ arrow: "🏹", cannon: "💣", frost: "❄" }[t.k], t.x, t.y + 6); });
+            foes.forEach(f => { g.fillStyle = f.slow > 0 ? "#7fd0ff" : "#c0392b"; g.beginPath(); g.arc(f.x, f.y, 11, 0, 7); g.fill(); g.fillStyle = "#222"; g.fillRect(f.x - 12, f.y - 18, 24, 4); g.fillStyle = "#5be07a"; g.fillRect(f.x - 12, f.y - 18, 24 * Math.max(0, f.hp / f.max), 4); });
+            shots.forEach(s => { g.fillStyle = s.k === "frost" ? "#aee4ff" : "#222"; g.beginPath(); g.arc(s.x, s.y, 4, 0, 7); g.fill(); }); fx.forEach(o => { g.strokeStyle = "rgba(255,120,0,.7)"; g.lineWidth = 3; g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); g.stroke(); });
+            if (over) { g.fillStyle = "rgba(0,20,40,.7)"; g.fillRect(0, 130, 528, 90); g.fillStyle = "#fff"; g.font = "700 28px Segoe UI"; g.textAlign = "center"; g.fillText(`Overrun on wave ${wave}`, 264, 185); }
+        }
+        let last = 0; (function loop(now) { if (on("tdf-s")) step(Math.min(.05, (now - last) / 1000 || .016)); last = now; requestAnimationFrame(loop); })(0); reset();
+        window.__td = { state: () => ({ wave, gold, life, towers: towers.length, foes: foes.length, over }), place: (x, y, k) => { kind = k; c.dispatchEvent(new PointerEvent("pointerdown", { clientX: c.getBoundingClientRect().left + (x + .5) * CS * c.getBoundingClientRect().width / 528, clientY: c.getBoundingClientRect().top + (y + .5) * CS * c.getBoundingClientRect().height / 352 })); }, go: () => $("d-go").click() };
+    })();
+
+    /* ---- Falling blocks ---- */
+    (() => {
+        const c = $("tetris"), g = c.getContext("2d"), CS = 22, COLS = 10, ROWS = 20;
+        const SHAPES = { I: [[0, 1], [1, 1], [2, 1], [3, 1]], O: [[1, 0], [2, 0], [1, 1], [2, 1]], T: [[1, 0], [0, 1], [1, 1], [2, 1]], S: [[1, 0], [2, 0], [0, 1], [1, 1]], Z: [[0, 0], [1, 0], [1, 1], [2, 1]], J: [[0, 0], [0, 1], [1, 1], [2, 1]], L: [[2, 0], [0, 1], [1, 1], [2, 1]] };
+        const COL = { I: "#4be0f0", O: "#ffe04a", T: "#b06cff", S: "#5be07a", Z: "#ff5a5a", J: "#4a7aff", L: "#ffa04a" };
+        let grid, cur, next, score, lines, over, drop, bag = [];
+        const pull = () => { if (!bag.length) bag = Object.keys(SHAPES).sort(() => Math.random() - .5); const k = bag.pop(); return { k, cells: SHAPES[k].map(p => p.slice()), x: 3, y: 0 }; };
+        const fits = (p, dx = 0, dy = 0, cells = p.cells) => cells.every(([a, b]) => { const X = p.x + a + dx, Y = p.y + b + dy; return X >= 0 && X < COLS && Y < ROWS && (Y < 0 || !grid[Y][X]); });
+        function reset() { grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null)); score = 0; lines = 0; over = false; drop = 0; bag = []; cur = pull(); next = pull(); hud(); }
+        const hud = () => { $("f-score").textContent = score; $("f-lines").textContent = lines; };
+        function rot() { if (cur.k === "O") return; const cx = cur.k === "I" ? 1.5 : 1, cy = cur.k === "I" ? 1.5 : 1, n = cur.cells.map(([a, b]) => [Math.round(cx + (b - cy)), Math.round(cy - (a - cx))]); for (const k of [0, -1, 1, -2, 2]) if (fits(cur, k, 0, n)) { cur.cells = n; cur.x += k; return; } }
+        function lock() { cur.cells.forEach(([a, b]) => { const X = cur.x + a, Y = cur.y + b; if (Y >= 0) grid[Y][X] = cur.k; }); let cl = 0; for (let y = ROWS - 1; y >= 0; y--) if (grid[y].every(Boolean)) { grid.splice(y, 1); grid.unshift(Array(COLS).fill(null)); cl++; y++; } if (cl) { lines += cl; score += [0, 100, 300, 500, 800][cl] * (1 + Math.floor(lines / 10)); beep(); } score += 4; hud(); cur = next; next = pull(); if (!fits(cur)) over = true; }
+        const mv = dx => { if (!over && fits(cur, dx, 0)) cur.x += dx; };
+        let hold = {}; addEventListener("keydown", e => { if (!on("tet-s") || over) return; if (e.key === "ArrowLeft") mv(-1); else if (e.key === "ArrowRight") mv(1); else if (e.key === "ArrowUp") rot(); else if (e.key === " ") { while (fits(cur, 0, 1)) { cur.y++; score += 2; } lock(); } });
+        $("f-new").onclick = reset;
+        function step(dt) {
+            if (!over) { drop += dt; const iv = keys.ArrowDown ? .05 : Math.max(.08, .7 - Math.floor(lines / 10) * .06); if (drop >= iv) { drop = 0; if (fits(cur, 0, 1)) cur.y++; else lock(); } }
+            g.fillStyle = "#0a2238"; g.fillRect(0, 0, 330, 440); g.fillStyle = "#0d2c46"; g.fillRect(0, 0, 220, 440); g.strokeStyle = "rgba(120,190,230,.12)"; for (let i = 0; i <= COLS; i++) { g.beginPath(); g.moveTo(i * CS, 0); g.lineTo(i * CS, 440); g.stroke(); } for (let j = 0; j <= ROWS; j++) { g.beginPath(); g.moveTo(0, j * CS); g.lineTo(220, j * CS); g.stroke(); }
+            const cell = (x, y, k, a = 1) => { g.globalAlpha = a; g.fillStyle = COL[k]; g.fillRect(x * CS + 1, y * CS + 1, CS - 2, CS - 2); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(x * CS + 2, y * CS + 2, CS - 4, 4); g.globalAlpha = 1; };
+            grid.forEach((row, y) => row.forEach((k, x) => k && cell(x, y, k))); let gy = 0; while (fits(cur, 0, gy + 1)) gy++; cur.cells.forEach(([a, b]) => cell(cur.x + a, cur.y + b + gy, cur.k, .22)); cur.cells.forEach(([a, b]) => cell(cur.x + a, cur.y + b, cur.k));
+            g.fillStyle = "#d8f1ff"; g.font = "600 13px Segoe UI"; g.textAlign = "left"; g.fillText("Next", 236, 30); next.cells.forEach(([a, b]) => { g.fillStyle = COL[next.k]; g.fillRect(240 + a * 16, 44 + b * 16, 14, 14); });
+            if (over) { g.fillStyle = "rgba(0,20,40,.7)"; g.fillRect(0, 170, 220, 80); g.fillStyle = "#fff"; g.font = "700 24px Segoe UI"; g.textAlign = "center"; g.fillText("Game over", 110, 218); }
+        }
+        let last = 0; (function loop(now) { if (on("tet-s")) step(Math.min(.05, (now - last) / 1000 || .016)); last = now; requestAnimationFrame(loop); })(0); reset();
+        window.__tet = { state: () => ({ score, lines, over, piece: cur.k }), press: k => dispatchEvent(new KeyboardEvent("keydown", { key: k })) };
+    })();
+
+    /* ---- Arcade scores, medals and achievements (watches every game's score) ---- */
+    (() => {
+        const KEY = "aeroArcadeV1", NAMES = { k: "Snake", q: "2048", p: "Pong", b: "Breakout", u: "Bubbles", r: "Racing", d: "Tower Defence", f: "Falling Blocks" };
+        const SRC = { k: "k-score", q: "q-score", p: "p-you", b: "b-score", u: "u-score", r: "r-score", d: "d-score", f: "f-score" };
+        const LV = { k: [30, 80, 200], q: [1000, 3000, 8000], p: [3, 6, 7], b: [150, 350, 600], u: [200, 600, 1500], r: [800, 1800, 3200], d: [3, 7, 12], f: [300, 1200, 4000] };
+        let st = { best: {}, medals: {}, ach: [] }; try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+        const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+        const toast = (title, text) => { try { parent.postMessage({ aero: "notify", title, text }, location.origin); parent.aeroSound?.play("chime"); parent.aeroFX?.burst(innerWidth / 2, 80, 14); } catch {} };
+        const MED = ["", "🥉 Bronze", "🥈 Silver", "🥇 Gold"];
+        const ACH = [["First score", "Score in any game", s => Object.keys(s.best).length >= 1], ["Collector", "Win 3 medals", s => Object.values(s.medals).reduce((a, b) => a + b, 0) >= 3], ["Well rounded", "Score in every game", s => Object.keys(s.best).length >= Object.keys(NAMES).length], ["Golden touch", "Win 2 gold medals", s => Object.values(s.medals).filter(m => m >= 3).length >= 2], ["Arcade legend", "Gold in every game", s => Object.values(s.medals).filter(m => m >= 3).length >= Object.keys(NAMES).length]];
+        function report(k, v) {
+            v = Number(v) || 0; if (v <= 0) return; if (v > (st.best[k] || 0)) { st.best[k] = v; const lv = LV[k].filter(t => v >= t).length; if (lv > (st.medals[k] || 0)) { st.medals[k] = lv; toast("Arcade medal", `${MED[lv]} in ${NAMES[k]} (${v})`); } }
+            ACH.forEach(([n, d, f], i) => { if (!st.ach.includes(i) && f(st)) { st.ach.push(i); toast("Achievement unlocked", `${n}: ${d}`); } }); save(); draw();
+        }
+        function draw() { const b = $("trophies"); if (!b) return; b.innerHTML = Object.keys(NAMES).map(k => `<div class="tr"><span>${["·", "🥉", "🥈", "🥇"][st.medals[k] || 0]}</span><b>${NAMES[k]}</b><i>Best ${st.best[k] || 0}</i></div>`).join("") + `<h4 style="margin:10px 0 2px">Achievements</h4>` + ACH.map(([n, d], i) => `<div class="tr" style="opacity:${st.ach.includes(i) ? 1 : .5}"><span>${st.ach.includes(i) ? "🏆" : "🔒"}</span><b>${n}</b><i>${d}</i></div>`).join(""); }
+        $("t-reset").onclick = () => { if (confirm("Reset all scores and trophies?")) { st = { best: {}, medals: {}, ach: [] }; save(); draw(); } };
+        setInterval(() => { for (const k in SRC) { const el = $(SRC[k]); if (el) report(k, el.textContent); } }, 1500); draw();
+        window.__arcade = { report, state: () => st };
     })();
 })();
 </script>

@@ -41,6 +41,15 @@
         { id: "viewer", title: "Viewer", icon: "📄", src: "apps/viewer/index.html", w: 760, h: 540, aliases: ["pdf", "image", "view"] },
         { id: "synth", title: "Beat Maker", icon: "🥁", src: "apps/synth/index.html", w: 760, h: 500, aliases: ["beats", "beat", "drums", "piano", "music maker"] },
         { id: "blocks", title: "Block Builder", icon: "🧱", src: "apps/blocks/index.html", w: 720, h: 520, aliases: ["voxel", "3d", "builder", "minecraft"] },
+        { id: "terrarium", title: "Aero Terrarium", icon: "🪴", src: "apps/terrarium/index.html", w: 800, h: 580, aliases: ["garden", "aquarium world", "terra"] },
+        { id: "pixel", title: "Pixel Studio", icon: "👾", src: "apps/pixel/index.html", w: 780, h: 600, aliases: ["pixel art", "sprite", "sprites", "gif"] },
+        { id: "draw", title: "Aero Draw", icon: "✒️", src: "apps/draw/index.html", w: 860, h: 580, aliases: ["vector", "shapes", "illustrator"] },
+        { id: "codelab", title: "Code Lab", icon: "🧪", src: "apps/codelab/index.html", w: 900, h: 580, aliases: ["code", "html editor", "playground", "editor"] },
+        { id: "mindmap", title: "Mind Map", icon: "🧠", src: "apps/mindmap/index.html", w: 860, h: 580, aliases: ["whiteboard", "mind", "map ideas", "brainstorm"] },
+        { id: "maps", title: "Aero Maps", icon: "🗺️", src: "apps/maps/index.html", w: 860, h: 560, aliases: ["map", "world", "globe"] },
+        { id: "focus", title: "Focus Timer", icon: "🍅", src: "apps/focus/index.html", w: 420, h: 520, aliases: ["pomodoro", "timer", "focus mode"] },
+        { id: "vault", title: "Password Vault", icon: "🔐", src: "apps/vault/index.html", w: 560, h: 520, aliases: ["passwords", "secrets", "safe"] },
+        { id: "studio", title: "Aero Studio", icon: "🎬", src: "apps/studio/index.html", w: 920, h: 620, aliases: ["video", "movie maker", "editor video", "timeline"] },
         { id: "photolab", title: "Photo Lab", icon: "🎞️", src: "apps/photolab/index.html", w: 820, h: 560, aliases: ["photoshop", "filters", "edit photo", "lab"] },
         { id: "weather", title: "Weather", icon: "⛅", src: "apps/weather/index.html", w: 520, h: 520, aliases: ["forecast", "wx"] }
     ];

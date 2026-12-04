@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Maps</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#06182a;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.on{background:linear-gradient(#bff4ff,#37c8ff)}
+canvas{flex:1;width:100%;touch-action:none;cursor:grab}#info{position:absolute;left:12px;bottom:12px;background:rgba(8,36,62,.88);border:1px solid #5aaedc;border-radius:12px;padding:8px 14px;min-width:190px;pointer-events:none}
+</style></head><body>
+<div class="bar"><button class="btn on" id="wx">☁ Weather layer</button><button class="btn on" id="night">🌙 Day / night</button><button class="btn" id="home">⌂ Reset view</button><span id="clk" style="margin-left:auto;color:#a9dcf5"></span></div>
+<canvas id="c"></canvas><div id="info">Drag to pan, scroll to zoom, click a city.</div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id),cv=$("c"),g=cv.getContext("2d");
+ const LAND=[
+ [[-168,66],[-140,70],[-95,72],[-80,70],[-62,60],[-55,50],[-67,44],[-76,35],[-81,25],[-97,26],[-105,22],[-117,32],[-125,42],[-124,49],[-135,58],[-150,60],[-165,60]],
+ [[-55,60],[-45,60],[-20,70],[-20,82],[-60,82],[-70,76]],
+ [[-100,17],[-92,15],[-83,9],[-77,8],[-60,10],[-50,0],[-35,-7],[-40,-22],[-48,-28],[-58,-38],[-65,-42],[-68,-55],[-73,-50],[-72,-35],[-70,-18],[-81,-5],[-80,3],[-85,12]],
+ [[-10,36],[-9,43],[-2,48],[-5,52],[5,60],[15,70],[40,68],[70,73],[100,77],[140,72],[170,68],[180,65],[160,58],[140,50],[130,42],[122,30],[108,20],[100,10],[104,1],[98,8],[92,22],[80,10],[73,18],[67,25],[57,25],[50,30],[35,28],[35,36],[26,36],[22,38],[18,40],[12,44],[3,43]],
+ [[-17,21],[-10,35],[10,37],[32,31],[43,12],[51,12],[40,-5],[40,-15],[32,-28],[20,-35],[12,-18],[8,4],[-8,5],[-17,14]],
+ [[114,-22],[122,-18],[136,-12],[142,-11],[146,-19],[153,-27],[150,-37],[140,-38],[130,-32],[115,-34]],
+ [[-5,50],[2,52],[-2,58],[-6,56]],[[130,32],[140,36],[142,44],[137,38]],[[44,-14],[50,-16],[48,-25],[44,-22]],[[166,-46],[174,-41],[178,-38],[172,-35],[168,-44]],[[95,5],[106,-6],[116,-8],[108,-7],[98,2]],
+ [[-180,-70],[180,-70],[180,-90],[-180,-90]]];
+ const CITIES=[["London",51.5,-.1],["New York",40.7,-74],["Los Angeles",34,-118.2],["Mexico City",19.4,-99.1],["São Paulo",-23.5,-46.6],["Buenos Aires",-34.6,-58.4],["Lagos",6.5,3.4],["Cairo",30,31.2],["Nairobi",-1.3,36.8],["Cape Town",-33.9,18.4],["Moscow",55.8,37.6],["Dubai",25.2,55.3],["Mumbai",19.1,72.9],["Delhi",28.6,77.2],["Beijing",39.9,116.4],["Shanghai",31.2,121.5],["Tokyo",35.7,139.7],["Seoul",37.6,127],["Singapore",1.35,103.8],["Sydney",-33.9,151.2],["Auckland",-36.8,174.8],["Paris",48.9,2.4],["Berlin",52.5,13.4],["Madrid",40.4,-3.7],["Istanbul",41,29],["Toronto",43.7,-79.4],["Vancouver",49.3,-123.1],["Honolulu",21.3,-157.9],["Reykjavik",64.1,-21.9],["Bangkok",13.8,100.5],["Lima",-12,-77],["Anchorage",61.2,-150]];
+ const WX=c=>c===0?"☀️":c<3?"⛅":c===3?"☁️":c<50?"🌫️":c<60?"🌦️":c<70?"🌧️":c<80?"❄️":c<90?"🌧️":"⛈️";
+ let view={x:0,y:0,z:1},wx={},showWx=true,showNight=true,drag=null,selCity=null,t0=Date.now();
+ const fit=()=>{cv.width=cv.clientWidth;cv.height=cv.clientHeight};new ResizeObserver(()=>{fit();draw()}).observe(cv);
+ const P=(lon,lat)=>{const w=cv.width*view.z,h=w/2;return[(lon+180)/360*w+view.x+(cv.width-w)/2,(90-lat)/180*h+view.y+(cv.height-h)/2]};
+ const sun=()=>{const d=new Date(),doy=(d-new Date(d.getUTCFullYear(),0,0))/864e5,decl=-23.44*Math.cos(2*Math.PI*(doy+10)/365.25)*Math.PI/180,ut=d.getUTCHours()+d.getUTCMinutes()/60;return{decl,lon:-(ut-12)*15}};
+ function draw(){const W=cv.width,H=cv.height,og=g.createLinearGradient(0,0,0,H);og.addColorStop(0,"#134c78");og.addColorStop(1,"#0a2c4c");g.fillStyle=og;g.fillRect(0,0,W,H);
+  g.strokeStyle="rgba(180,225,250,.12)";g.lineWidth=1;for(let lo=-180;lo<=180;lo+=30){const[a,b]=P(lo,90),[c,d]=P(lo,-90);g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}for(let la=-60;la<=60;la+=30){const[a,b]=P(-180,la),[c,d]=P(180,la);g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+  LAND.forEach((poly,i)=>{g.beginPath();poly.forEach(([lo,la],k)=>{const[x,y]=P(lo,la);k?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();const lg=g.createLinearGradient(0,0,0,H);lg.addColorStop(0,i===11?"#e8f6ff":"#9fe3a8");lg.addColorStop(1,i===11?"#cfe9f7":"#4aa86e");g.fillStyle=lg;g.fill();g.strokeStyle="rgba(255,255,255,.6)";g.lineWidth=1.4;g.stroke()});
+  if(showNight){const s=sun(),step=Math.max(6,Math.round(10/view.z));for(let lo=-180;lo<180;lo+=3)for(let la=-87;la<90;la+=3){const rl=lo-s.lon,el=Math.sin(la*Math.PI/180)*Math.sin(s.decl)+Math.cos(la*Math.PI/180)*Math.cos(s.decl)*Math.cos(rl*Math.PI/180);if(el<.05){const a=Math.min(.6,(.05-el)*3);const[x,y]=P(lo,la),[x2,y2]=P(lo+3,la-3);g.fillStyle=`rgba(0,8,34,${a})`;g.fillRect(x,y,x2-x+1,y2-y+1)}}}
+  CITIES.forEach(([n,la,lo])=>{const[x,y]=P(lo,la),w=wx[n];g.fillStyle=n===selCity?"#ffe36a":"#fff";g.shadowColor="#5bc8ff";g.shadowBlur=8;g.beginPath();g.arc(x,y,n===selCity?6:3.5,0,7);g.fill();g.shadowBlur=0;
+   if(showWx&&w){g.font="18px sans-serif";g.textAlign="center";g.fillText(WX(w.code),x,y-10);g.font="600 11px Segoe UI";g.fillStyle="#fff";g.fillText(Math.round(w.t)+"°",x,y+17)}else if(view.z>1.6||n===selCity){g.font="11px Segoe UI";g.fillStyle="#d8f1ff";g.textAlign="center";g.fillText(n,x,y-8)}});
+  $("clk").textContent=new Date().toUTCString().slice(17,22)+" UTC"}
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:0};cv.style.cursor="grabbing"};
+ cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=1;view.x=drag.vx+dx;view.y=drag.vy+dy;draw()};
+ cv.onpointerup=e=>{cv.style.cursor="grab";if(drag&&!drag.moved){const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=22;CITIES.forEach(c=>{const[x,y]=P(c[2],c[1]),d=Math.hypot(x-mx,y-my);if(d<bd){bd=d;best=c}});selCity=best?best[0]:null;
+   if(best){const w=wx[best[0]];$("info").innerHTML=`<b>${best[0]}</b><br>${w?`${WX(w.code)} ${Math.round(w.t)}°C, wind ${Math.round(w.wind)} km/h`:"Weather not loaded yet"}<br><small>Local time ${new Date().toLocaleTimeString([],{timeZone:tzOf(best),hour:"2-digit",minute:"2-digit"})}</small>`}else $("info").textContent="Drag to pan, scroll to zoom, click a city.";draw()}drag=null};
+ const tzOf=c=>{const off=Math.round(c[2]/15);return `Etc/GMT${off>0?"-":"+"}${Math.abs(off)}`.replace("GMT+0","GMT").replace("GMT-0","GMT")};
+ cv.onwheel=e=>{e.preventDefault();view.z=Math.max(1,Math.min(8,view.z*(e.deltaY<0?1.15:.87)));draw()};
+ $("wx").onclick=e=>{showWx=!showWx;e.target.classList.toggle("on",showWx);draw()};$("night").onclick=e=>{showNight=!showNight;e.target.classList.toggle("on",showNight);draw()};$("home").onclick=()=>{view={x:0,y:0,z:1};draw()};
+ async function load(){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+CITIES.map(c=>c[1]).join(",")+"&longitude="+CITIES.map(c=>c[2]).join(",")+"&current=temperature_2m,weather_code,wind_speed_10m");const j=await r.json();(Array.isArray(j)?j:[j]).forEach((o,i)=>{wx[CITIES[i][0]]={t:o.current.temperature_2m,code:o.current.weather_code,wind:o.current.wind_speed_10m}});draw()}catch{$("info").textContent="Offline: showing the map without live weather."}}
+ setInterval(draw,30000);load();window.__maps={cities:()=>CITIES.length,setWx:(n,w)=>{wx[n]=w;draw()},night:()=>showNight};fit();draw();
+})();
+</script></body></html>

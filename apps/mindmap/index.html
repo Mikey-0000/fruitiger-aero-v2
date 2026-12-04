@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Mind Map</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.on{background:linear-gradient(#bff4ff,#37c8ff)}
+canvas{flex:1;width:100%;background:radial-gradient(circle at 50% 30%,#14456a,#0a2238);touch-action:none;cursor:default}.hint{color:#8fc4e0;font-size:11px;margin-left:8px}
+</style></head><body>
+<div class="bar"><button class="btn" id="add">＋ Child node</button><button class="btn" id="free">＋ Free node</button><button class="btn" id="link">🔗 Link</button><button class="btn" id="del">🗑 Delete</button><input type="color" id="col" value="#37c8ff"><span style="flex:1"></span><button class="btn" id="png">⬇ PNG</button><span class="hint">Double-click a node to rename. Drag to move. Drag the empty space to pan.</span></div>
+<canvas id="c"></canvas>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id),cv=$("c"),g=cv.getContext("2d"),KEY="aeroMindV1";
+ let M={n:[{id:1,x:0,y:0,t:"My big idea",c:"#37c8ff"}],e:[],next:2},sel=1,drag=null,pan={x:0,y:0},linkFrom=0;
+ try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s?.n?.length)M=s}catch{}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch{}};
+ function fit(){cv.width=cv.clientWidth;cv.height=cv.clientHeight;draw()}new ResizeObserver(fit).observe(cv);
+ const W=n=>Math.max(90,g.measureText(n.t).width+30),H=34;const sc=p=>({x:p.x+cv.width/2+pan.x,y:p.y+cv.height/2+pan.y});
+ function draw(png){g.clearRect(0,0,cv.width,cv.height);g.font="600 14px Segoe UI";g.textAlign="center";g.textBaseline="middle";
+  M.e.forEach(([a,b])=>{const A=M.n.find(n=>n.id===a),B=M.n.find(n=>n.id===b);if(!A||!B)return;const p=sc(A),q=sc(B);g.strokeStyle="rgba(190,235,255,.6)";g.lineWidth=2.5;g.beginPath();g.moveTo(p.x,p.y);g.bezierCurveTo((p.x+q.x)/2,p.y,(p.x+q.x)/2,q.y,q.x,q.y);g.stroke()});
+  M.n.forEach(n=>{const p=sc(n),w=W(n);g.fillStyle=n.c;g.shadowColor=n.c;g.shadowBlur=n.id===sel&&!png?18:6;g.beginPath();g.roundRect(p.x-w/2,p.y-H/2,w,H,17);g.fill();g.shadowBlur=0;g.strokeStyle=n.id===sel&&!png?"#fff":"rgba(255,255,255,.5)";g.lineWidth=n.id===sel?3:1.5;g.stroke();g.fillStyle="#05304a";g.fillText(n.t,p.x,p.y+1)})}
+ const hit=(x,y)=>[...M.n].reverse().find(n=>{const p=sc(n),w=W(n);return Math.abs(x-p.x)<w/2&&Math.abs(y-p.y)<H/2});
+ const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ cv.onpointerdown=e=>{const p=pos(e),n=hit(p.x,p.y);cv.setPointerCapture(e.pointerId);
+  if(linkFrom&&n&&n.id!==linkFrom){M.e.push([linkFrom,n.id]);linkFrom=0;$("link").classList.remove("on");save()}
+  if(n){sel=n.id;drag={n,dx:p.x-sc(n).x,dy:p.y-sc(n).y}}else{sel=0;drag={pan:1,sx:p.x,sy:p.y,px:pan.x,py:pan.y}}draw()};
+ cv.onpointermove=e=>{if(!drag)return;const p=pos(e);if(drag.pan){pan.x=drag.px+p.x-drag.sx;pan.y=drag.py+p.y-drag.sy}else{drag.n.x=p.x-drag.dx-cv.width/2-pan.x;drag.n.y=p.y-drag.dy-cv.height/2-pan.y}draw()};
+ cv.onpointerup=()=>{if(drag&&!drag.pan)save();drag=null};
+ cv.ondblclick=e=>{const p=pos(e),n=hit(p.x,p.y);if(n){const t=prompt("Node text",n.t);if(t){n.t=t;save();draw()}}};
+ const add=(parentId)=>{const par=M.n.find(n=>n.id===parentId);const ang=Math.random()*6.28,d=150;const n={id:M.next++,x:par?par.x+Math.cos(ang)*d:rnd(-200,200),y:par?par.y+Math.sin(ang)*d:rnd(-120,120),t:"New idea",c:$("col").value};M.n.push(n);if(par)M.e.push([par.id,n.id]);sel=n.id;save();draw()};
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ $("add").onclick=()=>add(sel||1);$("free").onclick=()=>add(0);$("link").onclick=()=>{if(sel){linkFrom=sel;$("link").classList.add("on")}};
+ $("del").onclick=()=>{if(sel&&M.n.length>1){M.n=M.n.filter(n=>n.id!==sel);M.e=M.e.filter(e=>!e.includes(sel));sel=0;save();draw()}};
+ $("col").oninput=e=>{const n=M.n.find(n=>n.id===sel);if(n){n.c=e.target.value;save();draw()}};
+ $("png").onclick=()=>{const s=sel;sel=0;draw(1);const a=document.createElement("a");a.download="mind-map.png";a.href=cv.toDataURL();a.click();sel=s;draw()};
+ addEventListener("keydown",e=>{if(e.key==="Delete")$("del").click();if(e.key==="Enter"&&sel)add(sel)});
+ window.__mind={nodes:()=>M.n.length,edges:()=>M.e.length,add:()=>add(sel||1)};fit();
+})();
+</script></body></html>

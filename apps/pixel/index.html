@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pixel Studio</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:linear-gradient(#0b2a44,#06182a);overflow:auto}
+body{display:flex;flex-direction:column;gap:8px;padding:10px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{padding:5px 11px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.on{background:linear-gradient(#bff4ff,#37c8ff)}
+#main{display:flex;gap:10px;flex:1;min-height:0}
+#cv{image-rendering:pixelated;border:2px solid #5aaedc;background:conic-gradient(#fff 25%,#cfe0ea 0 50%,#fff 0 75%,#cfe0ea 0) 0 0/16px 16px;cursor:crosshair;touch-action:none;align-self:flex-start;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#pal{display:grid;grid-template-columns:repeat(4,24px);gap:3px;align-content:start}#pal i{width:24px;height:24px;border-radius:5px;border:2px solid #0b2a44;cursor:pointer}#pal i.on{border-color:#fff;box-shadow:0 0 6px #fff}
+#frames{display:flex;gap:6px;overflow:auto;padding:4px 0}.fr{border:2px solid #2f7fb0;border-radius:6px;background:#fff;cursor:pointer;image-rendering:pixelated;flex:none}.fr.on{border-color:#ffe36a}
+.hint{color:#8fc4e0;font-size:11px}label{display:flex;gap:5px;align-items:center}
+</style></head><body>
+<div class="row"><button class="btn on" data-t="pen">✏️ Pen</button><button class="btn" data-t="eraser">🧽 Erase</button><button class="btn" data-t="fill">🪣 Fill</button><button class="btn" data-t="pick">💧 Pick</button><span>|</span>
+<label>Size <select id="sz"><option>16</option><option selected>24</option><option>32</option><option>48</option></select></label><input type="color" id="col" value="#2aa8ff">
+<button class="btn" id="clear">Clear frame</button><button class="btn" id="png">⬇ PNG</button></div>
+<div id="main"><div id="pal"></div><canvas id="cv" width="384" height="384"></canvas>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="row"><button class="btn" id="play">▶ Play</button><label>FPS <input type="range" id="fps" min="1" max="12" value="6" style="width:80px"></label></div><canvas id="prev" width="96" height="96" style="border:2px solid #2f7fb0;border-radius:8px;image-rendering:pixelated;background:#fff;width:96px;height:96px"></canvas><button class="btn" id="gif">🎞 Export GIF</button><button class="btn" id="save">💾 Save to Pictures</button></div></div>
+<div class="row"><button class="btn" id="addf">＋ Frame</button><button class="btn" id="dupf">⧉ Copy frame</button><button class="btn" id="delf">🗑 Delete frame</button></div>
+<div id="frames"></div>
+<div class="hint">Draw, then add frames for animation. Frames are saved automatically. Export an animated GIF or save the current frame to Pictures.</div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id),cv=$("cv"),g=cv.getContext("2d"),KEY="aeroPixelV1";
+ const PAL=["#000000","#ffffff","#ff4d4d","#ff9f40","#ffe36a","#5bd68a","#2aa8ff","#7a5cff","#ff7ad0","#8a5a3a","#9aa7b4","#244a6b","#b8f2ff","#3f7a3a","#c0392b","#f5deb3"];
+ let N=24,cur=0,tool="pen",col="#2aa8ff",frames=[],playing=0,down=0,pi=0;
+ const blank=()=>Array.from({length:N*N},()=>null);
+ try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.n&&s.frames?.length){N=s.n;frames=s.frames;}}catch{}
+ if(!frames.length)frames=[blank()]; $("sz").value=N;
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({n:N,frames}))}catch{}};
+ const hex2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ function paint(ctx,f,px){ctx.clearRect(0,0,N*px,N*px);f.forEach((c,i)=>{if(c){ctx.fillStyle=c;ctx.fillRect((i%N)*px,Math.floor(i/N)*px,px,px)}})}
+ function draw(){const px=cv.width/N;paint(g,frames[cur],px);g.strokeStyle="rgba(0,60,100,.18)";g.lineWidth=1;for(let i=1;i<N;i++){g.beginPath();g.moveTo(i*px,0);g.lineTo(i*px,cv.height);g.moveTo(0,i*px);g.lineTo(cv.width,i*px);g.stroke()}thumbs()}
+ function thumbs(){const box=$("frames");box.innerHTML="";frames.forEach((f,i)=>{const c=document.createElement("canvas");c.width=c.height=N;c.className="fr"+(i===cur?" on":"");c.style.width=c.style.height="56px";paint(c.getContext("2d"),f,1);c.onclick=()=>{cur=i;draw()};box.appendChild(c)});save()}
+ const cell=e=>{const r=cv.getBoundingClientRect();return{x:Math.floor((e.clientX-r.left)/r.width*N),y:Math.floor((e.clientY-r.top)/r.height*N)}};
+ function set(x,y,c){if(x<0||y<0||x>=N||y>=N)return;frames[cur][y*N+x]=c}
+ function flood(x,y,c){const f=frames[cur],t=f[y*N+x];if(t===c)return;const st=[[x,y]];while(st.length){const[a,b]=st.pop();if(a<0||b<0||a>=N||b>=N||f[b*N+a]!==t)continue;f[b*N+a]=c;st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}}
+ function act(e){const{x,y}=cell(e);if(tool==="pen")set(x,y,col);else if(tool==="eraser")set(x,y,null);else if(tool==="fill"&&!e.__m)flood(x,y,col);else if(tool==="pick"){const c=frames[cur][y*N+x];if(c){col=c;$("col").value=c;}}draw()}
+ cv.addEventListener("pointerdown",e=>{down=1;cv.setPointerCapture(e.pointerId);act(e)});cv.addEventListener("pointermove",e=>{if(down&&(tool==="pen"||tool==="eraser")){e.__m=1;act(e)}});addEventListener("pointerup",()=>down=0);
+ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tool=b.dataset.t;document.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("on",x===b))});
+ PAL.forEach(c=>{const i=document.createElement("i");i.style.background=c;i.onclick=()=>{col=c;$("col").value=c;document.querySelectorAll("#pal i").forEach(x=>x.classList.toggle("on",x===i))};$("pal").appendChild(i)});
+ $("col").oninput=e=>col=e.target.value;
+ $("sz").onchange=e=>{if(confirm("Changing size clears your drawing. Continue?")){N=+e.target.value;frames=[blank()];cur=0;draw()}else e.target.value=N};
+ $("clear").onclick=()=>{frames[cur]=blank();draw()};$("addf").onclick=()=>{frames.splice(cur+1,0,blank());cur++;draw()};$("dupf").onclick=()=>{frames.splice(cur+1,0,frames[cur].slice());cur++;draw()};
+ $("delf").onclick=()=>{if(frames.length>1){frames.splice(cur,1);cur=Math.max(0,cur-1);draw()}};
+ function sheet(f,px){const c=document.createElement("canvas");c.width=c.height=N*px;paint(c.getContext("2d"),f,px);return c}
+ $("png").onclick=()=>{const a=document.createElement("a");a.download="pixel-art.png";a.href=sheet(frames[cur],16).toDataURL();a.click()};
+ $("save").onclick=async()=>{try{await (parent.aeroApps?.ensureFS?.()??null);const fs=JSON.parse(localStorage.getItem("aeroFileSystemV1")||"[]");const pics=fs.find(f=>f.name==="Pictures"&&f.type==="folder");if(!pics)return;const n=fs.filter(f=>/^Pixel art/.test(f.name)).length+1;fs.push({id:"px"+Date.now(),name:`Pixel art ${n}.png`,type:"image",parent:pics.id,content:sheet(frames[cur],16).toDataURL()});localStorage.setItem("aeroFileSystemV1",JSON.stringify(fs));parent.postMessage({aero:"refresh-explorer"},location.origin);parent.postMessage({aero:"notify",title:"Pixel Studio",text:`Saved Pixel art ${n}.png to Pictures`},location.origin)}catch{}};
+ $("play").onclick=()=>{if(playing){clearInterval(playing);playing=0;$("play").textContent="▶ Play";return}$("play").textContent="■ Stop";const tick=()=>{const pc=$("prev").getContext("2d");paint(pc,frames[pi%frames.length],96/N);pi++};tick();playing=setInterval(tick,1000/+$("fps").value)};
+ $("fps").oninput=()=>{if(playing){$("play").click();$("play").click()}};
+ /* --- tiny GIF encoder (LZW) --- */
+ function gif(list,size,delay){const pal=[[0,0,0]];const idx=c=>{if(!c)return 0;const k=hex2(c);let i=pal.findIndex(p=>p[0]===k[0]&&p[1]===k[1]&&p[2]===k[2]);if(i<0){if(pal.length>=255)return 1;pal.push(k);i=pal.length-1}return i};
+  const imgs=list.map(f=>{const o=new Uint8Array(size*size);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const cx=Math.floor(x/(size/N)),cy=Math.floor(y/(size/N));o[y*size+x]=idx(f[cy*N+cx])}return o});
+  const bytes=[];const w16=v=>bytes.push(v&255,v>>8&255);bytes.push(...[..."GIF89a"].map(c=>c.charCodeAt(0)));w16(size);w16(size);bytes.push(0xF7,0,0);
+  for(let i=0;i<256;i++){const p=pal[i]||[0,0,0];bytes.push(p[0],p[1],p[2])}
+  bytes.push(0x21,0xFF,11,...[..."NETSCAPE2.0"].map(c=>c.charCodeAt(0)),3,1,0,0,0);
+  imgs.forEach(px=>{bytes.push(0x21,0xF9,4,0x09);w16(delay);bytes.push(0,0);bytes.push(0x2C);w16(0);w16(0);w16(size);w16(size);bytes.push(0);bytes.push(8);
+   const out=[];let bits=0,nb=0,cs=9,next=258,dict=new Map();const emit=c=>{bits|=c<<nb;nb+=cs;while(nb>=8){out.push(bits&255);bits>>=8;nb-=8}};
+   emit(256);let pre=px[0];for(let i=1;i<px.length;i++){const k=pre*256+px[i]+ (1<<20);const hit=dict.get(k);if(hit!==undefined)pre=hit;else{emit(pre);if(next<4096){dict.set(k,next++);if(next>(1<<cs)&&cs<12)cs++}else{emit(256);dict=new Map();next=258;cs=9}pre=px[i]}}
+   emit(pre);emit(257);if(nb>0)out.push(bits&255);
+   for(let i=0;i<out.length;i+=255){const ch=out.slice(i,i+255);bytes.push(ch.length,...ch)}bytes.push(0)});
+  bytes.push(0x3B);return new Blob([new Uint8Array(bytes)],{type:"image/gif"})}
+ $("gif").onclick=()=>{const b=gif(frames,N*8,Math.round(100/+$("fps").value));const a=document.createElement("a");a.download="pixel-art.gif";a.href=URL.createObjectURL(b);a.click();window.__gifSize=b.size};
+ draw();window.__pixel={raw:()=>frames,frames:()=>frames.length,filled:()=>frames[cur].filter(Boolean).length,gif:()=>gif(frames,N*8,10).size,n:()=>N};
+})();
+</script></body></html>

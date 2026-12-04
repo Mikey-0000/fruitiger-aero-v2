@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Code Lab</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn.on{background:linear-gradient(#bff4ff,#37c8ff)}
+#main{flex:1;display:flex;min-height:0}#ed{width:50%;display:flex;flex-direction:column;border-right:1px solid #2f7fb0}
+textarea{flex:1;width:100%;border:0;outline:0;resize:none;padding:10px;background:#071a2c;color:#cfeaff;font:13px/1.5 Consolas,"Courier New",monospace;tab-size:2;white-space:pre}
+iframe{flex:1;border:0;background:#fff}
+</style></head><body>
+<div class="bar"><button class="btn on" data-l="html">HTML</button><button class="btn" data-l="css">CSS</button><button class="btn" data-l="js">JS</button><span style="flex:1"></span><label><input type="checkbox" id="auto" checked> Live</label><button class="btn" id="run">▶ Run</button><button class="btn" id="save">💾 Save to Documents</button><button class="btn" id="new">New</button></div>
+<div id="main"><div id="ed"><textarea id="t" spellcheck="false"></textarea></div><iframe id="out" sandbox="allow-scripts allow-modals" title="Live preview"></iframe></div>
+<script src="../../js/app-base.js"></script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id),KEY="aeroCodeLabV1";let lang="html";
+ const DEF={html:'<h1>Hello from Code Lab</h1>\n<p>Edit the HTML, CSS and JS tabs. The preview updates as you type.</p>\n<button id="b">Click me</button>\n<div id="out"></div>',css:'body{font-family:Segoe UI,sans-serif;text-align:center;padding:30px;background:linear-gradient(#bfe9ff,#fff)}\nh1{color:#0b6aa6}\nbutton{padding:8px 18px;border-radius:10px;border:1px solid #5d96b8;background:#e8f7ff;font-size:16px;cursor:pointer}',js:'let n=0;\ndocument.getElementById("b").onclick=()=>{\n  n++;\n  document.getElementById("out").textContent="Clicked "+n+" times";\n};'};
+ let src;try{src=JSON.parse(localStorage.getItem(KEY)||"null")}catch{}if(!src||!src.html)src={...DEF};
+ const show=()=>{$("t").value=src[lang];document.querySelectorAll("[data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l===lang))};
+ const build=()=>`<!DOCTYPE html><html><head><meta charset="utf-8"><style>${src.css}</style></head><body>${src.html}<script>try{${src.js}}catch(e){document.body.insertAdjacentHTML("beforeend",'<pre style="color:#b00;white-space:pre-wrap">'+e+'</pre>')}<\/script></body></html>`;
+ let tm;const run=()=>{$("out").srcdoc=build();try{localStorage.setItem(KEY,JSON.stringify(src))}catch{}};
+ $("t").oninput=e=>{src[lang]=e.target.value;if($("auto").checked){clearTimeout(tm);tm=setTimeout(run,350)}};
+ $("t").onkeydown=e=>{if(e.key==="Tab"){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText("  ",s,t.selectionEnd,"end");t.dispatchEvent(new Event("input"))}};
+ document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;show()});
+ $("run").onclick=run;$("new").onclick=()=>{if(confirm("Start over with the example?")){src={...DEF};show();run()}};
+ $("save").onclick=async()=>{try{await (parent.aeroApps?.ensureFS?.()??null);const fs=JSON.parse(localStorage.getItem("aeroFileSystemV1")||"[]");const docs=fs.find(f=>f.name==="Documents"&&f.type==="folder")||fs.find(f=>f.type==="folder");const n=fs.filter(f=>/^Code Lab page/.test(f.name)).length+1;fs.push({id:"cl"+Date.now(),name:`Code Lab page ${n}.html`,type:"text",parent:docs.id,content:build()});localStorage.setItem("aeroFileSystemV1",JSON.stringify(fs));parent.postMessage({aero:"refresh-explorer"},location.origin);parent.postMessage({aero:"notify",title:"Code Lab",text:`Saved Code Lab page ${n}.html`},location.origin)}catch{}};
+ show();run();window.__lab2={set:(l,v)=>{src[l]=v;run()},html:()=>build()};
+})();
+</script></body></html>
