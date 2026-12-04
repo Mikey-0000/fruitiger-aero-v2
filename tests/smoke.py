@@ -497,6 +497,7 @@ def main():
         check("phone mode turns off", page.evaluate("document.documentElement.dataset.phone") != "on")
 
         check("interactive welcome built", page.evaluate("typeof aeroWelcome.run==='function' && document.querySelectorAll('.wl-tile').length>=3 && !!document.querySelector('.wl-canvas')"))
+        check("startup film available (skipped under automation)", page.evaluate("typeof aeroIntro.play==='function' && !document.getElementById('aero-intro')"))
         # v3.4 Lumen
         check("lumen on", page.evaluate("document.documentElement.dataset.lumen") == "on")
         check("wallpaper accent sampled", page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--lm-accent').trim().startsWith('hsl')"))

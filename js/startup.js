@@ -259,6 +259,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         showScreen(bootScreen);
 
+        if (window.aeroIntro) await window.aeroIntro.play();
+
         progressFill.style.width = "0%";
 
         bootStatus.textContent = "Starting AERO OS...";

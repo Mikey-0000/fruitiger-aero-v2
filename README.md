@@ -251,3 +251,8 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 - Letter-by-letter greeting by time of day, plus tiles for your most-used apps. Click one to skip ahead and open it on arrival.
 - A progress bar fills while you wait (hover the tiles to pause it); Enter, Space, Esc or Continue skips.
 - Plain 1.8 s welcome is kept for reduced-motion and when the frame governor is busy.
+
+## v3.6 - Startup film
+
+- A cinematic boot sequence: ribbons of light swirl in and converge into a glowing orb, a flare and shockwave burst out, and the AERO wordmark resolves with a light sweep, with a synthesised rising chord (no audio files).
+- Plays on every cold boot. Click, Enter, Space or Esc skips it. `intro` in the Run box replays it, `intro off` / `intro on` toggles it. Skipped for reduced-motion and for automated tests.
