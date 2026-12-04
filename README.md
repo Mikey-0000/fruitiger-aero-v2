@@ -290,3 +290,7 @@ The pod and the desktop share content (files, notes, music, apps, theme, wallpap
 ### v4.5: faster start
 
 If you started AERO in the last 6 hours, it now skips the startup film, shortens the boot bar and skips the welcome screen (login appears in about 1 second and the desktop about 1 second after that). Your first visit, and any visit after 6 hours away, still gets the full sequence. A click, Enter or Esc also skips the boot bar. Run word: `quick start off` keeps the full sequence every time. The pod's own files (`pod.css`, `pod-store.js`) now only load inside the pod, and four styles that are only needed after login (`welcome`, `intro`, `fxlab`, `banner`) load without blocking the first paint.
+
+### v4.6: fluid startup film
+
+The intro was rebuilt as a continuous animatic: six light ribbons now draw as comet trails along one spiral that tightens and speeds up smoothly (no more sudden spin changes), with soft motion blur, drifting aero bubbles, a slow camera push-in, an orb that pops in with a small overshoot and gloss, two shockwaves, AERO letters that rise in one by one, and a camera rush through the light at the end. Same 6.2 s length and sound. Run `intro` to replay it.
