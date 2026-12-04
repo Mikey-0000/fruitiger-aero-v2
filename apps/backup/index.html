@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Backup and Share</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+.pane{padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}.card{padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07)}h3{margin:0 0 6px}textarea{width:100%;height:60px;font:11px Consolas,monospace}
+
+</style></head><body>
+
+<div class="bar"><b>Backup and Share</b></div>
+<div class="pane">
+<div class="card"><h3>Back up this desktop</h3><div class="dim">Files, settings, notes, scores and workspaces in one JSON file.</div><p><button class="btn" id="exp">Download backup</button> <span class="dim" id="size"></span></p></div>
+<div class="card"><h3>Restore from a backup</h3><div class="dim">This replaces matching data in this profile.</div><p><input type="file" id="file" accept=".json,application/json"> <span class="dim" id="rmsg"></span></p></div>
+<div class="card"><h3>Share my look</h3><div class="dim">A link with your theme, icons, fonts, pet and workspaces. Never includes your files.</div><p><button class="btn" id="mk">Create link</button> <button class="btn" id="cp">Copy</button></p><textarea id="lnk" readonly></textarea></div>
+<div class="card"><h3>Apply a share code</h3><p><textarea id="code" placeholder="Paste a link or code"></textarea></p><button class="btn" id="ap">Apply</button> <span class="dim" id="amsg"></span></div>
+</div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id);const P=parent;
+function size(){try{return JSON.stringify(P.aeroDesktopBackup.export()).length}catch{return 0}}
+$("size").textContent="About "+Math.round(size()/1024)+" KB";
+$("exp").onclick=()=>{const o=P.aeroDesktopBackup.export(),b=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="aero-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(P.aeroDesktopBackup.import(o)){$("rmsg").textContent="Restored. Reloading…";setTimeout(()=>P.location.reload(),900)}else $("rmsg").textContent="Not an AERO backup"}catch{$("rmsg").textContent="Could not read that file"}};
+$("mk").onclick=()=>{$("lnk").value=P.aeroShareDesktop.link()};$("cp").onclick=()=>{if(!$("lnk").value)$("mk").click();navigator.clipboard&&navigator.clipboard.writeText($("lnk").value)};
+$("ap").onclick=()=>{let v=$("code").value.trim();const m=v.match(/#aero=(.+)$/);if(m)v=m[1];$("amsg").textContent=P.aeroShareDesktop.apply(v)?"Applied":"That code didn't work"};
+window.__backup={export:()=>P.aeroDesktopBackup.export(),link:()=>P.aeroShareDesktop.link()};
+
+</script>
+</body></html>

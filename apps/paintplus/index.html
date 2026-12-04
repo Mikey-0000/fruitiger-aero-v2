@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Paint 2</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+#main{flex:1;display:grid;grid-template-columns:150px 1fr;min-height:0}#side{padding:8px;background:#0b2f4a;border-right:1px solid #2f7fb0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+#wrap{position:relative;overflow:auto;background:repeating-conic-gradient(#e8f2f8 0 25%,#fff 0 50%) 0 0/16px 16px;display:grid;place-items:center}
+#stackc{position:relative;width:640px;height:420px;box-shadow:0 6px 20px rgba(0,0,0,.4);background:#fff}#stackc canvas{position:absolute;inset:0}
+.ly{display:flex;gap:4px;align-items:center;padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.08);cursor:pointer}.ly.on{background:rgba(120,210,255,.35)}.ly span{flex:1}
+input[type=range]{width:100%}input[type=color]{width:100%;height:30px;padding:0}
+
+</style></head><body>
+
+<div class="bar"><button class="btn on" data-b="glass">Glass</button><button class="btn" data-b="pen">Pen</button><button class="btn" data-b="bubble">Bubble</button><button class="btn" data-b="eraser">Eraser</button><span class="grow"></span><button class="btn" id="undo">Undo</button><button class="btn" id="clear">Clear layer</button><button class="btn" id="save">Save to Pictures</button><button class="btn" id="wall">Make wallpaper</button><span class="dim" id="msg"></span></div>
+<div id="main"><div id="side"><label>Colour<input type="color" id="col" value="#2a9de0"></label><label>Size <span id="sv">14</span><input type="range" id="size" min="2" max="60" value="14"></label><label>Opacity <span id="ov">45</span><input type="range" id="op" min="5" max="100" value="45"></label><b>Layers</b><div id="lys"></div><button class="btn" id="addl">＋ Layer</button></div>
+<div id="wrap"><div id="stackc"></div></div></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id),box=$("stackc");let layers=[],cur=0,brush="glass",hist=[],drawing=false,last=null,bubbles=[];
+function addLayer(){const c=document.createElement("canvas");c.width=640;c.height=420;box.appendChild(c);layers.push({c,g:c.getContext("2d"),vis:true,name:"Layer "+(layers.length+1)});cur=layers.length-1;drawLy()}
+function drawLy(){$("lys").innerHTML="";layers.slice().reverse().forEach((l,ri)=>{const i=layers.length-1-ri,d=document.createElement("div");d.className="ly"+(i===cur?" on":"");d.innerHTML="<span>"+l.name+"</span><b>"+(l.vis?"👁":"—")+"</b>";d.onclick=e=>{if(e.target.tagName==="B"){l.vis=!l.vis;l.c.style.display=l.vis?"block":"none"}else cur=i;drawLy()};$("lys").appendChild(d)})}
+function snap(){const l=layers[cur];hist.push({i:cur,d:l.g.getImageData(0,0,640,420)});if(hist.length>30)hist.shift()}
+function pos(e){const r=box.getBoundingClientRect();return{x:(e.clientX-r.left)*640/r.width,y:(e.clientY-r.top)*420/r.height}}
+function stroke(a,b){const l=layers[cur].g,s=+$("size").value,o=+$("op").value/100,col=$("col").value;l.lineCap=l.lineJoin="round";l.globalCompositeOperation=brush==="eraser"?"destination-out":"source-over";
+ if(brush==="eraser"){l.lineWidth=s;l.strokeStyle="#000";l.beginPath();l.moveTo(a.x,a.y);l.lineTo(b.x,b.y);l.stroke();return}
+ if(brush==="pen"){l.globalAlpha=1;l.strokeStyle=col;l.lineWidth=Math.max(1,s/4);l.beginPath();l.moveTo(a.x,a.y);l.lineTo(b.x,b.y);l.stroke();return}
+ if(brush==="glass"){l.globalAlpha=o;l.strokeStyle=col;l.lineWidth=s;l.beginPath();l.moveTo(a.x,a.y);l.lineTo(b.x,b.y);l.stroke();l.globalAlpha=Math.min(1,o+.35);l.strokeStyle="#fff";l.lineWidth=Math.max(1,s*.14);l.beginPath();l.moveTo(a.x-s*.22,a.y-s*.22);l.lineTo(b.x-s*.22,b.y-s*.22);l.stroke();l.globalAlpha=1;return}
+ if(brush==="bubble"){const d=Math.hypot(b.x-a.x,b.y-a.y);if(d>s*.6||Math.random()<.2){const r=s*(.4+Math.random()*.8);bubbles.push({x:b.x,y:b.y,r,col,life:0,max:30+Math.random()*60,layer:cur})}}}
+function bubbleLoop(){requestAnimationFrame(bubbleLoop);if(!bubbles.length||document.hidden)return;const keep=[];bubbles.forEach(b=>{const l=layers[b.layer].g;b.life++;l.globalCompositeOperation="source-over";if(b.life===1){const gr=l.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,0,b.x,b.y,b.r);gr.addColorStop(0,"rgba(255,255,255,.9)");gr.addColorStop(.6,b.col+"44");gr.addColorStop(1,b.col+"aa");l.fillStyle=gr;l.beginPath();l.arc(b.x,b.y,b.r,0,7);l.fill();l.strokeStyle="rgba(255,255,255,.85)";l.lineWidth=1.2;l.stroke()}
+ if(b.life<b.max)keep.push(b);else if(b.pop!==1){b.pop=1;for(let i=0;i<6;i++){const a=i/6*6.28;l.fillStyle="rgba(255,255,255,.8)";l.beginPath();l.arc(b.x+Math.cos(a)*b.r*1.3,b.y+Math.sin(a)*b.r*1.3,1.8,0,7);l.fill()}}});bubbles=keep}
+box.onpointerdown=e=>{drawing=true;last=pos(e);snap();box.setPointerCapture(e.pointerId);stroke(last,last)};box.onpointermove=e=>{if(!drawing)return;const p=pos(e);stroke(last,p);last=p};box.onpointerup=()=>{drawing=false};
+document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{brush=b.dataset.b;document.querySelectorAll("[data-b]").forEach(x=>x.classList.toggle("on",x===b))});
+$("size").oninput=()=>$("sv").textContent=$("size").value;$("op").oninput=()=>$("ov").textContent=$("op").value;
+$("addl").onclick=addLayer;$("undo").onclick=()=>{const h=hist.pop();if(h)layers[h.i].g.putImageData(h.d,0,0)};$("clear").onclick=()=>{snap();layers[cur].g.clearRect(0,0,640,420)};
+function flat(){const o=document.createElement("canvas");o.width=640;o.height=420;const g=o.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,640,420);layers.forEach(l=>{if(l.vis)g.drawImage(l.c,0,0)});return o}
+function save(){const url=flat().toDataURL("image/jpeg",.92);try{const fs=JSON.parse(localStorage.getItem("aeroFileSystemV1")||"[]");fs.push({id:"paint"+Date.now(),name:"Painting "+new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")+".jpg",type:"file",parent:"pictures",content:url});localStorage.setItem("aeroFileSystemV1",JSON.stringify(fs));parent.aeroApps&&parent.aeroApps.refreshExplorer&&parent.aeroApps.refreshExplorer()}catch{}$("msg").textContent="Saved to Pictures";parent.postMessage({aero:"trophy",id:"paint"},location.origin);return url}
+$("save").onclick=save;$("wall").onclick=()=>{const u=flat().toDataURL("image/jpeg",.85);try{const k="aeroSystemSettingsV1",s=JSON.parse(localStorage.getItem(k)||"{}");s.wallpaper=u;localStorage.setItem(k,JSON.stringify(s));parent.dispatchEvent(new StorageEvent("storage",{key:k}));$("msg").textContent="Wallpaper set"}catch{$("msg").textContent="Too big for storage"}};
+window.__paint={stroke:(x1,y1,x2,y2)=>{snap();stroke({x:x1,y:y1},{x:x2,y:y2})},layers:()=>layers.length,addLayer,save,setBrush:b=>{brush=b},pixels:()=>{const d=layers[cur].g.getImageData(0,0,640,420).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n}};
+addLayer();bubbleLoop();
+
+</script>
+</body></html>

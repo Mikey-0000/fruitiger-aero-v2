@@ -17,7 +17,8 @@ APPS = ["terminal", "taskmgr", "photos", "paint", "games", "clock", "mail", "cal
         "notepad", "explorer", "media-player", "aero-net", "settings",
         "tube", "radio", "calendar", "contacts", "notes", "viewer", "weather", "synth", "blocks", "photolab",
         "terrarium", "pixel", "draw", "codelab", "mindmap", "maps", "focus", "vault", "studio",
-        "beats", "notesplus", "planner", "peers", "ide", "playground", "arcade2", "widgets", "themes"]
+        "beats", "notesplus", "planner", "peers", "ide", "playground", "arcade2", "widgets", "themes",
+        "aeroweb", "wxstudio", "photobooth", "paintplus", "calcplus", "flashcards", "sysmon", "aquagames", "boardgames", "garden", "wallmaker", "backup", "trophies", "chimelab"]
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -410,6 +411,53 @@ def main():
                 pass
             check(f"{app} app loads", ok)
             page.evaluate(f"aeroApps.close('{app}')")
+
+        # v3.0 glass FX, windowing, apps
+        page.evaluate("aeroApps.open('notepad'); aeroApps.open('explorer')")
+        page.wait_for_timeout(500)
+        check("aqua pet swims", page.evaluate("aeroAquaPet.active()"))
+        check("snap layout applies", page.evaluate("aeroSnap.apply('notepad','Halves',1)") and page.evaluate("parseFloat(document.getElementById('notepad-window').style.width)") > 200)
+        check("window stack makes tabs", page.evaluate("aeroStack.merge('notepad','explorer')") and page.evaluate("document.querySelectorAll('.stack-tab').length") == 2)
+        page.evaluate("aeroStack.unstack('notepad')")
+        page.evaluate("aeroApps.close('explorer')")
+        page.wait_for_timeout(900)
+        check("undo reopens a closed window", (page.evaluate("aeroUndo.run()") or "").startswith("window:"))
+        page.evaluate("aeroQuickLook.open({id:'q',name:'a.txt',content:'hi'})")
+        check("quick look opens", page.evaluate("!document.getElementById('quicklook').hidden"))
+        page.keyboard.press("Escape")
+        check("quick look closes", page.evaluate("document.getElementById('quicklook').hidden"))
+        page.evaluate("aeroLiveWall.set({on:true,count:20,size:6,speed:20,sun:true})")
+        check("live wallpaper runs", page.evaluate("aeroLiveWall.running()"))
+        page.evaluate("aeroLiveWall.set({on:false})")
+        page.evaluate("aeroLook.icons('glass'); aeroLook.font('rounded'); aeroLook.density('compact')")
+        check("icon pack, font, density apply", page.evaluate("aeroLook.state().icons") == "glass" and page.evaluate("document.documentElement.dataset.uifont") == "rounded")
+        page.evaluate("aeroLook.icons('default'); aeroLook.font('segoe'); aeroLook.density('cozy')")
+        check("share code round-trips", page.evaluate("aeroShareDesktop.apply(aeroShareDesktop.code())"))
+        check("backup exports data", page.evaluate("Object.keys(aeroDesktopBackup.export().keys).length") > 3)
+        check("trophies award", page.evaluate("aeroTrophies.award('first') || aeroTrophies.count()") )
+        check("taskbar fog canvas", page.evaluate("!!document.getElementById('tb-fog')"))
+        check("day-night phases", page.evaluate("(aeroDayNight.force('dusk'), document.documentElement.dataset.daytime)") == "dusk")
+        page.evaluate("aeroSound.play('crys')")
+        w = {}
+        for hook, app in [("__web","aeroweb"),("__wx","wxstudio"),("__booth","photobooth"),("__paint","paintplus"),("__calc","calcplus"),("__cards","flashcards"),("__mon","sysmon"),("__aqua","aquagames"),("__board","boardgames"),("__garden","garden"),("__wall","wallmaker"),("__backup","backup"),("__trophies","trophies"),("__chime","chimelab")]:
+            page.evaluate(f"aeroApps.open('{app}')")
+            ok = False
+            try:
+                page.wait_for_function(f"(() => {{ const f = document.getElementById('{app}-browser'); return f && f.contentWindow && f.contentWindow.{hook}; }})()", timeout=6000)
+                ok = True
+            except Exception:
+                pass
+            check(f"{app} app loads", ok)
+        check("calculator maths", page.evaluate("(() => { const w = document.getElementById('calcplus-browser').contentWindow; return w.__calc.ev('2+3*4'); })()") == 14)
+        check("calculator rejects code", page.evaluate("document.getElementById('calcplus-browser').contentWindow.__calc.ev('alert(1)')") is None)
+        check("chess legal moves at start", page.evaluate("(() => { const w = document.getElementById('boardgames-browser').contentWindow; w.__board.setOpp('hot'); w.__board.start('chess'); return w.__board.legal(); })()") == 20)
+        check("chess plays e4", page.evaluate("document.getElementById('boardgames-browser').contentWindow.__board.move(52,36)"))
+        check("garden harvest pays", page.evaluate("(() => { const g = document.getElementById('garden-browser').contentWindow.__garden; g.reset(); g.plant(0,'daisy'); g.fast(0); const c0 = g.coins(); g.harvest(0); return g.coins() > c0; })()"))
+        check("flashcards schedule", page.evaluate("(() => { const c = document.getElementById('flashcards-browser').contentWindow.__cards; c.addDeck('S','a :: b'); return c.rateFirst(4) && c.due() === 0; })()"))
+        check("photo booth captures", page.evaluate("(async () => (await document.getElementById('photobooth-browser').contentWindow.__booth.snap()).length)()") > 100)
+        fps = page.evaluate("new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1500) requestAnimationFrame(f); else r(n / ((performance.now() - t0) / 1000)); }; requestAnimationFrame(f); })")
+        print(f"  frame rate with everything on: {fps:.0f} fps (software rendering)")
+        check("frame loop alive", fps > 0.5)
 
         # profiles are isolated
         page.evaluate("__aeroProfile.add('Guest')")

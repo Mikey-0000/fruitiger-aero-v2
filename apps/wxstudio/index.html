@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Weather Studio</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+#cv{flex:1;width:100%;min-height:0;display:block;background:#08243b}.row{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:#0b2f4a;border-top:1px solid #2f7fb0;align-items:center}
+.card{padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.1);min-width:86px;text-align:center}.card b{display:block;font-size:18px}
+
+</style></head><body>
+
+<div class="bar"><b>Weather Studio</b><span class="dim" id="src">Simulated radar</span><span class="grow"></span><span class="dim">Preview on my glass:</span>
+<button class="btn" data-m="clear">Clear</button><button class="btn" data-m="rain">Rain</button><button class="btn" data-m="storm">Storm</button><button class="btn" data-m="fog">Fog</button><button class="btn" data-m="auto">Auto</button></div>
+<canvas id="cv" width="700" height="360"></canvas>
+<div class="row" id="fc"></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id),cv=$("cv"),g=cv.getContext("2d");let t=0,wind=[18,6],intensity=0.5,real=null,seed=7;
+function fit(){cv.width=cv.clientWidth||700;cv.height=cv.clientHeight||360}addEventListener("resize",fit);
+function noise(x,y){const s=Math.sin(x*12.9898+y*78.233+seed)*43758.5453;return s-Math.floor(s)}
+function smooth(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const a=noise(xi,yi),b=noise(xi+1,yi),c=noise(xi,yi+1),d=noise(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y){return smooth(x,y)*.55+smooth(x*2.1,y*2.1)*.28+smooth(x*4.3,y*4.3)*.17}
+const COL=[[0,0,0,0],[90,200,255,150],[60,150,255,190],[40,220,120,210],[250,230,60,225],[255,150,40,235],[240,50,60,245]];
+function frame(){requestAnimationFrame(frame);if(document.hidden)return;t+=.016;const w=cv.width,h=cv.height,S=14;
+ g.fillStyle="#0a3350";g.fillRect(0,0,w,h);g.strokeStyle="rgba(180,230,255,.12)";for(let x=0;x<w;x+=70){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<h;y+=70){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+ for(let y=0;y<h;y+=S)for(let x=0;x<w;x+=S){const n=fbm(x/90+t*wind[0]/60,y/90+t*wind[1]/60);const v=Math.max(0,(n-(0.78-intensity*.4))*4.2);const i=Math.min(6,Math.floor(v*6));if(i>0){const c=COL[i];g.fillStyle="rgba("+c[0]+","+c[1]+","+c[2]+","+c[3]/255+")";g.fillRect(x,y,S-1,S-1)}}
+ g.fillStyle="#fff";g.beginPath();g.arc(w/2,h/2,5,0,7);g.fill();g.strokeStyle="#fff";g.beginPath();g.arc(w/2,h/2,12+Math.sin(t*3)*3,0,7);g.stroke();
+ g.fillStyle="rgba(255,255,255,.85)";g.font="12px Segoe UI";g.fillText("Intensity "+Math.round(intensity*100)+"%  Wind "+wind[0].toFixed(0)+" km/h",10,h-10)}
+function cards(list){$("fc").innerHTML=list.map(c=>'<div class="card">'+c.d+'<b>'+c.i+" "+c.t+'°</b><span class="dim">'+c.p+'% rain</span></div>').join("")}
+const SIM=[["Today","⛅",22,30],["Tomorrow","🌧️",18,80],["Wed","⛈️",17,90],["Thu","🌫️",15,40],["Fri","☀️",24,5]].map(a=>({d:a[0],i:a[1],t:a[2],p:a[3]}));cards(SIM);
+(async()=>{try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=51.5&longitude=-0.12&daily=temperature_2m_max,precipitation_probability_max,weather_code&timezone=auto&forecast_days=5");const j=await r.json();const names=["Today","Tomorrow","","",""];const ic=c=>c>=95?"⛈️":c>=61?"🌧️":c>=45?"🌫️":c>=3?"☁️":"☀️";real=j.daily.time.map((d,i)=>({d:i<2?names[i]:new Date(d).toLocaleDateString(undefined,{weekday:"short"}),i:ic(j.daily.weather_code[i]),t:Math.round(j.daily.temperature_2m_max[i]),p:j.daily.precipitation_probability_max[i]}));cards(real);intensity=Math.min(1,(real[0].p||20)/100+.15);$("src").textContent="Live forecast (London)"}catch{}})();
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const m=b.dataset.m;document.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b));intensity=m==="storm"?1:m==="rain"?.7:m==="fog"?.25:m==="clear"?.05:intensity;parent.postMessage({aero:"glass-weather",mode:m==="clear"?"off":m},location.origin)});
+window.__wx={setIntensity:v=>{intensity=v},info:()=>({intensity,real:!!real})};fit();frame();
+
+</script>
+</body></html>

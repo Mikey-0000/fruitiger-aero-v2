@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Chess and Checkers</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+.tabs{display:flex;background:#0b2f4a}.tabs button{flex:1;padding:8px;border:0;background:none;color:#cfeeff;cursor:pointer;font:inherit}.tabs button.on{background:#134869;border-bottom:2px solid #6fdcff}
+#main{flex:1;display:flex;gap:12px;padding:10px;min-height:0;align-items:flex-start;justify-content:center;overflow:auto}#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(60vh,440px,60vw);aspect-ratio:1;border:3px solid #d6f3ff;border-radius:10px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.sq{display:grid;place-items:center;font-size:clamp(20px,5.2vh,38px);cursor:pointer;position:relative;user-select:none}.sq.l{background:#cfeaf8}.sq.d{background:#3d8fc2}.sq.sel{outline:3px solid #ffd54a;outline-offset:-3px}.sq.mv::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(20,90,50,.5);position:absolute}.sq.last{box-shadow:inset 0 0 0 100px rgba(255,235,90,.3)}
+.w{color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}.b{color:#0a1b2a;text-shadow:0 0 2px #fff}.ck{width:72%;height:72%;border-radius:50%;border:2px solid rgba(255,255,255,.8);display:grid;place-items:center;font-size:.6em}.ck.r{background:radial-gradient(circle at 35% 30%,#ffb0a8,#d33)}.ck.k{background:radial-gradient(circle at 35% 30%,#bbb,#222)}
+#side{width:200px;display:flex;flex-direction:column;gap:8px}#st{padding:8px;border-radius:10px;background:rgba(255,255,255,.1);min-height:40px}
+
+</style></head><body>
+
+<div class="tabs"><button class="on" data-g="chess">Chess</button><button data-g="chk">Checkers</button></div>
+<div id="main"><div id="board"></div><div id="side"><div id="st"></div>
+<label>Opponent <select id="opp"><option value="ai">Computer</option><option value="net">Other tab (BroadcastChannel)</option><option value="hot">Hot-seat</option></select></label>
+<label>Computer level <select id="lvl"><option value="1">Easy</option><option value="2" selected>Normal</option><option value="3">Hard (slower)</option></select></label>
+<button class="btn" id="new">New game</button><div class="dim" id="note"></div></div></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id),bc=("BroadcastChannel" in window)?new BroadcastChannel("aero-boardgames-"+location.origin):null;
+let game="chess",turn="w",sel=null,moves=[],B=[],over=false,lastMove=null,myColor="w",netId=Math.random().toString(36).slice(2);
+const VAL={p:100,n:320,b:330,r:500,q:900,k:20000},GLY={p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚"};
+function newChess(){B=Array(64).fill(null);const back="rnbqkbnr";for(let i=0;i<8;i++){B[i]={t:back[i],c:"b"};B[8+i]={t:"p",c:"b"};B[48+i]={t:"p",c:"w"};B[56+i]={t:back[i],c:"w"}}turn="w";over=false;lastMove=null;sel=null;moves=[];draw()}
+function newChk(){B=Array(64).fill(null);for(let i=0;i<64;i++){const r=Math.floor(i/8),c=i%8;if((r+c)%2===1){if(r<3)B[i]={c:"b",k:false};else if(r>4)B[i]={c:"w",k:false}}}turn="w";over=false;lastMove=null;sel=null;moves=[];draw()}
+const rc=i=>[Math.floor(i/8),i%8],ix=(r,c)=>r*8+c,inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+/* chess pseudo-legal */
+function cMoves(b,i,onlyAtk){const p=b[i];if(!p)return[];const [r,c]=rc(i),out=[],dirs={n:[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],k:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};
+ if(p.t==="p"){const d=p.c==="w"?-1:1,start=p.c==="w"?6:1;if(!onlyAtk){if(inb(r+d,c)&&!b[ix(r+d,c)]){out.push(ix(r+d,c));if(r===start&&!b[ix(r+2*d,c)])out.push(ix(r+2*d,c))}}[-1,1].forEach(dc=>{if(inb(r+d,c+dc)){const t=b[ix(r+d,c+dc)];if(onlyAtk||(t&&t.c!==p.c))out.push(ix(r+d,c+dc))}});return out}
+ if(p.t==="n"||p.t==="k"){dirs[p.t].forEach(([dr,dc])=>{const R=r+dr,C=c+dc;if(inb(R,C)){const t=b[ix(R,C)];if(!t||t.c!==p.c)out.push(ix(R,C))}});return out}
+ const ds=p.t==="q"?dirs.b.concat(dirs.r):dirs[p.t];ds.forEach(([dr,dc])=>{let R=r+dr,C=c+dc;while(inb(R,C)){const t=b[ix(R,C)];if(!t)out.push(ix(R,C));else{if(t.c!==p.c)out.push(ix(R,C));break}R+=dr;C+=dc}});return out}
+function attacked(b,sq,by){for(let i=0;i<64;i++){const p=b[i];if(p&&p.c===by&&cMoves(b,i,true).includes(sq))return true}return false}
+function cApply(b,f,t){const n=b.slice();n[t]=n[f];n[f]=null;if(n[t].t==="p"&&(t<8||t>55))n[t]={t:"q",c:n[t].c};return n}
+function cLegal(b,c){const out=[];for(let i=0;i<64;i++){const p=b[i];if(!p||p.c!==c)continue;cMoves(b,i).forEach(t=>{const n=cApply(b,i,t),k=n.findIndex(x=>x&&x.t==="k"&&x.c===c);if(k>=0&&!attacked(n,k,c==="w"?"b":"w"))out.push([i,t])})}return out}
+/* checkers */
+function kMoves(b,c){const caps=[],simple=[];for(let i=0;i<64;i++){const p=b[i];if(!p||p.c!==c)continue;const [r,cc]=rc(i),ds=p.k?[[1,1],[1,-1],[-1,1],[-1,-1]]:(c==="w"?[[-1,1],[-1,-1]]:[[1,1],[1,-1]]);ds.forEach(([dr,dc])=>{const R=r+dr,C=cc+dc;if(!inb(R,C))return;const t=b[ix(R,C)];if(!t)simple.push([i,ix(R,C)]);else if(t.c!==c&&inb(R+dr,C+dc)&&!b[ix(R+dr,C+dc)])caps.push([i,ix(R+dr,C+dc),ix(R,C)])})}return caps.length?caps:simple}
+function kApply(b,m){const n=b.map(x=>x&&{...x});n[m[1]]=n[m[0]];n[m[0]]=null;if(m[2]!==undefined)n[m[2]]=null;const [r]=rc(m[1]);if(!n[m[1]].k&&((n[m[1]].c==="w"&&r===0)||(n[m[1]].c==="b"&&r===7)))n[m[1]].k=true;return n}
+/* eval + search */
+function evalC(b){let s=0;for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const [r,c]=rc(i),cen=3.5-Math.abs(c-3.5)+3.5-Math.abs(r-3.5);s+=(p.c==="w"?1:-1)*(VAL[p.t]+(p.t==="p"||p.t==="n"||p.t==="b"?cen*4:0))}return s}
+function evalK(b){let s=0;for(let i=0;i<64;i++){const p=b[i];if(!p)continue;s+=(p.c==="w"?1:-1)*(p.k?170:100)}return s}
+function search(b,c,d,a,be){if(game==="chess"){const mv=cLegal(b,c);if(!mv.length){const k=b.findIndex(x=>x&&x.t==="k"&&x.c===c);return attacked(b,k,c==="w"?"b":"w")?(c==="w"?-1e6-d:1e6+d):0}if(d===0)return evalC(b);let best=c==="w"?-Infinity:Infinity;for(const m of mv){const v=search(cApply(b,m[0],m[1]),c==="w"?"b":"w",d-1,a,be);if(c==="w"){best=Math.max(best,v);a=Math.max(a,v)}else{best=Math.min(best,v);be=Math.min(be,v)}if(be<=a)break}return best}
+ const mv=kMoves(b,c);if(!mv.length)return c==="w"?-1e6:1e6;if(d===0)return evalK(b);let best=c==="w"?-Infinity:Infinity;for(const m of mv){const v=search(kApply(b,m),c==="w"?"b":"w",d-1,a,be);if(c==="w"){best=Math.max(best,v);a=Math.max(a,v)}else{best=Math.min(best,v);be=Math.min(be,v)}if(be<=a)break}return best}
+function aiMove(){const d=+$("lvl").value+(game==="chk"?1:0),c=turn;const list=game==="chess"?cLegal(B,c):kMoves(B,c);if(!list.length)return null;let best=null,bv=c==="w"?-Infinity:Infinity;const shuffled=list.slice().sort(()=>Math.random()-.5);for(const m of shuffled){const nb=game==="chess"?cApply(B,m[0],m[1]):kApply(B,m),v=search(nb,c==="w"?"b":"w",d-1,-Infinity,Infinity)+(+$("lvl").value===1?Math.random()*300-150:0);if(c==="w"?v>bv:v<bv){bv=v;best=m}}return best}
+function legalFrom(i){if(game==="chess")return cLegal(B,turn).filter(m=>m[0]===i);return kMoves(B,turn).filter(m=>m[0]===i)}
+function doMove(m,fromNet){if(game==="chess")B=cApply(B,m[0],m[1]);else{B=kApply(B,m);if(m[2]!==undefined){const more=kMoves(B,turn).filter(x=>x[0]===m[1]&&x[2]!==undefined);if(more.length){lastMove=[m[0],m[1]];sel=m[1];moves=more;draw();if(!fromNet&&$("opp").value==="net")bc&&bc.postMessage({k:"mv",g:game,m,id:netId,same:true});if(turn!==myColor&&$("opp").value==="ai")setTimeout(()=>{const aim=more[0];doMove(aim)},300);return}}}
+ lastMove=[m[0],m[1]];sel=null;moves=[];turn=turn==="w"?"b":"w";if(!fromNet&&$("opp").value==="net"&&bc)bc.postMessage({k:"mv",g:game,m,id:netId});check();draw();if(!over&&$("opp").value==="ai"&&turn!==myColor)setTimeout(()=>{const am=aiMove();if(am)doMove(am)},350)}
+function check(){const list=game==="chess"?cLegal(B,turn):kMoves(B,turn);if(!list.length){over=true;let msg;if(game==="chess"){const k=B.findIndex(x=>x&&x.t==="k"&&x.c===turn);msg=attacked(B,k,turn==="w"?"b":"w")?(turn==="w"?"Black":"White")+" wins by checkmate":"Stalemate"}else msg=(turn==="w"?"Black":"White")+" wins";$("st").textContent=msg;if(/wins/.test(msg)&&msg.startsWith(myColor==="w"?"White":"Black")&&game==="chess"&&$("opp").value==="ai")parent.postMessage({aero:"trophy",id:"chess"},location.origin)}else{let extra="";if(game==="chess"){const k=B.findIndex(x=>x&&x.t==="k"&&x.c===turn);if(attacked(B,k,turn==="w"?"b":"w"))extra=" - check!"}$("st").textContent=(turn==="w"?"White":"Black")+" to move"+extra}}
+function draw(){const bd=$("board");bd.innerHTML="";for(let i=0;i<64;i++){const [r,c]=rc(i),sq=document.createElement("div");sq.className="sq "+((r+c)%2?"d":"l")+(sel===i?" sel":"")+(moves.some(m=>m[1]===i)?" mv":"")+(lastMove&&lastMove.includes(i)?" last":"");const p=B[i];if(p){if(game==="chess"){sq.innerHTML='<span class="'+p.c+'">'+GLY[p.t]+'</span>'}else sq.innerHTML='<div class="ck '+(p.c==="w"?"r":"k")+'">'+(p.k?"♛":"")+'</div>'}sq.onclick=()=>click(i);bd.appendChild(sq)}if(!over)check()}
+function click(i){if(over)return;const opp=$("opp").value;if(opp==="ai"&&turn!==myColor)return;if(opp==="net"&&turn!==myColor)return;const p=B[i];const m=moves.find(x=>x[1]===i);if(m&&sel!==null){doMove(m);return}if(p&&p.c===turn){sel=i;moves=legalFrom(i);if(game==="chk"&&moves.length===0){sel=null}draw()}else{sel=null;moves=[];draw()}}
+function start(g){game=g||game;$("note").textContent=$("opp").value==="net"?"Open this app in a second tab/window; the first to press New game plays White.":"";if($("opp").value==="net"){myColor="w"}else myColor="w";if(game==="chess")newChess();else newChk();if($("opp").value==="net"&&bc)bc.postMessage({k:"new",g:game,id:netId})}
+if(bc)bc.onmessage=e=>{const d=e.data;if(!d||d.id===netId||$("opp").value!=="net")return;if(d.k==="new"){game=d.g;myColor="b";if(game==="chess")newChess();else newChk();document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x.dataset.g===game));$("note").textContent="Connected: you are Black."}else if(d.k==="mv"&&d.g===game){doMoveNet(d.m,d.same)}};
+function doMoveNet(m,same){if(game==="chess"||!same){doMove(m,true)}else{B=kApply(B,m);lastMove=[m[0],m[1]];draw()}}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));start(b.dataset.g)});$("new").onclick=()=>start();$("opp").onchange=()=>start();
+window.__board={game:()=>game,turn:()=>turn,over:()=>over,move:(f,t)=>{const m=legalFrom(f).find(x=>x[1]===t);if(m){doMove(m);return true}return false},legal:()=>game==="chess"?cLegal(B,turn).length:kMoves(B,turn).length,ai:()=>{const m=aiMove();if(m)doMove(m);return !!m},setOpp:v=>{$("opp").value=v},start,piece:i=>B[i],setLevel:v=>{$("lvl").value=v}};
+start("chess");
+
+</script>
+</body></html>

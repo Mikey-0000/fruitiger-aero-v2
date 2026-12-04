@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Startup Chime Lab</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+#keys{display:flex;gap:4px;padding:14px;justify-content:center}.k{width:42px;height:120px;border-radius:0 0 8px 8px;border:1px solid #5d96b8;background:linear-gradient(#fff,#cfeeff);color:#0b3c5d;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;cursor:pointer;font-size:11px}.k.b{background:linear-gradient(#456,#123);color:#cde;height:80px;margin:0 -12px;z-index:1;width:30px}.k:active{filter:brightness(.85)}
+#seq{display:flex;gap:6px;justify-content:center;padding:10px;min-height:54px;flex-wrap:wrap}.n{padding:8px 12px;border-radius:10px;background:rgba(120,210,255,.3);border:1px solid #fff5}.pane{padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center}
+
+</style></head><body>
+
+<div class="bar"><b>Startup Chime Lab</b><span class="dim">Play up to 8 notes, then use it as your boot sound</span></div>
+<div class="pane"><div id="keys"></div><div id="seq"></div><div><select id="wave"><option value="sine">Soft sine</option><option value="triangle">Glass triangle</option><option value="square">Retro square</option></select>
+<button class="btn" id="play">▶ Preview</button> <button class="btn" id="undo">Undo note</button> <button class="btn" id="clr">Clear</button> <button class="btn" id="use">Use as my startup sound</button> <button class="btn" id="none">Use default</button></div><div class="dim" id="msg"></div></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id);const NAMES=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B","C"];let seq=[];
+try{const c=parent.aeroChime.get();if(c&&c.notes)seq=c.notes.slice();if(c&&c.wave)$("wave").value=c.wave}catch{}
+let ac=null;function tone(m,w){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=w||"sine";o.frequency.value=440*Math.pow(2,(m-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g).connect(ac.destination);o.start();o.stop(t+1)}catch{}}
+function keys(){$("keys").innerHTML="";NAMES.forEach((n,i)=>{const k=document.createElement("div");k.className="k"+(n.includes("♯")?" b":"");k.textContent=n;k.onclick=()=>{const m=72+i;tone(m,$("wave").value);if(seq.length<8){seq.push(m);draw()}};$("keys").appendChild(k)})}
+function draw(){$("seq").innerHTML="";seq.forEach(m=>{const d=document.createElement("div");d.className="n";d.textContent=NAMES[(m-72)]||m;$("seq").appendChild(d)});if(!seq.length)$("seq").innerHTML='<span class="dim">Click the keys</span>'}
+function preview(){parent.aeroChime.play({notes:seq,wave:$("wave").value})}
+$("play").onclick=preview;$("undo").onclick=()=>{seq.pop();draw()};$("clr").onclick=()=>{seq=[];draw()};
+$("use").onclick=()=>{if(!seq.length){$("msg").textContent="Add some notes first";return}parent.postMessage({aero:"chime",chime:{notes:seq,wave:$("wave").value,use:true}},location.origin);$("msg").textContent="Saved. It plays when you sign in."};
+$("none").onclick=()=>{try{localStorage.removeItem("aeroChimeV1")}catch{}$("msg").textContent="Default chime restored"};
+window.__chime={seq:()=>seq.slice(),add:m=>{if(seq.length<8){seq.push(m);draw()}},use:()=>$("use").click()};keys();draw();
+
+</script>
+</body></html>

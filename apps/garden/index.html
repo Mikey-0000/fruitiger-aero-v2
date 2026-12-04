@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Cozy Garden</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+#sky{flex:1;position:relative;background:linear-gradient(#8fd8ff,#dff6ff 60%,#9ad37a 60%,#5aa04a);min-height:0;overflow:hidden}
+#sill{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(#a8794a,#6b4528);border-top:6px solid #d9b98a;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 20px;align-items:end}
+.pot{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer}.pot .pl{font-size:56px;transition:transform .5s var(--g-spring,ease);transform-origin:bottom;filter:drop-shadow(0 6px 4px rgba(0,0,0,.3))}.pot:hover .pl{transform:scale(1.08)}
+.pot .base{width:78px;height:42px;border-radius:6px 6px 14px 14px;background:linear-gradient(#e08a4c,#a8552a);border:1px solid #fff5}.pot small{position:absolute;top:-4px;color:#103a1c;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:8px;font-size:11px}.pot .bar2{width:70px;height:6px;background:rgba(0,0,0,.3);border-radius:4px;overflow:hidden;margin-bottom:3px}.pot .bar2 i{display:block;height:100%;background:#7ff07f}
+#shop{display:flex;gap:6px;flex-wrap:wrap}
+
+</style></head><body>
+
+<div class="bar"><b>🪙 <span id="coins">0</span></b><span class="dim" id="msg">Plants keep growing while you're away.</span><span class="grow"></span><span id="shop"></span></div>
+<div id="sky"><div id="sill"></div></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id),KEY="aeroGardenV1";
+const SEEDS={daisy:{n:"Daisy",cost:5,grow:60,pay:9,em:["🌱","🌿","🌼"]},tulip:{n:"Tulip",cost:12,grow:180,pay:24,em:["🌱","🌿","🌷"]},sun:{n:"Sunflower",cost:30,grow:420,pay:70,em:["🌱","🌿","🌻"]},bonsai:{n:"Bonsai",cost:90,grow:1200,pay:260,em:["🌱","🪴","🌳"]}};
+let st={coins:15,pots:[null,null,null,null],t:Date.now()};try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+function prog(p){return Math.min(1,(Date.now()-p.at)/1000/(SEEDS[p.k].grow*(p.w?.75:1)))}
+function stage(p){const x=prog(p);return x>=1?2:x>.4?1:0}
+function plant(i,k){if(st.pots[i]||st.coins<SEEDS[k].cost)return false;st.coins-=SEEDS[k].cost;st.pots[i]={k,at:Date.now(),w:false};save();draw();return true}
+function water(i){const p=st.pots[i];if(p&&!p.w&&prog(p)<1){p.w=true;p.at-=(SEEDS[p.k].grow*1000)*.1;save();draw();return true}return false}
+function harvest(i){const p=st.pots[i];if(!p||prog(p)<1)return false;st.coins+=SEEDS[p.k].pay;st.pots[i]=null;save();draw();parent.postMessage({aero:"trophy",id:"garden"},location.origin);return true}
+function draw(){$("coins").textContent=st.coins;const s=$("sill");s.innerHTML="";st.pots.forEach((p,i)=>{const d=document.createElement("div");d.className="pot";if(p){const S=SEEDS[p.k],x=prog(p);d.innerHTML='<small>'+S.n+(x>=1?" - ready!":"")+'</small><div class="pl">'+S.em[stage(p)]+'</div><div class="bar2"><i style="width:'+Math.round(x*100)+'%"></i></div><div class="base"></div>';d.onclick=()=>{if(!harvest(i))water(i)}}else{d.innerHTML='<div class="pl" style="opacity:.35">＋</div><div class="base"></div>';d.onclick=()=>{const k=window.__pick||"daisy";if(!plant(i,k))$("msg").textContent="Not enough coins for a "+SEEDS[k].n}}s.appendChild(d)});shop()}
+function shop(){const sh=$("shop");sh.innerHTML="";Object.entries(SEEDS).forEach(([k,v])=>{const b=document.createElement("button");b.className="btn"+((window.__pick||"daisy")===k?" on":"");b.textContent=v.n+" 🪙"+v.cost;b.onclick=()=>{window.__pick=k;shop()};sh.appendChild(b)})}
+setInterval(()=>{const gain=0;draw()},4000);
+const away=Date.now()-(st.t||Date.now());st.t=Date.now();save();if(away>60000)$("msg").textContent="Welcome back! Your plants grew while you were away ("+Math.round(away/60000)+" min).";
+window.__garden={plant,water,harvest,state:()=>st,fast:i=>{if(st.pots[i]){st.pots[i].at-=1e9;draw()}},coins:()=>st.coins,reset:()=>{st={coins:15,pots:[null,null,null,null],t:Date.now()};save();draw()}};draw();
+
+</script>
+</body></html>

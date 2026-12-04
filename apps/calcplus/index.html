@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Calculator Suite</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+.tabs{display:flex;background:#0b2f4a}.tabs button{flex:1;padding:8px;border:0;background:none;color:#cfeeff;cursor:pointer;font:inherit}.tabs button.on{background:#134869;border-bottom:2px solid #6fdcff}
+.pane{display:none;flex:1;min-height:0;padding:10px;overflow:auto}.pane.on{display:flex;flex-direction:column;gap:8px}
+#disp{font:300 32px Consolas,monospace;text-align:right;padding:10px;border-radius:10px;background:#04121e;min-height:56px;overflow:hidden}#prev{color:#6fb0d4;font-size:13px;text-align:right;min-height:18px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.keys button{padding:12px 0;border-radius:10px;border:1px solid #5d96b8;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);color:#123f5c;font:600 15px "Segoe UI";cursor:pointer}.keys button.op{background:linear-gradient(#cfeeff,#6cc7f0)}.keys button:active{transform:scale(.96)}
+#plot{width:100%;flex:1;min-height:180px;background:#04121e;border-radius:10px}#hist{max-height:120px;overflow:auto;font:12px Consolas,monospace}#hist div{padding:2px 6px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.08)}
+
+</style></head><body>
+
+<div class="tabs"><button class="on" data-p="sci">Scientific</button><button data-p="gr">Graph</button><button data-p="cv">Converter</button></div>
+<div class="pane on" id="sci"><div id="prev"></div><div id="disp">0</div><div class="keys" id="keys"></div><div class="dim">History (click to reuse)</div><div id="hist"></div></div>
+<div class="pane" id="gr"><div class="bar" style="padding:0;background:none;border:0"><span>y =</span><input id="fx" value="sin(x)*x/2" style="flex:1"><button class="btn" id="draw">Plot</button></div><canvas id="plot" width="600" height="320"></canvas></div>
+<div class="pane" id="cv"><div class="bar" style="padding:0;background:none;border:0"><input id="cvv" type="number" value="1" style="width:100px"><select id="cvf"></select><span>→</span><select id="cvt"></select></div><div id="cvr" style="font:300 30px Segoe UI"></div></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id),HK="aeroCalcHistoryV1";let expr="",hist=[],deg=true;try{hist=JSON.parse(localStorage.getItem(HK)||"[]")}catch{}
+const KEYS=["sin(","cos(","tan(","√(","^","C","(",")","log(","ln(","7","8","9","÷","⌫","4","5","6","×","π","1","2","3","−","e","0",".","DEG","+","="];
+const MAP={"÷":"/","×":"*","−":"-","√(":"Math.sqrt(","sin(":"S(","cos(":"C_(","tan(":"T(","log(":"Math.log10(","ln(":"Math.log(","π":"Math.PI","e":"Math.E","^":"**"};
+const S=x=>Math.sin(deg?x*Math.PI/180:x),C_=x=>Math.cos(deg?x*Math.PI/180:x),T=x=>Math.tan(deg?x*Math.PI/180:x);
+function ev(s){const j=s.replace(/÷|×|−|√\(|sin\(|cos\(|tan\(|log\(|ln\(|π|\^/g,m=>MAP[m]).replace(/\be\b/g,"Math.E").replace(/(\d)(Math|S\(|C_\(|T\()/g,"$1*$2").replace(/(\d|\))\(/g,"$1*(");const bare=j.replace(/Math\.(sqrt|PI|E|log10|log)|S\(|C_\(|T\(/g,"(");if(!/^[\d\s+\-*\/().%]*$/.test(bare))return null;try{const v=Function("S","C_","T",'"use strict";return ('+j+')')(S,C_,T);return typeof v==="number"&&isFinite(v)?Math.round(v*1e10)/1e10:null}catch{return null}}
+function press(k){if(k==="C"){expr="";$("prev").textContent=""}else if(k==="⌫")expr=expr.slice(0,-1);else if(k==="DEG"){deg=!deg;document.querySelectorAll("#keys button").forEach(b=>{if(/^(DEG|RAD)$/.test(b.textContent))b.textContent=deg?"DEG":"RAD"});return}
+ else if(k==="="){const v=ev(expr);if(v!==null){hist.unshift(expr+" = "+v);hist=hist.slice(0,40);try{localStorage.setItem(HK,JSON.stringify(hist))}catch{}$("prev").textContent=expr+" =";expr=String(v);drawHist()}else $("prev").textContent="Error"}else expr+=k;$("disp").textContent=expr||"0"}
+KEYS.forEach(k=>{const b=document.createElement("button");b.textContent=k;if(/[÷×−+=^]/.test(k)||k==="C")b.className="op";b.onclick=()=>press(k);$("keys").appendChild(b)});
+function drawHist(){$("hist").innerHTML="";hist.forEach(h=>{const d=document.createElement("div");d.textContent=h;d.onclick=()=>{expr=h.split(" = ")[1];$("disp").textContent=expr};$("hist").appendChild(d)})}drawHist();
+addEventListener("keydown",e=>{if(!$("sci").classList.contains("on")||/INPUT|SELECT/.test(e.target.tagName))return;if(/^[\d.+\-*/()^]$/.test(e.key))press(e.key==="*"?"×":e.key==="/"?"÷":e.key==="-"?"−":e.key);else if(e.key==="Enter")press("=");else if(e.key==="Backspace")press("⌫");else if(e.key==="Escape")press("C")});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button,.pane").forEach(x=>x.classList.remove("on"));b.classList.add("on");$(b.dataset.p).classList.add("on");if(b.dataset.p==="gr")plot()});
+function plot(){const c=$("plot"),g=c.getContext("2d");c.width=c.clientWidth||600;c.height=c.clientHeight||320;const W=c.width,H=c.height,sc=Math.min(W,H)/20;g.fillStyle="#04121e";g.fillRect(0,0,W,H);g.strokeStyle="rgba(150,210,245,.18)";for(let x=-W/2;x<W/2;x+=sc){g.beginPath();g.moveTo(W/2+x,0);g.lineTo(W/2+x,H);g.stroke()}for(let y=-H/2;y<H/2;y+=sc){g.beginPath();g.moveTo(0,H/2+y);g.lineTo(W,H/2+y);g.stroke()}g.strokeStyle="#9fd8f5";g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
+ const f=$("fx").value.replace(/\^/g,"**").replace(/\b(sin|cos|tan|sqrt|abs|log|exp|floor)\b/g,"Math.$1").replace(/\bpi\b/gi,"Math.PI");if(!/^[\dx\s+\-*/().,MathsincotaqrbgexpflPI%_]*$/.test(f)){return}let fn;try{fn=Function("x",'"use strict";return ('+f+')')}catch{return}g.strokeStyle="#6fdcff";g.lineWidth=2;g.beginPath();let pen=false;for(let px=0;px<W;px++){const x=(px-W/2)/sc;let y;try{y=fn(x)}catch{pen=false;continue}if(!isFinite(y)||Math.abs(y)>200){pen=false;continue}const py=H/2-y*sc;if(pen)g.lineTo(px,py);else{g.moveTo(px,py);pen=true}}g.stroke()}
+$("draw").onclick=plot;$("fx").onkeydown=e=>{if(e.key==="Enter")plot()};
+const U={Length:{m:1,km:1000,cm:.01,mile:1609.344,ft:.3048,in:.0254},Mass:{kg:1,g:.001,lb:.45359237,oz:.0283495},Data:{B:1,KB:1024,MB:1048576,GB:1073741824}};const ALL={};Object.values(U).forEach(o=>Object.assign(ALL,o));
+const opts=Object.keys(ALL).map(k=>"<option>"+k+"</option>").join("");$("cvf").innerHTML=opts;$("cvt").innerHTML=opts;$("cvt").value="km";$("cvf").value="mile";
+function conv(){const grp=Object.values(U).find(o=>$("cvf").value in o&&$("cvt").value in o);if(!grp){$("cvr").textContent="Pick units of the same kind";return}const v=+$("cvv").value*grp[$("cvf").value]/grp[$("cvt").value];$("cvr").textContent=(Math.round(v*1e6)/1e6)+" "+$("cvt").value}["cvv","cvf","cvt"].forEach(i=>$(i).oninput=conv);conv();
+window.__calc={press,ev,expr:()=>expr,hist:()=>hist,plot};
+
+</script>
+</body></html>

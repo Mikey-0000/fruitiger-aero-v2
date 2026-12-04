@@ -9,6 +9,8 @@
         if (s.largeText) flags.push("large");
         if (s.reduceGlass) flags.push("flat");
         document.documentElement.dataset.a11y = flags.join(" ");
+        document.documentElement.dataset.uifont = s.uiFont || "segoe";
+        document.documentElement.dataset.density = s.uiDensity || "cozy";
     }
     addEventListener("storage", e => { if (e.key === KEY) apply(); });
     apply();
@@ -19,7 +21,7 @@
 (() => {
     const me = document.currentScript && document.currentScript.src;
     if (!me) return;
-    const NEW = /\/apps\/(studio|draw|maps|vault|terrarium|pixel|focus|mindmap|codelab|synth|blocks|photolab|beats|notesplus|planner|peers|ide|playground|arcade2|widgets|themes)\//;
+    const NEW = /\/apps\/(studio|draw|maps|vault|terrarium|pixel|focus|mindmap|codelab|synth|blocks|photolab|beats|notesplus|planner|peers|ide|playground|arcade2|widgets|themes|aeroweb|wxstudio|photobooth|paintplus|calcplus|flashcards|sysmon|aquagames|boardgames|garden|wallmaker|backup|trophies|chimelab)\//;
     const name = (location.pathname.match(/\/apps\/([^/]+)\//) || [])[1] || "";
     document.documentElement.dataset.gapp = (NEW.test(location.pathname) ? "new " : "") + name;
     const link = document.createElement("link");

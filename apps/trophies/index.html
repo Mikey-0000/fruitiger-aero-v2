@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Trophies</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+#list{flex:1;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-content:start}
+.t{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);opacity:.5;filter:grayscale(.8)}.t.got{opacity:1;filter:none;background:linear-gradient(rgba(255,255,255,.2),rgba(120,210,255,.15));box-shadow:0 0 16px rgba(120,220,255,.35)}.t i{font-size:30px;font-style:normal}.t small{display:block;color:#9fd2ec}
+
+</style></head><body>
+
+<div class="bar"><b>Trophies</b><span class="grow"></span><span id="cnt" class="dim"></span></div><div id="list"></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id);function draw(){const l=parent.aeroTrophies.list();$("cnt").textContent=l.filter(x=>x.at).length+" / "+l.length;$("list").innerHTML="";l.sort((a,b)=>(b.at>0)-(a.at>0)).forEach(x=>{const d=document.createElement("div");d.className="t"+(x.at?" got":"");d.innerHTML="<i></i><div><b></b><small></small></div>";d.querySelector("i").textContent=x.at?x.icon:"🔒";d.querySelector("b").textContent=x.title;d.querySelector("small").textContent=x.text+(x.at?" · "+new Date(x.at).toLocaleDateString():"");$("list").appendChild(d)})}
+draw();setInterval(draw,2500);window.__trophies={count:()=>parent.aeroTrophies.count()};
+
+</script>
+</body></html>

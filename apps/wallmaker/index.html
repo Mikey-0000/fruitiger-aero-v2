@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Live Wallpaper Maker</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+#main{flex:1;display:grid;grid-template-columns:230px 1fr;min-height:0}#ctl{padding:10px;background:#0b2f4a;border-right:1px solid #2f7fb0;display:flex;flex-direction:column;gap:8px;overflow:auto}
+#cv{width:100%;height:100%;display:block}label{display:flex;flex-direction:column;gap:2px;font-size:12px}input[type=range]{width:100%}input[type=color]{width:100%;height:28px;padding:0}.pre{display:flex;gap:4px;flex-wrap:wrap}
+
+</style></head><body>
+
+<div class="bar"><b>Live Wallpaper Maker</b><span class="dim">Layer a gradient, a sun and drifting bubbles</span><span class="grow"></span><span class="dim" id="msg"></span></div>
+<div id="main"><div id="ctl">
+<label>Sky top<input type="color" id="c1" value="#2f9be0"></label><label>Sky bottom<input type="color" id="c2" value="#d7f5ff"></label><label>Bubble colour<input type="color" id="c3" value="#c8f0ff"></label>
+<label>Bubbles <span id="nv">40</span><input type="range" id="n" min="0" max="160" value="40"></label><label>Size <span id="sv">8</span><input type="range" id="s" min="2" max="30" value="8"></label><label>Speed <span id="pv">30</span><input type="range" id="p" min="4" max="120" value="30"></label>
+<label><span><input type="checkbox" id="sun" checked> Sun</span></label><label>Sun position X<input type="range" id="sx" min="5" max="95" value="75"></label>
+<div class="pre"><button class="btn" data-pr="dawn">Dawn</button><button class="btn" data-pr="lagoon">Lagoon</button><button class="btn" data-pr="dusk">Dusk</button><button class="btn" data-pr="mint">Mint</button></div>
+<button class="btn" id="live">▶ Use as live wallpaper</button><button class="btn" id="still">Save as still wallpaper</button><button class="btn" id="off">Stop live wallpaper</button></div>
+<canvas id="cv"></canvas></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id),cv=$("cv"),g=cv.getContext("2d");let P=[],t=0;
+const PR={dawn:["#ff9a7a","#ffe3b8","#fff0d0",50,10,20,75],lagoon:["#0b7fb8","#8ff0ea","#d0fff8",60,9,34,30],dusk:["#2a1b5c","#ff7a59","#ffd0b0",30,7,22,80],mint:["#58d6a0","#eafff4","#ffffff",36,10,26,50]};
+function cfg(){return{on:true,count:+$("n").value,size:+$("s").value,speed:+$("p").value,sun:$("sun").checked,sunX:+$("sx").value/100,sunY:.2,color:hex2rgb($("c3").value),top:$("c1").value,bottom:$("c2").value}}
+function hex2rgb(h){const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255].join(",")}
+function reseed(){const c=cfg();P=Array.from({length:c.count},()=>({x:Math.random(),y:Math.random(),r:c.size*(.4+Math.random()),v:c.speed*(.4+Math.random()),p:Math.random()*6}))}
+function fit(){cv.width=cv.clientWidth||600;cv.height=cv.clientHeight||400}addEventListener("resize",fit);
+function render(ctx,W,H,c,dt){const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,c.top);gr.addColorStop(1,c.bottom);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+ if(c.sun){const sx=W*c.sunX,sy=H*c.sunY,s=ctx.createRadialGradient(sx,sy,0,sx,sy,Math.min(W,H)*.45);s.addColorStop(0,"rgba(255,250,210,.95)");s.addColorStop(.25,"rgba(255,225,140,.45)");s.addColorStop(1,"rgba(255,200,100,0)");ctx.fillStyle=s;ctx.fillRect(0,0,W,H)}
+ P.forEach(q=>{q.y-=q.v*dt/H;q.p+=dt;if(q.y<-.05){q.y=1.05;q.x=Math.random()}const x=q.x*W+Math.sin(q.p)*10,y=q.y*H,r=q.r*(W/700);const b=ctx.createRadialGradient(x-r*.3,y-r*.3,0,x,y,r);b.addColorStop(0,"rgba(255,255,255,.85)");b.addColorStop(.6,"rgba("+c.color+",.18)");b.addColorStop(1,"rgba("+c.color+",.5)");ctx.fillStyle=b;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()})}
+let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(document.hidden)return;render(g,cv.width,cv.height,cfg(),dt)}
+["n","s","p","sun","sx","c1","c2","c3"].forEach(i=>$(i).oninput=()=>{$("nv").textContent=$("n").value;$("sv").textContent=$("s").value;$("pv").textContent=$("p").value;reseed()});
+document.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{const a=PR[b.dataset.pr];$("c1").value=a[0];$("c2").value=a[1];$("c3").value=a[2];$("n").value=a[3];$("s").value=a[4];$("p").value=a[5];$("sx").value=a[6];$("n").oninput()});
+$("live").onclick=()=>{const c=cfg();parent.postMessage({aero:"live-wall",cfg:c},location.origin);try{localStorage.setItem("aeroLiveWallV1",JSON.stringify(c))}catch{}$("msg").textContent="Live wallpaper on. It sits above your wallpaper."};
+$("off").onclick=()=>{parent.postMessage({aero:"live-wall",cfg:{on:false}},location.origin);$("msg").textContent="Live wallpaper off"};
+$("still").onclick=()=>{const o=document.createElement("canvas");o.width=1280;o.height=720;render(o.getContext("2d"),1280,720,cfg(),0);const u=o.toDataURL("image/jpeg",.85);try{const k="aeroSystemSettingsV1",s=JSON.parse(localStorage.getItem(k)||"{}");s.wallpaper=u;localStorage.setItem(k,JSON.stringify(s));parent.dispatchEvent(new StorageEvent("storage",{key:k}));$("msg").textContent="Still wallpaper set"}catch{$("msg").textContent="Too big for storage"}};
+window.__wall={cfg,live:()=>$("live").click(),preset:n=>document.querySelector('[data-pr="'+n+'"]').click()};fit();reseed();requestAnimationFrame(frame);
+
+</script>
+</body></html>

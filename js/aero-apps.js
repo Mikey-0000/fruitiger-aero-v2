@@ -60,7 +60,21 @@
         { id: "themes", title: "Theme Gallery", icon: "🎨", src: "apps/themes/index.html", w: 720, h: 540, aliases: ["theme gallery", "themes", "presets", "marketplace"] },
         { id: "studio", title: "Aero Studio", icon: "🎬", src: "apps/studio/index.html", w: 920, h: 620, aliases: ["video", "movie maker", "editor video", "timeline"] },
         { id: "photolab", title: "Photo Lab", icon: "🎞️", src: "apps/photolab/index.html", w: 820, h: 560, aliases: ["photoshop", "filters", "edit photo", "lab"] },
-        { id: "weather", title: "Weather", icon: "⛅", src: "apps/weather/index.html", w: 520, h: 520, aliases: ["forecast", "wx"] }
+        { id: "weather", title: "Weather", icon: "⛅", src: "apps/weather/index.html", w: 520, h: 520, aliases: ["forecast", "wx"] },
+        { id: "aeroweb", title: "Aero Browser 2", icon: "🧭", src: "apps/aeroweb/index.html", w: 900, h: 600, aliases: ["browser 2","tabs","bookmarks","reader","web"] },
+        { id: "wxstudio", title: "Weather Studio", icon: "🌦️", src: "apps/wxstudio/index.html", w: 760, h: 520, aliases: ["radar","weather studio","forecast map","rain preview"] },
+        { id: "photobooth", title: "Photo Booth", icon: "📸", src: "apps/photobooth/index.html", w: 700, h: 620, aliases: ["booth","webcam","camera","selfie"] },
+        { id: "paintplus", title: "Paint 2", icon: "🖌️", src: "apps/paintplus/index.html", w: 860, h: 600, aliases: ["paint 2","layers","glass brush","bubble brush"] },
+        { id: "calcplus", title: "Calculator Suite", icon: "🧮", src: "apps/calcplus/index.html", w: 420, h: 600, aliases: ["scientific","graphing","converter","calc suite"] },
+        { id: "flashcards", title: "Flashcards", icon: "🧠", src: "apps/flashcards/index.html", w: 720, h: 500, aliases: ["cards","quiz","spaced repetition","study"] },
+        { id: "sysmon", title: "System Monitor", icon: "📈", src: "apps/sysmon/index.html", w: 720, h: 520, aliases: ["monitor","performance","fps","memory","task manager 2"] },
+        { id: "aquagames", title: "Bubble Pop and Snake", icon: "🫧", src: "apps/aquagames/index.html", w: 640, h: 480, aliases: ["bubble pop","aqua snake","snake","bubbles game"] },
+        { id: "boardgames", title: "Chess and Checkers", icon: "♟️", src: "apps/boardgames/index.html", w: 700, h: 560, aliases: ["chess","checkers","draughts","board games"] },
+        { id: "garden", title: "Cozy Garden", icon: "🪴", src: "apps/garden/index.html", w: 620, h: 480, aliases: ["garden","plants","idle","farm"] },
+        { id: "wallmaker", title: "Live Wallpaper Maker", icon: "🌅", src: "apps/wallmaker/index.html", w: 820, h: 520, aliases: ["live wallpaper","wallpaper maker","animated wallpaper"] },
+        { id: "backup", title: "Backup and Share", icon: "🛟", src: "apps/backup/index.html", w: 560, h: 520, aliases: ["backup","restore","export","share link"] },
+        { id: "trophies", title: "Trophies", icon: "🏆", src: "apps/trophies/index.html", w: 640, h: 480, aliases: ["achievements","trophies","badges"] },
+        { id: "chimelab", title: "Startup Chime Lab", icon: "🔔", src: "apps/chimelab/index.html", w: 640, h: 380, aliases: ["chime","startup sound","boot sound"] }
     ];
 
     const extra = {};

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Photo Booth</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+#stage{flex:1;position:relative;display:grid;place-items:center;background:#06182a;min-height:0}#cv{max-width:100%;max-height:100%;border-radius:12px}
+#strip{display:flex;gap:6px;padding:6px;overflow-x:auto;background:#0b2f4a;min-height:78px}#strip img{height:64px;border-radius:6px;border:2px solid #fff;cursor:pointer}
+
+</style></head><body>
+
+<div class="bar"><select id="flt"><option value="none">No filter</option><option value="grayscale(1) contrast(1.1)">Noir</option><option value="sepia(.9)">Sepia</option><option value="saturate(2) hue-rotate(-20deg)">Vivid</option><option value="hue-rotate(160deg) saturate(1.5)">Aqua</option><option value="blur(1.2px) brightness(1.15)">Dreamy</option></select>
+<select id="frm"><option value="glass">Glass frame</option><option value="bubbles">Bubbles frame</option><option value="film">Film strip</option><option value="none">No frame</option></select>
+<span class="dim">Stickers:</span><button class="btn stk" data-s="✨">✨</button><button class="btn stk" data-s="🐠">🐠</button><button class="btn stk" data-s="🌈">🌈</button><button class="btn stk" data-s="😎">😎</button><button class="btn" id="clr">Clear</button><span class="grow"></span><span class="dim" id="msg"></span><button class="btn" id="snap">📸 Capture</button></div>
+<div id="stage"><canvas id="cv" width="640" height="480"></canvas></div><div id="strip"></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id),cv=$("cv"),g=cv.getContext("2d");let vid=document.createElement("video"),live=false,stickers=[],t=0,shots=[];vid.muted=true;vid.playsInline=true;
+(async()=>{try{const s=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});vid.srcObject=s;await vid.play();live=true;$("msg").textContent="Camera on"}catch{$("msg").textContent="No camera: using a test pattern"}})();
+function src(){if(live&&vid.videoWidth){g.drawImage(vid,0,0,640,480);return}const gr=g.createLinearGradient(0,0,640,480);gr.addColorStop(0,"#2d9cdb");gr.addColorStop(1,"#b6f0ff");g.fillStyle=gr;g.fillRect(0,0,640,480);g.fillStyle="rgba(255,255,255,.7)";for(let i=0;i<8;i++){g.beginPath();g.arc(320+Math.cos(t+i)*180,240+Math.sin(t*1.3+i*2)*120,26+i*3,0,7);g.fill()}g.fillStyle="#08324f";g.font="22px Segoe UI";g.fillText("Test pattern - no camera",190,250)}
+function frame(){g.save();g.filter=$("flt").value;src();g.restore();stickers.forEach(s=>{g.font="64px serif";g.fillText(s.e,s.x,s.y)});const f=$("frm").value;
+ if(f==="glass"){g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=18;g.strokeRect(9,9,622,462);g.strokeStyle="rgba(120,210,255,.6)";g.lineWidth=4;g.strokeRect(20,20,600,440)}
+ else if(f==="bubbles"){for(let i=0;i<14;i++){const x=(i*97+t*20)%640,y=470-((i*53+t*30)%460);g.strokeStyle="rgba(255,255,255,.8)";g.fillStyle="rgba(200,240,255,.2)";g.beginPath();g.arc(x,y,10+i%5*4,0,7);g.fill();g.stroke()}}
+ else if(f==="film"){g.fillStyle="#111";g.fillRect(0,0,640,36);g.fillRect(0,444,640,36);g.fillStyle="#eee";for(let x=8;x<640;x+=28){g.fillRect(x,10,14,16);g.fillRect(x,454,14,16)}}}
+function loop(){requestAnimationFrame(loop);if(document.hidden)return;t+=.02;frame()}
+cv.onclick=e=>{const r=cv.getBoundingClientRect();if(window.__stk){stickers.push({e:window.__stk,x:(e.clientX-r.left)*640/r.width-32,y:(e.clientY-r.top)*480/r.height+24})}};
+document.querySelectorAll(".stk").forEach(b=>b.onclick=()=>{window.__stk=b.dataset.s;stickers.push({e:b.dataset.s,x:60+Math.random()*460,y:120+Math.random()*260})});$("clr").onclick=()=>{stickers=[];window.__stk=null};
+async function snap(){frame();const url=cv.toDataURL("image/jpeg",.9);const a=parent.aeroApps;try{a.ensureFS&&a.ensureFS();const fs=JSON.parse(localStorage.getItem("aeroFileSystemV1")||"[]");fs.push({id:"booth"+Date.now(),name:"Booth "+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".jpg",type:"file",parent:"pictures",content:url});localStorage.setItem("aeroFileSystemV1",JSON.stringify(fs));a.refreshExplorer&&a.refreshExplorer()}catch{}
+ shots.push(url);const im=document.createElement("img");im.src=url;im.title="Click to open in Photos";$("strip").prepend(im);$("msg").textContent="Saved to Pictures";parent.postMessage({aero:"trophy",id:"booth"},location.origin);return url}
+$("snap").onclick=snap;window.__booth={snap,count:()=>shots.length,live:()=>live};loop();
+
+</script>
+</body></html>

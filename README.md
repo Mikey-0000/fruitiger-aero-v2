@@ -201,3 +201,10 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 - **Windowing**: tiling (Alt+Shift+T), saved workspaces (Coding, Chill, Focus), and Mission Control (F9) with drag between desktops.
 - **Feel**: rain and wipeable fog on the glass, magnetic snapping, bounce on drag release, throw-driven shadows, a sunrise boot and sunset shutdown, glass/aqua/retro cursors with a sparkle trail, and crystal and retro sound packs.
 - **Nine new apps**: Music Studio, Notes 2, Calendar and Mail, Aero Chat (BroadcastChannel), Mini IDE, 3D Playground, Arcade 2 (with two-tab Pong and a daily challenge), Widget Builder and Theme Gallery. Photos gains collage and make-wallpaper.
+
+## v3.0 - Everything glass
+
+- **Glass FX**: water ripples on click, light leaks, an optional day-night cycle, optional titlebar refraction (Chromium, high quality), and a taskbar that fogs up when you run many windows (wipe it with the cursor).
+- **Windowing**: snap layouts on hover over Maximise, window stacks (Shift-drop a window on another's titlebar, or `stack notepad explorer`), Quick Look (Space on a file in Explorer), undo (Ctrl+Shift+T reopens a closed window, Ctrl+Z restores a deleted file) and pop-out into a real browser window.
+- **Living desktop**: an Aqua Pet (goldfish or jellyfish), a Trophies app, a Live Wallpaper Maker, icon packs, font and density options, a custom startup chime, backup/restore and shareable look links.
+- **14 new apps**: Aero Browser 2, Weather Studio, Photo Booth, Paint 2, Calculator Suite, Flashcards, System Monitor, Bubble Pop and Aqua Snake, Chess and Checkers, Cozy Garden, Live Wallpaper Maker, Backup and Share, Trophies, Startup Chime Lab.

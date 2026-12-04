@@ -808,7 +808,7 @@
 
     const PRECACHE = [
         "index.html", "style.css", "script.js", "manifest.webmanifest",
-        "css/desktop.css", "css/windows.css", "css/startup.css", "css/gadgets.css", "css/flip3d.css", "css/v2.css", "css/glam.css", "css/os.css", "css/os2.css", "css/glass2.css", "css/glass-app.css", "css/mind.css", "css/space.css", "js/aero-glass.js", "js/aero-mind.js", "js/aero-space.js", "css/controls.css",
+        "css/desktop.css", "css/windows.css", "css/startup.css", "css/gadgets.css", "css/flip3d.css", "css/v2.css", "css/glam.css", "css/os.css", "css/os2.css", "css/glass2.css", "css/glass-app.css", "css/mind.css", "css/space.css", "apps/aeroweb/index.html", "apps/wxstudio/index.html", "apps/photobooth/index.html", "apps/paintplus/index.html", "apps/calcplus/index.html", "apps/flashcards/index.html", "apps/sysmon/index.html", "apps/aquagames/index.html", "apps/boardgames/index.html", "apps/garden/index.html", "apps/wallmaker/index.html", "apps/backup/index.html", "apps/trophies/index.html", "apps/chimelab/index.html", "css/v3.css", "js/aero-v3.js", "js/aero-glass.js", "js/aero-mind.js", "js/aero-space.js", "css/controls.css",
         "js/aero-sound.js", "js/windowManager.js", "js/main.js", "js/settingsManager.js", "js/startup.js", "js/gadgets-fx.js", "js/gadgets.js", "js/flip3d.js", "js/aero-fx.js",
         "js/aero-shell.js", "js/aero-atmosphere.js", "js/aero-screensaver.js", "js/aero-glam.js", "js/aero-os.js", "js/aero-weather.js", "js/aero-fun.js",
         "js/aero-apps.js", "js/aero-desktop.js", "js/aero-tray.js", "js/aero-live.js", "js/aero-system.js", "js/i18n.js", "js/app-base.js", "js/profile.js", "js/aero-extras.js", "js/aero-palette.js", "js/aero-gamepad.js", "js/aero-world.js", "js/aero-shell2.js", "js/aero-wow.js", "apps/terrarium/index.html", "apps/pixel/index.html", "apps/draw/index.html", "apps/codelab/index.html", "apps/mindmap/index.html", "apps/maps/index.html", "apps/focus/index.html", "apps/vault/index.html", "apps/studio/index.html", "apps/beats/index.html", "apps/notesplus/index.html", "apps/planner/index.html", "apps/peers/index.html", "apps/ide/index.html", "apps/playground/index.html", "apps/arcade2/index.html", "apps/widgets/index.html", "apps/themes/index.html",
@@ -840,7 +840,7 @@
 
         let cache = null;
 
-        try { cache = "caches" in window ? await caches.open("aero-v2.9.0") : null; } catch { cache = null; }
+        try { cache = "caches" in window ? await caches.open("aero-v3.0.0") : null; } catch { cache = null; }
 
         let done = 0;
 

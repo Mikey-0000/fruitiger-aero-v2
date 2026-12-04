@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Flashcards</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+#main{flex:1;display:grid;grid-template-columns:210px 1fr;min-height:0}#decks{padding:8px;background:#0b2f4a;border-right:1px solid #2f7fb0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.deck{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);cursor:pointer}.deck.on{background:rgba(120,210,255,.35)}.deck small{display:block;color:#8fc4e0}
+#study{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}#card{width:min(460px,90%);height:220px;perspective:900px;cursor:pointer}#card div{width:100%;height:100%;display:grid;place-items:center;padding:20px;text-align:center;border-radius:20px;border:1px solid #fff;background:linear-gradient(rgba(255,255,255,.95),rgba(190,232,252,.9));color:#0a3a58;font:22px "Segoe UI";box-shadow:0 14px 30px rgba(0,0,0,.4)}
+#rate{display:flex;gap:8px}#ed{width:100%;flex:1;min-height:120px;font:13px Consolas,monospace}
+
+</style></head><body>
+
+<div class="bar"><b>Flashcards</b><span class="dim">Spaced repetition (SM-2). Format: one card per line, <code>front :: back</code></span><span class="grow"></span><button class="btn" id="imp">Import from Notes+</button><button class="btn" id="new">New deck</button></div>
+<div id="main"><div id="decks"></div><div id="study"></div></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id),KEY="aeroCardsV1";let st={decks:[]},cur=0,showBack=false,reviewed=0;try{st=JSON.parse(localStorage.getItem(KEY)||"null")||st}catch{}
+if(!st.decks.length)st.decks=[{n:"Aero basics",cards:[["Shortcut for the assistant?","Ctrl+Space"],["Shortcut for Mission Control?","F9"],["Shortcut for tiling?","Alt+Shift+T"],["What does Shift-drag on a titlebar do?","Stacks windows into tabs"]].map(c=>({f:c[0],b:c[1],i:0,r:0,ef:2.5,due:0}))}];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+function parse(text){return text.split(/\n/).map(l=>l.split("::")).filter(a=>a.length>=2&&a[0].trim()&&a[1].trim()).map(a=>({f:a[0].trim(),b:a.slice(1).join("::").trim(),i:0,r:0,ef:2.5,due:0}))}
+function due(d){return d.cards.filter(c=>c.due<=Date.now())}
+function drawDecks(){$("decks").innerHTML="";st.decks.forEach((d,i)=>{const e=document.createElement("div");e.className="deck"+(i===cur?" on":"");e.innerHTML="<b></b><small></small>";e.firstChild.textContent=d.n;e.lastChild.textContent=d.cards.length+" cards, "+due(d).length+" due";e.onclick=()=>{cur=i;showBack=false;drawDecks();drawStudy()};$("decks").appendChild(e)})}
+function drawStudy(){const d=st.decks[cur],q=due(d),S=$("study");S.innerHTML="";if(!d)return;if(!q.length){S.innerHTML='<h2>All caught up 🎉</h2><div class="dim">No cards due in this deck.</div>';const t=document.createElement("textarea");t.id="ed";t.value=d.cards.map(c=>c.f+" :: "+c.b).join("\n");t.onchange=()=>{const n=parse(t.value),old=new Map(d.cards.map(c=>[c.f,c]));d.cards=n.map(c=>old.get(c.f)&&old.get(c.f).b===c.b?old.get(c.f):c);save();drawDecks()};S.appendChild(t);return}
+ const c=q[0],card=document.createElement("div");card.id="card";card.innerHTML="<div></div>";card.firstChild.textContent=showBack?c.b:c.f;card.onclick=()=>{showBack=!showBack;drawStudy()};S.appendChild(card);
+ const info=document.createElement("div");info.className="dim";info.textContent=q.length+" due, "+reviewed+" reviewed this session";S.appendChild(info);
+ if(showBack){const r=document.createElement("div");r.id="rate";[["Again",0],["Hard",3],["Good",4],["Easy",5]].forEach(([n,q2])=>{const b=document.createElement("button");b.className="btn";b.textContent=n;b.onclick=()=>rate(c,q2);r.appendChild(b)});S.appendChild(r)}else{const h=document.createElement("div");h.className="dim";h.textContent="Click the card to flip";S.appendChild(h)}}
+function rate(c,q){if(q<3){c.r=0;c.i=0}else{c.r++;c.i=c.r===1?1:c.r===2?3:Math.round(c.i*c.ef)}c.ef=Math.max(1.3,c.ef+(0.1-(5-q)*(0.08+(5-q)*0.02)));c.due=Date.now()+(q<3?60000:c.i*86400000);reviewed++;if(reviewed>=10)parent.postMessage({aero:"trophy",id:"cards"},location.origin);showBack=false;save();drawDecks();drawStudy()}
+$("new").onclick=()=>{const n=prompt("Deck name");if(n){st.decks.push({n,cards:[]});cur=st.decks.length-1;save();drawDecks();drawStudy()}};
+$("imp").onclick=()=>{let notes=[];try{const v=JSON.parse(localStorage.getItem("aeroNotesPlusV1")||"null");notes=Array.isArray(v)?v:(v&&v.notes)||[]}catch{}const cards=[];notes.forEach(n=>parse(n.body||n.text||n.content||"").forEach(c=>cards.push(c)));if(!cards.length){alert("No 'front :: back' lines found in Notes+.");return}st.decks.push({n:"From Notes+ ("+cards.length+")",cards});cur=st.decks.length-1;save();drawDecks();drawStudy()};
+window.__cards={decks:()=>st.decks.length,due:()=>due(st.decks[cur]).length,addDeck:(n,text)=>{st.decks.push({n,cards:parse(text)});cur=st.decks.length-1;save();drawDecks();drawStudy()},rateFirst:q=>{const c=due(st.decks[cur])[0];if(c)rate(c,q);return !!c},parse};
+drawDecks();drawStudy();
+
+</script>
+</body></html>

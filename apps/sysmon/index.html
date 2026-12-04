@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>System Monitor</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+#grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;min-height:0;overflow:auto}.panel{border-radius:14px;padding:10px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.04));min-height:150px}.panel h4{margin:0 0 6px;font-weight:600}
+canvas{width:100%;height:90px;display:block;background:#04121e;border-radius:8px}#procs{grid-column:1/3}.pr{display:flex;gap:8px;align-items:center;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.08)}.pr span{flex:1}
+.big{font:300 28px Segoe UI}
+
+</style></head><body>
+
+<div class="bar"><b>System Monitor</b><span class="grow"></span><span class="dim" id="up"></span></div>
+<div id="grid"><div class="panel"><h4>Frame rate</h4><div class="big" id="fpsv">—</div><canvas id="fps" width="300" height="90"></canvas></div>
+<div class="panel"><h4>Memory</h4><div class="big" id="memv">—</div><canvas id="mem" width="300" height="90"></canvas></div>
+<div class="panel"><h4>Storage</h4><div class="big" id="stov">—</div><canvas id="sto" width="300" height="90"></canvas></div>
+<div class="panel"><h4>Open windows</h4><div class="big" id="winv">—</div><canvas id="win" width="300" height="90"></canvas></div>
+<div class="panel" id="procs"><h4>Running apps</h4><div id="pl"></div></div></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id),H={fps:[],mem:[],sto:[],win:[]},T0=Date.now();let frames=0,lastT=performance.now(),fps=60;
+function tick(){frames++;requestAnimationFrame(tick)}tick();
+function push(k,v){H[k].push(v);if(H[k].length>80)H[k].shift()}
+function draw(id,k,col,max){const c=$(id),g=c.getContext("2d");c.width=c.clientWidth||300;g.clearRect(0,0,c.width,c.height);const d=H[k],m=max||Math.max(1,...d);g.strokeStyle="rgba(150,210,245,.15)";for(let y=0;y<c.height;y+=22){g.beginPath();g.moveTo(0,y);g.lineTo(c.width,y);g.stroke()}
+ g.beginPath();d.forEach((v,i)=>{const x=i/79*c.width,y=c.height-v/m*(c.height-6)-3;i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=col;g.lineWidth=2;g.stroke();g.lineTo(c.width,c.height);g.lineTo(0,c.height);g.closePath();g.fillStyle=col+"33";g.fill()}
+function lsBytes(){let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||"").length}return n*2}
+function procs(){const l=parent.aeroApps&&parent.aeroApps.list?parent.aeroApps.list().filter(a=>a.open):[];$("pl").innerHTML="";l.forEach(a=>{const d=document.createElement("div");d.className="pr";d.innerHTML="<span></span><button class=\"btn\">End</button>";d.firstChild.textContent=(a.icon||"")+" "+a.title;d.lastChild.onclick=()=>{parent.aeroApps.close(a.id);setTimeout(refresh,500)};$("pl").appendChild(d)});if(!l.length)$("pl").textContent="Nothing running.";return l.length}
+function refresh(){const now=performance.now(),dt=(now-lastT)/1000;fps=Math.round(frames/dt);frames=0;lastT=now;push("fps",fps);$("fpsv").textContent=fps+" fps";draw("fps","fps","#6fdcff",70);
+ const m=performance.memory?performance.memory.usedJSHeapSize/1048576:null;if(m!==null){push("mem",m);$("memv").textContent=m.toFixed(1)+" MB heap"}else{push("mem",0);$("memv").textContent="n/a in this browser"}draw("mem","mem","#8cf08c");
+ const s=lsBytes()/1024;push("sto",s);$("stov").textContent=s.toFixed(0)+" KB of ~5 MB";draw("sto","sto","#ffd27a",5120);
+ const n=procs();push("win",n);$("winv").textContent=n+" open";draw("win","win","#d58cff",Math.max(6,n));
+ const u=Math.round((Date.now()-T0)/1000);$("up").textContent="Monitoring for "+u+"s";try{parent.aeroCondensation&&parent.aeroCondensation.setLoad(Math.max(0,(60-fps)/120))}catch{}}
+setInterval(refresh,1000);refresh();window.__mon={fps:()=>fps,hist:()=>H,refresh};
+
+</script>
+</body></html>

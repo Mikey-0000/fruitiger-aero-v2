@@ -899,7 +899,11 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
     ["perf-mode", "perfMode"],
     ["glass-quality", "glassQuality"],
     ["sound-theme", "soundTheme"],
-    ["cursor-pack", "cursorPack"]
+    ["cursor-pack", "cursorPack"],
+    ["icon-pack", "iconPack"],
+    ["ui-font", "uiFont"],
+    ["ui-density", "uiDensity"],
+    ["pet-kind", "pet"]
 ].forEach(([id, key]) => {
 
     const select = document.getElementById(id);
@@ -928,7 +932,13 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
     ["cursor-trail", "cursorTrail", false],
     ["ctx-wall", "ctxWall", true],
     ["rain-glass-box", "rainGlass", true],
-    ["cb-safe", "cbSafe", false]
+    ["cb-safe", "cbSafe", false],
+    ["day-night", "dayNight", false],
+    ["light-leaks", "lightLeaks", true],
+    ["tb-fog-box", "taskbarFog", true],
+    ["click-ripple", "clickRipple", true],
+    ["glass-refract", "glassRefract", false],
+    ["snap-layouts", "snapLayouts", true]
 ].forEach(([id, key, fallback]) => {
 
     const box = document.getElementById(id);

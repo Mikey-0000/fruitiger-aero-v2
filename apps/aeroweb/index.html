@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../js/profile.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Aero Browser 2</title>
+<link rel="stylesheet" href="../../css/controls.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:13px "Segoe UI",sans-serif;color:#d8f1ff;background:#0a2238;overflow:hidden}
+body{display:flex;flex-direction:column}.bar{display:flex;gap:6px;align-items:center;padding:6px 9px;background:linear-gradient(#134869,#0b2f4a);border-bottom:1px solid #2f7fb0;flex-wrap:wrap}
+.btn{padding:4px 10px;border-radius:8px;border:1px solid #5d96b8;color:#123f5c;font:inherit;background:linear-gradient(#fff,#d4eefb 48%,#a9d8ee 50%,#d9f4ff);cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn.on{background:linear-gradient(#bff0ff,#5cc4f0)}
+input,select,textarea{padding:4px 8px;border-radius:8px;border:1px solid #5d96b8;background:#eaf7ff;color:#0b3c5d;font:inherit}
+.dim{color:#8fc4e0}.grow{flex:1}
+
+.tabs{display:flex;gap:2px;padding:6px 6px 0;background:#0b2f4a;overflow-x:auto}.tab{display:flex;gap:6px;align-items:center;padding:5px 10px;border-radius:9px 9px 0 0;background:rgba(255,255,255,.1);cursor:pointer;max-width:180px;white-space:nowrap}.tab.on{background:#eaf7ff;color:#0b3c5d}.tab span{overflow:hidden;text-overflow:ellipsis}.tab b{cursor:pointer;opacity:.6}
+#url{flex:1;min-width:120px}#view{flex:1;position:relative;background:#fff;min-height:0}#view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#ntp{position:absolute;inset:0;background:linear-gradient(160deg,#5cc6f5,#d7f4ff);color:#0b3c5d;display:none;padding:26px;overflow:auto}#ntp h1{margin:0 0 12px;font-weight:300}#ntp .sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:16px}
+.site{padding:14px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid #fff;box-shadow:0 6px 16px rgba(0,60,110,.2);cursor:pointer;text-align:center}.site:hover{transform:translateY(-3px)}.site i{font-size:28px;display:block;font-style:normal}
+#reader{position:absolute;inset:0;background:#fbfaf4;color:#222;overflow:auto;padding:30px max(24px,14%);display:none;font:17px/1.7 Georgia,serif}#reader h1{font-size:28px}
+#note{padding:6px 10px;background:#fff7d6;color:#5a4400;display:none;font-size:12px}
+
+</style></head><body>
+
+<div class="tabs" id="tabs"></div>
+<div class="bar"><button class="btn" id="back">←</button><button class="btn" id="fwd">→</button><button class="btn" id="reload">⟳</button><input id="url" placeholder="Search or enter address (aero:// pages work offline)"><button class="btn" id="go">Go</button><button class="btn" id="star">☆</button><button class="btn" id="read">Reader</button><button class="btn" id="ext">Open ↗</button></div>
+<div id="note"></div>
+<div id="view"><div id="ntp"></div><div id="reader"></div></div>
+
+<script src="../../js/app-base.js"></script>
+<script>
+
+const $=id=>document.getElementById(id), KEY="aeroWebV1";
+let st={tabs:[],cur:0,marks:[{t:"Wikipedia",u:"https://en.wikipedia.org/wiki/Special:Random",i:"📚"},{t:"Open-Meteo",u:"https://open-meteo.com",i:"⛅"},{t:"Aero Apps",u:"aero://apps",i:"🪟"}]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.tabs)st=s}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const tab=()=>st.tabs[st.cur];
+function norm(v){v=v.trim();if(!v)return"aero://newtab";if(/^aero:\/\//.test(v))return v;if(/^https?:\/\//i.test(v))return v;if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(v))return"https://"+v;return"https://duckduckgo.com/?q="+encodeURIComponent(v)}
+function newTab(u="aero://newtab"){st.tabs.push({u,h:[u],i:0,f:null});st.cur=st.tabs.length-1;render();load()}
+function closeTab(i){st.tabs.splice(i,1);if(!st.tabs.length)newTab();else{st.cur=Math.min(st.cur,st.tabs.length-1);render();load()}}
+function render(){$("tabs").innerHTML="";st.tabs.forEach((t,i)=>{const d=document.createElement("div");d.className="tab"+(i===st.cur?" on":"");d.innerHTML="<span></span><b>×</b>";d.firstChild.textContent=t.u.startsWith("aero://")?"Aero "+t.u.slice(7):t.u.replace(/^https?:\/\//,"");d.onclick=e=>{if(e.target.tagName==="B")closeTab(i);else{st.cur=i;render();load()}};$("tabs").appendChild(d)});const p=document.createElement("div");p.className="tab";p.textContent="＋";p.onclick=()=>newTab();$("tabs").appendChild(p);$("url").value=tab()&&tab().u.startsWith("aero://newtab")?"":(tab()?tab().u:"");$("star").textContent=tab()&&st.marks.some(m=>m.u===tab().u)?"★":"☆";save()}
+function ntp(){const n=$("ntp");n.style.display="block";n.innerHTML="<h1>Aero Browser</h1><div class=\"dim\" style=\"color:#25618a\">Tabs, bookmarks, reader mode. Many sites forbid embedding; use Open ↗ for those.</div><div class=\"sites\"></div>";const s=n.querySelector(".sites");st.marks.forEach(m=>{const d=document.createElement("div");d.className="site";d.innerHTML="<i>"+(m.i||"🔖")+"</i>";d.append(m.t);d.onclick=()=>go(m.u);s.appendChild(d)})}
+function appsPage(){const l=(parent.aeroApps&&parent.aeroApps.list?parent.aeroApps.list():[]);const n=$("ntp");n.style.display="block";n.innerHTML="<h1>Aero apps</h1><div class=\"sites\"></div>";const s=n.querySelector(".sites");l.forEach(a=>{const d=document.createElement("div");d.className="site";d.innerHTML="<i>"+(a.icon||"▣")+"</i>";d.append(a.title);d.onclick=()=>parent.openApplication&&parent.openApplication(a.id);s.appendChild(d)})}
+function load(){const t=tab();if(!t)return;$("reader").style.display="none";$("note").style.display="none";document.querySelectorAll("#view iframe").forEach(f=>f.remove());$("ntp").style.display="none";
+ if(t.u==="aero://newtab")ntp();else if(t.u==="aero://apps")appsPage();else{const f=document.createElement("iframe");f.sandbox="allow-scripts allow-same-origin allow-forms allow-popups";f.referrerPolicy="no-referrer";f.src=t.u;f.onerror=()=>{};$("view").appendChild(f);setTimeout(()=>{$("note").textContent="If the page is blank, the site blocks embedding. Try Reader or Open ↗.";$("note").style.display="block"},2500)}render()}
+function go(v){const t=tab();const u=norm(v);t.h=t.h.slice(0,t.i+1);t.h.push(u);t.i=t.h.length-1;t.u=u;load()}
+$("go").onclick=()=>go($("url").value);$("url").onkeydown=e=>{if(e.key==="Enter")go($("url").value)};
+$("back").onclick=()=>{const t=tab();if(t.i>0){t.i--;t.u=t.h[t.i];load()}};$("fwd").onclick=()=>{const t=tab();if(t.i<t.h.length-1){t.i++;t.u=t.h[t.i];load()}};$("reload").onclick=load;
+$("star").onclick=()=>{const t=tab(),i=st.marks.findIndex(m=>m.u===t.u);if(i>=0)st.marks.splice(i,1);else if(!t.u.startsWith("aero://newtab"))st.marks.push({t:t.u.replace(/^https?:\/\//,"").slice(0,22),u:t.u,i:"🔖"});render()};
+$("ext").onclick=()=>{const t=tab();if(t&&/^https?:/.test(t.u))window.open(t.u,"_blank","noopener")};
+async function reader(url){try{const r=await fetch(url,{mode:"cors"});const h=await r.text();const d=new DOMParser().parseFromString(h,"text/html");d.querySelectorAll("script,style,nav,footer,aside,form,iframe").forEach(x=>x.remove());const ps=[...d.querySelectorAll("article p, main p, p")].map(p=>p.textContent.trim()).filter(x=>x.length>40);const title=(d.querySelector("h1")||d.querySelector("title")||{}).textContent||url;return{title,ps}}catch(e){return null}}
+$("read").onclick=async()=>{const t=tab();if(!/^https?:/.test(t.u)){$("note").textContent="Reader works on web pages.";$("note").style.display="block";return}
+ const R=$("reader");R.style.display="block";R.textContent="Loading…";const res=await reader(t.u);if(!res||!res.ps.length){R.innerHTML="<h1>Can't read this page</h1><p>The site doesn't allow other pages to read it (CORS). Use Open ↗ instead.</p>";return}R.innerHTML="";const h=document.createElement("h1");h.textContent=res.title.trim();R.appendChild(h);res.ps.forEach(p=>{const e=document.createElement("p");e.textContent=p;R.appendChild(e)})};
+window.__web={newTab,go,get:()=>({tabs:st.tabs.length,cur:st.cur,url:tab()&&tab().u,marks:st.marks.length}),closeTab,reader};
+if(!st.tabs.length)newTab();else{render();load()}
+
+</script>
+</body></html>
