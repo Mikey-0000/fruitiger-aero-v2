@@ -326,9 +326,36 @@ function renderLibrary() {
 
         item.append(
             cover,
-            information,
-            action
+            information
         );
+
+        if (song.imported) {
+
+            const edit = document.createElement("button");
+
+            edit.className = "song-action";
+
+            edit.textContent = "✎";
+
+            edit.title = "Edit title and artist, and look for the cover again";
+
+            edit.addEventListener("click", event => { event.stopPropagation(); editImported(song); });
+
+            const del = document.createElement("button");
+
+            del.className = "song-action";
+
+            del.textContent = "🗑";
+
+            del.title = "Remove from this library";
+
+            del.addEventListener("click", event => { event.stopPropagation(); removeImported(song); });
+
+            item.append(edit, del);
+
+        }
+
+        item.append(action);
 
         songList.appendChild(item);
 
@@ -905,38 +932,334 @@ document.getElementById("import-button")
 
     });
 
-musicImport.addEventListener("change", () => {
+// Imported tracks are kept in this browser's own storage (IndexedDB), so they
+// survive refreshes and are never uploaded anywhere.
+
+const LIB_DB = "aeroMusicLibV1";
+
+function libOpen() {
+
+    return new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(LIB_DB, 1);
+
+        request.onupgradeneeded = () =>
+            request.result.createObjectStore("tracks", { keyPath: "id" });
+
+        request.onsuccess = () => resolve(request.result);
+
+        request.onerror = () => reject(request.error);
+
+    });
+
+}
+
+async function libDo(mode, run) {
+
+    const db = await libOpen();
+
+    return new Promise((resolve, reject) => {
+
+        const tx = db.transaction("tracks", mode);
+
+        const request = run(tx.objectStore("tracks"));
+
+        tx.oncomplete = () => resolve(request ? request.result : undefined);
+
+        tx.onerror = () => reject(tx.error);
+
+    });
+
+}
+
+const libPut = record => libDo("readwrite", store => store.put(record));
+const libDelete = id => libDo("readwrite", store => store.delete(id));
+const libAll = () => libDo("readonly", store => store.getAll());
+
+// Tidy a YouTube-style file name into a title and an artist
+
+function tidyName(fileName) {
+
+    let name = fileName.replace(/^[0-9a-f]{8}-/i, "").replace(/\.[^.]+$/, "").replace(/_+/g, " ").replace(/\s+/g, " ").trim();
+
+    let artist = "";
+
+    const parts = name.split(/\s+[-–]\s+/);
+
+    if (parts.length >= 2) {
+
+        artist = parts.shift().trim();
+
+        name = parts.join(" - ").trim();
+
+    }
+
+    const fix = text => {
+
+        if (text !== text.toUpperCase() && text !== text.toLowerCase()) return text;
+
+        return text.toLowerCase().replace(/(^|\s)([a-z])/g, (m, space, ch) => space + ch.toUpperCase());
+
+    };
+
+    return { title: fix(name), artist: artist ? fix(artist) : "" };
+
+}
+
+// A cover made on the spot (no network): soft glass gradient with the title's initials
+
+function makeCover(title) {
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = canvas.height = 300;
+
+    const g = canvas.getContext("2d");
+
+    let hash = 0;
+
+    for (const ch of title) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+
+    const hue = hash % 360;
+
+    const bg = g.createLinearGradient(0, 0, 300, 300);
+
+    bg.addColorStop(0, `hsl(${hue} 80% 72%)`);
+
+    bg.addColorStop(1, `hsl(${(hue + 50) % 360} 75% 45%)`);
+
+    g.fillStyle = bg;
+
+    g.fillRect(0, 0, 300, 300);
+
+    const gloss = g.createRadialGradient(90, 40, 10, 150, 150, 260);
+
+    gloss.addColorStop(0, "rgba(255,255,255,.75)");
+
+    gloss.addColorStop(.5, "rgba(255,255,255,.08)");
+
+    gloss.addColorStop(1, "rgba(255,255,255,0)");
+
+    g.fillStyle = gloss;
+
+    g.fillRect(0, 0, 300, 300);
+
+    g.fillStyle = "rgba(255,255,255,.92)";
+
+    g.font = "300 110px 'Segoe UI', sans-serif";
+
+    g.textAlign = "center";
+
+    g.textBaseline = "middle";
+
+    g.shadowColor = "rgba(0,40,90,.4)";
+
+    g.shadowBlur = 12;
+
+    g.fillText((title.match(/[A-Za-z0-9぀-ヿ一-鿿]/g) || ["♪"]).slice(0, 2).join("").toUpperCase(), 150, 156);
+
+    return canvas.toDataURL("image/jpeg", .85);
+
+}
+
+// Look the cover up online (Apple's public search, on this device only; nothing is saved to the site).
+// The picture is shown from the internet; if it can't be reached the generated cover is used instead.
+
+async function findCover(title, artist) {
+
+    try {
+
+        const term = encodeURIComponent(`${artist && artist !== "Imported Music" ? artist + " " : ""}${title}`);
+
+        const response = await fetch(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=6`);
+
+        if (!response.ok) return "";
+
+        const data = await response.json();
+
+        const want = title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+        const best = (data.results || []).find(r => (r.trackName || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() === want)
+            || (data.results || [])[0];
+
+        return best?.artworkUrl100 ? best.artworkUrl100.replace("100x100bb", "600x600bb") : "";
+
+    } catch {
+
+        return "";
+
+    }
+
+}
+
+function songFromRecord(record) {
+
+    return {
+
+        id: record.id,
+
+        title: record.title,
+
+        artist: record.artist || "Imported Music",
+
+        file: URL.createObjectURL(record.blob),
+
+        cover: record.cover || makeCover(record.title),
+
+        imported: true
+
+    };
+
+}
+
+async function addImportedFiles(files) {
+
+    let added = 0;
+
+    for (const file of files) {
+
+        if (!/^(audio|video)\//.test(file.type) && !/\.(m4a|mp3|mp4|wav|ogg|flac|aac|opus|webm)$/i.test(file.name)) continue;
+
+        const { title, artist } = tidyName(file.name);
+
+        const record = {
+
+            id: "import-" + crypto.randomUUID(),
+
+            name: file.name,
+
+            blob: file,
+
+            title,
+
+            artist,
+
+            cover: makeCover(title),
+
+            added: Date.now()
+
+        };
+
+        try { await libPut(record); } catch { /* storage full or unavailable: it still plays this session */ }
+
+        const song = songFromRecord(record);
+
+        songs.push(song);
+
+        added++;
+
+        // upgrade the cover from the internet in the background
+
+        findCover(title, artist).then(async url => {
+
+            if (!url) return;
+
+            record.cover = url;
+
+            song.cover = url;
+
+            try { await libPut(record); } catch { /* ignore */ }
+
+            renderLibrary();
+
+        });
+
+    }
+
+    return added;
+
+}
+
+musicImport.addEventListener("change", async () => {
 
     const importedFiles = Array.from(
         musicImport.files
     );
 
-    importedFiles.forEach(file => {
-
-        songs.push({
-
-            id: "import-" + crypto.randomUUID(),
-
-            title: file.name.replace(/\.[^.]+$/, ""),
-
-            artist: "Imported Music",
-
-            file: URL.createObjectURL(file),
-
-            cover: fallbackCover
-
-        });
-
-    });
+    const added = await addImportedFiles(importedFiles);
 
     musicImport.value = "";
 
     showLibrary("all");
 
     playbackStatus.textContent =
-        `${importedFiles.length} songs imported.`;
+        `${added} song${added === 1 ? "" : "s"} imported and saved on this device.`;
 
 });
+
+async function updateRecord(id, patch) {
+
+    try {
+
+        const records = await libAll();
+
+        const record = records.find(r => r.id === id);
+
+        if (record) await libPut(Object.assign(record, patch));
+
+    } catch { /* ignore */ }
+
+}
+
+async function editImported(song) {
+
+    const title = prompt("Title", song.title);
+
+    if (title === null) return;
+
+    const artist = prompt("Artist", song.artist === "Imported Music" ? "" : song.artist);
+
+    if (artist === null) return;
+
+    song.title = title.trim() || song.title;
+
+    song.artist = artist.trim() || "Imported Music";
+
+    await updateRecord(song.id, { title: song.title, artist: artist.trim() });
+
+    renderLibrary();
+
+    const url = await findCover(song.title, artist.trim());
+
+    if (url) {
+
+        song.cover = url;
+
+        await updateRecord(song.id, { cover: url });
+
+        renderLibrary();
+
+    }
+
+}
+
+async function removeImported(song) {
+
+    if (!confirm(`Remove "${song.title}" from your library? The original file on your computer is not touched.`)) return;
+
+    try { await libDelete(song.id); } catch { /* ignore */ }
+
+    const at = songs.findIndex(s => s.id === song.id);
+
+    if (at >= 0) songs.splice(at, 1);
+
+    renderLibrary();
+
+}
+
+// Load saved tracks at start-up
+
+libAll().then(records => {
+
+    records.sort((x, y) => x.added - y.added).forEach(record => songs.push(songFromRecord(record)));
+
+    playbackQueue = songs.map(song => song.id);
+
+    renderLibrary();
+
+}).catch(() => { /* no storage: imports only last for this session */ });
+
+window.__musicLib = { songs: () => songs, tidyName, addImportedFiles, makeCover, findCover };
 
 // ========================================
 // AUDIO VISUALISER

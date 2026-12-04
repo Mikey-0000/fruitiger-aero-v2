@@ -267,3 +267,9 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 
 - The MIKEY-0000 signature is now a drawn jellyfish: a clear, white Frutiger-glass bell that pulses, nine tentacles and four oral arms that wave (SVG animation, no scripts per frame), twinkling specks, and the name in aqua with a white halo.
 - It bobs gently and darts sideways when your pointer brushes past; hover speeds up the swim and shows "View the source on GitHub". Hidden on phones; calms down under the frame governor and reduced motion.
+
+## v3.9 - Your own music in Aero Music
+
+- **Import Music** now keeps what you import in your browser's own storage (IndexedDB), so tracks and videos survive refreshes. Nothing is uploaded anywhere and nothing is added to the site's files.
+- File names like `Mariya_Takeuchi_-_Plastic_Love.m4a` become a tidy title and artist. Rows have a pencil (edit title and artist, look for the cover again) and a bin (remove from the library; your original file is untouched).
+- Covers: a glossy generated cover appears straight away, then the app looks up the real cover online on your device (Apple's public search) and swaps it in. If you are offline the generated cover stays.

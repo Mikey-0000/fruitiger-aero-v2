@@ -508,6 +508,9 @@ def main():
         check("effects lab panel", page.evaluate("aeroFx.open(), document.querySelectorAll('#fxlab .fx-row').length") == 8)
         page.evaluate("document.getElementById('fxlab').hidden=true")
         check("signature jellyfish drawn", page.evaluate("!!document.querySelector('#developer-tag svg.bn-jelly') && !!document.querySelector('#developer-tag .bn-tip')"))
+        page.evaluate("aeroApps.open('media-player')")
+        page.wait_for_timeout(1500)
+        check("music import tidies names", page.evaluate("(()=>{const m=document.getElementById('media-player-browser').contentWindow.__musicLib;if(!m)return false;const t=m.tidyName('Mariya_Takeuchi_-_Plastic_Love.m4a');return t.title==='Plastic Love'&&t.artist==='Mariya Takeuchi'&&m.makeCover('Test').startsWith('data:image')})()"))
         # v3.4 Lumen
         check("lumen on", page.evaluate("document.documentElement.dataset.lumen") == "on")
         check("wallpaper accent sampled", page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--lm-accent').trim().startsWith('hsl')"))
