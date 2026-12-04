@@ -307,3 +307,5 @@ GitHub Pages keeps working in parallel.
 ### v4.6.1: install fix
 
 The Install AERO OS dialog now ends with a real **Install app** button. Browsers only show their install prompt straight from a click, and the old flow asked after the offline save had finished, so it was silently ignored. If the browser offers no prompt (Safari, Firefox, or already installed) the dialog says how to add it from the browser menu or Share sheet.
+
+The install dialog now closes itself: right after you press Install app, after a few seconds when the browser has no install prompt, and on Done, Esc, Enter or a click outside it.

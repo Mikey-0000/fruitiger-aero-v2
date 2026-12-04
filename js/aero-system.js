@@ -838,11 +838,15 @@
         const msg = veil.querySelector(".inst-msg");
         const ok = veil.querySelector(".ad-ok");
 
-        ok.addEventListener("click", () => veil.remove());
+        const close = () => { veil.style.transition = "opacity .25s"; veil.style.opacity = "0"; setTimeout(() => veil.remove(), 260); document.removeEventListener("keydown", esc, true); window.removeEventListener("appinstalled", close); };
+        const esc = e => { if (e.key === "Escape" || e.key === "Enter") close(); };
+        ok.addEventListener("click", close);
+        document.addEventListener("keydown", esc, true); window.addEventListener("appinstalled", close);
+        veil.addEventListener("pointerdown", e => { if (e.target === veil && !ok.disabled) close(); });
 
         let cache = null;
 
-        try { cache = "caches" in window ? await caches.open("aero-v4.6.1") : null; } catch { cache = null; }
+        try { cache = "caches" in window ? await caches.open("aero-v4.6.2") : null; } catch { cache = null; }
 
         let done = 0;
 
@@ -877,7 +881,7 @@
             go.addEventListener("click", async () => {
                 const ev = installEvent || window.aeroInstallEvent; if (!ev) { msg.textContent = "The browser has no install prompt right now." + hint; go.remove(); return; }
                 try { ev.prompt(); const r = await ev.userChoice; msg.textContent = r && r.outcome === "accepted" ? "Installing AERO OS..." : "Install cancelled. You can try again from the Start menu."; } catch { msg.textContent = "The browser would not show its install prompt." + hint; }
-                installEvent = null; window.aeroInstallEvent = null; go.remove();
+                installEvent = null; window.aeroInstallEvent = null; go.remove(); setTimeout(close, 1400);
             });
             veil.querySelector(".ad-buttons").prepend(go);
             extra = " Press Install app to add it to your device.";
@@ -893,6 +897,8 @@
         ok.disabled = false;
 
         ok.focus();
+
+        if (!installEvent || standalone()) setTimeout(close, standalone() ? 1500 : 4500);
 
     }
 
