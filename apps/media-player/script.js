@@ -996,7 +996,7 @@ function tidyName(fileName) {
 
     const fix = text => {
 
-        if (text !== text.toUpperCase() && text !== text.toLowerCase()) return text;
+        if (text !== text.toLowerCase()) return text;
 
         return text.toLowerCase().replace(/(^|\s)([a-z])/g, (m, space, ch) => space + ch.toUpperCase());
 
