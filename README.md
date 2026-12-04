@@ -256,3 +256,9 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 
 - A cinematic boot sequence: ribbons of light swirl in and converge into a glowing orb, a flare and shockwave burst out, and the AERO wordmark resolves with a light sweep, with a synthesised rising chord (no audio files).
 - Plays on every cold boot. Click, Enter, Space or Esc skips it. `intro` in the Run box replays it, `intro off` / `intro on` toggles it. Skipped for reduced-motion and for automated tests.
+
+## v3.7 - Effects Lab and consistency
+
+- **Effects Lab** (`effects` in the Run box, or F8): live frame rate, Low / Medium / High, and a switch for each heavy layer (ambient canvases, bokeh, sky, nature, taskbar fog, gadgets, glass blur, Lumen).
+- **Find what's slow** times each layer on your own computer and ranks them by milliseconds saved; one click turns off the top three. `fps` shows a frame counter on the desktop.
+- Newer apps that were dark navy (Recorder, Viewer, Beat Maker, Pixel Studio, Draw, Planner, Notes+, Chat and others) now use the same light Aero blue as the rest. `dark apps` / `light apps` toggles it.

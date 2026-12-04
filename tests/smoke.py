@@ -498,6 +498,12 @@ def main():
 
         check("interactive welcome built", page.evaluate("typeof aeroWelcome.run==='function' && document.querySelectorAll('.wl-tile').length>=3 && !!document.querySelector('.wl-canvas')"))
         check("startup film available (skipped under automation)", page.evaluate("typeof aeroIntro.play==='function' && !document.getElementById('aero-intro')"))
+        page.evaluate("aeroFx.level('low')")
+        check("effects low switches layers off", "blur" in page.evaluate("document.documentElement.dataset.fxoff"))
+        page.evaluate("aeroFx.level('high')")
+        check("effects high restores", page.evaluate("document.documentElement.dataset.fxoff") == "")
+        check("effects lab panel", page.evaluate("aeroFx.open(), document.querySelectorAll('#fxlab .fx-row').length") == 8)
+        page.evaluate("document.getElementById('fxlab').hidden=true")
         # v3.4 Lumen
         check("lumen on", page.evaluate("document.documentElement.dataset.lumen") == "on")
         check("wallpaper accent sampled", page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--lm-accent').trim().startsWith('hsl')"))

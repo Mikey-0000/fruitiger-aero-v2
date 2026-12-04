@@ -11,6 +11,7 @@
         document.documentElement.dataset.a11y = flags.join(" ");
         document.documentElement.dataset.uifont = s.uiFont || "segoe";
         document.documentElement.dataset.density = s.uiDensity || "cozy";
+        document.documentElement.dataset.lightapps = s.lightApps === false ? "off" : "on";
     }
     addEventListener("storage", e => { if (e.key === KEY) apply(); });
     apply();
@@ -32,6 +33,9 @@
     m.rel = "stylesheet"; m.media = "(max-width: 700px)";
     m.href = me.replace(/js\/app-base\.js(\?.*)?$/, "css/app-mobile.css");
     document.head.appendChild(m);
+    const lt = document.createElement("link");
+    lt.rel = "stylesheet"; lt.href = me.replace(/js\/app-base\.js(\?.*)?$/, "css/app-light.css");
+    document.head.appendChild(lt);
 })();
 
 // Language packs: load the shared translator next to this file
