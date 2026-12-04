@@ -66,7 +66,7 @@
             body.innerHTML = songs.length ? `<ul class="pm pm-songs">${songs.map((x, i) => `<li data-i="${i}" class="${i === sel.music ? "on" : ""}${x.id === T.id ? " cur" : ""}"><img alt="" src="${esc(x.cover)}"><span><b>${esc(x.title)}</b><small>${esc(x.artist)}</small></span></li>`).join("")}</ul>` : '<div class="pn-a" style="margin-top:40px">Loading your music…</div>';
             stopViz();
         } else if (s === "viz") {
-            body.innerHTML = `<canvas id="pv" width="280" height="250"></canvas><div class="pn-t pv-t">${esc(T.title || "Nothing playing")}</div><div class="pn-a">${esc(T.artist)}</div>`; startViz();
+            body.innerHTML = `<canvas id="pv" width="340" height="320"></canvas><div class="pn-t pv-t">${esc(T.title || "Nothing playing")}</div><div class="pn-a">${esc(T.artist)}</div>`; startViz();
         } else if (s === "sleep") { body.innerHTML = ""; stopViz(); }
         else if (s === "lock") { body.innerHTML = `<div class="pl-clock" id="pu-lockclock">${clock()}</div><div class="pl-date">${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</div><div class="pl-hint">Press the centre to unlock</div>`; stopViz(); }
         const cur = $(".pm .on", body); if (cur) cur.scrollIntoView({ block: "nearest" });

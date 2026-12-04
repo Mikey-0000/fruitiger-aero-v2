@@ -276,7 +276,7 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 
 ## v4.0: AERO pod
 
-Type `pod` (or `ipod on`) in the Run box, or open `pod.html`, to run the whole OS inside a glossy Frutiger Aero music player. The screen is a real 300 x 400 window, so the phone layout applies exactly. Click wheel: MENU goes back (closes the launcher or minimises the window), the centre button opens or closes the app launcher, dragging round the ring scrolls, and the left, right and bottom marks send previous, next and play/pause to an open Aero Media Player. The pod is never the default: `pod` opens it for that visit, and the Desktop button under it (or `pod off`) returns to the normal desktop.
+Type `pod` (or `ipod on`) in the Run box, or open `pod.html`, to run the whole OS inside a glossy Frutiger Aero music player. The screen is a real 360 x 480 window, so the phone layout applies exactly. Click wheel: MENU goes back (closes the launcher or minimises the window), the centre button opens or closes the app launcher, dragging round the ring scrolls, and the left, right and bottom marks send previous, next and play/pause to an open Aero Media Player. The pod is never the default: `pod` opens it for that visit, and the Desktop button under it (or `pod off`) returns to the normal desktop.
 
 ### v4.1: the pod grows up
 

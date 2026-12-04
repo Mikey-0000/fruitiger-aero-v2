@@ -12,10 +12,10 @@
     let S = 1;
     function fit() {
         const cap = coarse ? 1.7 : 1, reserve = innerWidth < 520 && coarse ? 54 : 64;
-        S = Math.max(.3, Math.min(cap, (innerHeight - reserve - 14) / 680, (innerWidth - 16) / 380));
+        S = Math.max(.3, Math.min(cap, (innerHeight - reserve - 14) / 782, (innerWidth - 16) / 420));
         shell.style.transform = `translate(-50%,-50%) scale(${S.toFixed(3)})`;
         shell.style.top = `calc(50% - ${reserve / 2 - 4}px)`;
-        document.getElementById("pod-floor").style.bottom = `${Math.max(2, (innerHeight - 680 * S) / 2 - 20 + 8)}px`;
+        document.getElementById("pod-floor").style.bottom = `${Math.max(2, (innerHeight - 782 * S) / 2 - 20 + 8)}px`;
     }
     shell.style.cssText += ";position:fixed;left:50%;margin:0;transform-origin:50% 50%";
     fit(); addEventListener("resize", fit);
@@ -58,7 +58,7 @@
         } catch { /* ignore */ }
     }
     const glow = $("pod-glow");
-    function glowAt(deg) { const r = 66, a = deg * Math.PI / 180; glow.style.left = `${85 + r * Math.cos(a)}px`; glow.style.top = `${85 + r * Math.sin(a)}px`; glow.classList.add("on"); }
+    function glowAt(deg) { const r = 76, a = deg * Math.PI / 180; glow.style.left = `${95 + r * Math.cos(a)}px`; glow.style.top = `${95 + r * Math.sin(a)}px`; glow.classList.add("on"); }
     wheel.querySelector(".c").addEventListener("click", () => { tick(true); send("home"); });
     $("pod-pwr").addEventListener("click", () => { tick(true); send("power"); });
     let g = null;

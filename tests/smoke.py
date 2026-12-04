@@ -544,7 +544,7 @@ def main():
             pf = next((f for f in pp.frames if "inpod=1" in f.url), None)
             if pf and pf.evaluate("!!window.aeroPod && !!window.aeroPhone"): break
             pp.wait_for_timeout(500)
-        check("pod: OS loads in the pod screen with phone layout", bool(pf) and pf.evaluate("document.documentElement.dataset.phone==='on' && innerWidth===300 && innerHeight===400"))
+        check("pod: OS loads in the pod screen with phone layout", bool(pf) and pf.evaluate("document.documentElement.dataset.phone==='on' && innerWidth===360 && innerHeight===480"))
         if pf:
             pf.evaluate("window.aeroPhone.launcher()")
             pp.wait_for_timeout(300)
