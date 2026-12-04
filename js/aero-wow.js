@@ -11,7 +11,7 @@
     const FRAG = `precision highp float;
 uniform vec2 R; uniform float T; uniform vec2 M; uniform float SUN; uniform float CLOUD; uniform int SCENE;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); i = mod(i, 289.); vec2 j = mod(i + 1., 289.); return mix(mix(h21(i), h21(vec2(j.x, i.y)), f.x), mix(h21(vec2(i.x, j.y)), h21(j), f.x), f.y); }
 float fbm(vec2 p){ float a = .5, s = 0.; for(int i=0;i<4;i++){ s += a*vn(p); p *= 2.03; a *= .5; } return s; }
 vec3 skyCol(vec3 rd, vec3 sd){
   float k = clamp(rd.y, 0., 1.), day = smoothstep(-.15, .35, SUN), glow = pow(max(dot(rd, sd), 0.), 8.);
@@ -33,15 +33,15 @@ vec3 ocean(vec2 uv){
   vec3 rd = normalize(vec3(uv.x, uv.y + pit - .12, -1.35));
   float cy = cos(yaw), sy = sin(yaw); rd = vec3(rd.x*cy - rd.z*sy, rd.y, rd.x*sy + rd.z*cy);
   if (rd.y >= 0.) return skyCol(rd, sd);
-  float t = 2.2 / -rd.y; vec2 p = rd.xz * t + vec2(0., T * .9);
+  float t = min(2.2 / -rd.y, 70.); float lod = exp(-t * .05); vec2 p = rd.xz * t + vec2(0., T * .9);
   float h = sin(p.x*.9 + T*.7)*.5 + sin(p.y*.7 + T*.9)*.4 + sin((p.x+p.y)*1.7 + T*1.3)*.2 + vn(p*1.3 + T*.2)*.4;
   vec2 d = vec2(cos(p.x*.9 + T*.7)*.45 + cos((p.x+p.y)*1.7+T*1.3)*.34, cos(p.y*.7 + T*.9)*.28 + cos((p.x+p.y)*1.7+T*1.3)*.34);
-  vec3 n = normalize(vec3(-d.x, 4.5, -d.y) * vec3(.22,1.,.22) + vec3(0., 1., 0.)); n = normalize(vec3(-d.x*.22, 1., -d.y*.22));
+  d *= lod; h *= .35 + .65 * lod; vec3 n = normalize(vec3(-d.x*.22, 1., -d.y*.22));
   vec3 rf = reflect(rd, n); rf.y = abs(rf.y);
   float fres = pow(1. - max(dot(-rd, n), 0.), 4.) * .85 + .1;
   vec3 deep = mix(vec3(.01,.04,.09), vec3(.02,.28,.42), smoothstep(-.2, .5, SUN)) + vec3(0., .12, .12) * h * .15;
   vec3 c = mix(deep, skyCol(rf, sd), fres);
-  c += vec3(1., .9, .75) * pow(max(dot(rf, sd), 0.), 220.) * 3. * smoothstep(-.1, .2, SUN);
+  c += vec3(1., .9, .75) * pow(max(dot(rf, sd), 0.), 120.) * 1.6 * smoothstep(-.1, .2, SUN);
   c += vec3(1.) * smoothstep(.62, .95, h) * .14;
   float fog = 1. - exp(-t * .05); c = mix(c, skyCol(vec3(rd.x, .01, rd.z), sd), fog * .85);
   return c;
@@ -107,7 +107,7 @@ void main(){
         if (cv || failed) return !failed;
         const stage = document.getElementById("wallpaper-layer")?.parentElement; if (!stage) return false;
         cv = document.createElement("canvas"); cv.id = "wall3d-canvas"; cv.setAttribute("aria-hidden", "true"); stage.appendChild(cv);
-        gl = cv.getContext("webgl", { antialias: false, powerPreference: "low-power" }) || cv.getContext("experimental-webgl");
+        gl = cv.getContext("webgl", { antialias: false }) || cv.getContext("experimental-webgl");
         if (!gl) { failed = true; cv.remove(); cv = null; return false; }
         const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; } return s; };
         const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG); if (!vs || !fs) { failed = true; cv.remove(); cv = null; return false; }
@@ -115,13 +115,15 @@ void main(){
         const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
         const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
         ["R", "T", "M", "SUN", "CLOUD", "SCENE"].forEach(n => u[n] = gl.getUniformLocation(prog, n));
+        cv.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; });
+        cv.addEventListener("webglcontextrestored", () => { try { const m = mode; cv.remove(); cv = null; gl = null; prog = null; u = {}; setMode(m); } catch { /* ignore */ } });
         addEventListener("pointermove", e => { tx = e.clientX / innerWidth * 2 - 1; ty = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
         return true;
     }
-    function size() { if (!cv) return; const s = .55; const w = Math.max(320, Math.round(innerWidth * s)), h = Math.max(200, Math.round(innerHeight * s)); if (cv.width !== w) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } }
+    function size() { if (!cv) return; const s = .8; const w = Math.max(320, Math.round(innerWidth * s)), h = Math.max(200, Math.round(innerHeight * s)); if (cv.width !== w) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } }
     let lastDraw = 0;
     function draw(now) {
-        raf = requestAnimationFrame(draw); if (document.hidden || root.classList.contains("has-maximised")) return; if (now - lastDraw < 33) return; lastDraw = now;
+        raf = requestAnimationFrame(draw); if (document.hidden || root.classList.contains("has-maximised")) return; if (now - lastDraw < 14) return; lastDraw = now;
         size(); mx += (tx - mx) * .06; my += (ty - my) * .06;
         const w = root.dataset.weather, cloud = w === "storm" ? 1 : w === "rain" ? .85 : w === "cloudy" ? .6 : w === "fog" ? .7 : w === "snow" ? .7 : .12;
         const sun = SUNMAP[root.dataset.tod] ?? .5;

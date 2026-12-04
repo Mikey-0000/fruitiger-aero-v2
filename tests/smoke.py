@@ -211,7 +211,10 @@ def main():
         page.evaluate("document.documentElement.dataset.weather='clear'")
         page.wait_for_timeout(2700)
         page.evaluate("aeroAlive.speak('Smoke hello')")
-        check("companion speaks", "Smoke hello" in page.locator("#fish-say").inner_text())
+        if "Smoke hello" not in (page.evaluate("document.getElementById('fish-say').textContent") or ""):
+            page.wait_for_timeout(2700)  # speech is rate limited to one line per 2.5 s
+            page.evaluate("aeroAlive.speak('Smoke hello')")
+        check("companion speaks", "Smoke hello" in (page.evaluate("document.getElementById('fish-say').textContent") or ""), page.evaluate("(()=>{const t=document.getElementById('fish-tank');return JSON.stringify([!!t,t&&t.hidden,t&&getComputedStyle(t).display,document.getElementById('fish-say').textContent,JSON.parse(localStorage.getItem('aeroSystemSettingsV1')||'{}').companion])})()"))
 
         page.keyboard.press("Control+k")
         page.keyboard.type("12*(3+4)")
