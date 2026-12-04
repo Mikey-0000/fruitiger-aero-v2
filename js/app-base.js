@@ -147,9 +147,3 @@
     document.addEventListener("copy", grab, true); document.addEventListener("cut", grab, true);
 })();
 
-
-// v4.4: the green orb cursor inside every app page
-(() => {
-    const me = document.currentScript && document.currentScript.src; if (!me) return;
-    const sc = document.createElement("script"); sc.src = me.replace(/app-base\.js(\?.*)?$/, "aero-cursor.js"); sc.defer = true; document.head.appendChild(sc);
-})();

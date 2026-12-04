@@ -286,6 +286,3 @@ The pod now boots to a Now Playing screen (big cover, title, artist, progress). 
 
 The pod and the desktop share content (files, notes, music, apps, theme, wallpaper) but each keeps its own layout: icon positions, window layout, tiling, pinned and recent apps, gadgets, workspaces, and the phone/startup settings. Inside the pod these are stored under `<key>:pod` (see `js/pod-store.js`); the first time the pod reads one it starts from a copy of the desktop's, then the two drift apart independently.
 
-### v4.4: green orb cursor
-
-The mouse pointer is now a glossy round green orb that sits exactly on the pointer, swells a little over buttons and links and squeezes slightly on press. Text fields keep the normal I-beam, touch screens keep their own behaviour, and it runs inside every app page too. Run words: `cursor orb` and `cursor orb off`. It is the new default; the older packs (`cursor glass`, `cursor aqua`, `cursor retro`) still work and switch the orb off. Also: the AERO pod no longer starts the aquarium screensaver, and Code Lab, Aero Studio, Beat Maker, Focus Timer and Aero Chat were re-laid-out for phone and pod widths.
