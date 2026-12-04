@@ -263,7 +263,7 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 - **Find what's slow** times each layer on your own computer and ranks them by milliseconds saved; one click turns off the top three. `fps` shows a frame counter on the desktop.
 - Newer apps that were dark navy (Recorder, Viewer, Beat Maker, Pixel Studio, Draw, Planner, Notes+, Chat and others) now use the same light Aero blue as the rest. `dark apps` / `light apps` toggles it.
 
-## v3.8 - Signature banner
+## v3.8 - Signature jellyfish
 
-- The hanging MIKEY-0000 banner is now a deep aqua glass ribbon with a readable gradient monogram, a stitched border, a pulsing "online" dot, a sheen that sweeps across every few seconds and a "View the source on GitHub" tooltip.
-- It sways gently and swings on a spring when your pointer brushes past it. Hidden on phones; quiet under the frame governor and reduced motion.
+- The MIKEY-0000 signature is now a drawn jellyfish: a glassy bell that pulses, nine tentacles and four oral arms that wave (SVG animation, no scripts per frame), twinkling bioluminescent specks, and the name and monogram glowing on it.
+- It bobs gently and darts sideways when your pointer brushes past; hover speeds up the swim and shows "View the source on GitHub". Hidden on phones; calms down under the frame governor and reduced motion.

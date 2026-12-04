@@ -507,7 +507,7 @@ def main():
         check("effects high restores", page.evaluate("document.documentElement.dataset.fxoff") == "")
         check("effects lab panel", page.evaluate("aeroFx.open(), document.querySelectorAll('#fxlab .fx-row').length") == 8)
         page.evaluate("document.getElementById('fxlab').hidden=true")
-        check("signature banner upgraded", page.evaluate("!!document.querySelector('#developer-tag .bn-body') && !!document.querySelector('#developer-tag .bn-tip')"))
+        check("signature jellyfish drawn", page.evaluate("!!document.querySelector('#developer-tag svg.bn-jelly') && !!document.querySelector('#developer-tag .bn-tip')"))
         # v3.4 Lumen
         check("lumen on", page.evaluate("document.documentElement.dataset.lumen") == "on")
         check("wallpaper accent sampled", page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--lm-accent').trim().startsWith('hsl')"))
