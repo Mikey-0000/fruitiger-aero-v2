@@ -496,6 +496,18 @@ def main():
         page.wait_for_timeout(300)
         check("phone mode turns off", page.evaluate("document.documentElement.dataset.phone") != "on")
 
+        # v3.4 Lumen
+        check("lumen on", page.evaluate("document.documentElement.dataset.lumen") == "on")
+        check("wallpaper accent sampled", page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--lm-accent').trim().startsWith('hsl')"))
+        check("login polish present", page.evaluate("!!document.querySelector('#login-screen .lg-ring') && !!document.querySelector('.lg-hello')"))
+        page.evaluate("aeroLumen.cards(true)")
+        check("glass cards render", page.evaluate("document.querySelectorAll('#lm-cards .lm-card').length") == 3)
+        page.evaluate("aeroLumen.cards(false)")
+        check("glass cards remove", page.evaluate("!document.getElementById('lm-cards')"))
+        page.evaluate("aeroLumen.ambient('chimes')")
+        check("ambient mode set", page.evaluate("aeroLumen.mode()") == "chimes")
+        page.evaluate("aeroLumen.ambient('off')")
+
         # profiles are isolated
         page.evaluate("__aeroProfile.add('Guest')")
         check("profile registry", "Guest" in page.evaluate("__aeroProfile.list()"))

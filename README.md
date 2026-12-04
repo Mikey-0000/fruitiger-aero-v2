@@ -232,3 +232,15 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 - Gestures: swipe up on the taskbar for Mission Control, swipe down on a title bar to minimise, swipe from the left edge for the launcher, long-press for the context menu.
 - Apps restack to a single column; all 57 apps were audited for horizontal overflow at 390 px.
 - Not verified on real devices: touch feel and iOS Safari quirks.
+
+## v3.4 - Lumen
+
+- Title-bar reflections slide across the glass as you drag a window; the focused window gets a pulsing rim light in the wallpaper's accent colour and inactive ones calm down.
+- Depth of field: the wallpaper blurs behind the Start menu, launcher and palette.
+- Accent colour is sampled from the current wallpaper and tints the taskbar and window rims.
+- Genie open and minimise from the taskbar button; taskbar icons magnify under the cursor.
+- Sun rays follow the weather (when live weather is on) or the time of day.
+- Ambient sound (`ambient water|wind|chimes|mix|off`) is synthesised in the browser, with no audio files.
+- Desktop glass cards (`cards on|off`): clock, calendar and now playing.
+- New login screen: rotating light, orbiting avatar rings, tilt-with-mouse panel and a bloom into the desktop.
+- Turn pieces off with `rays|genie|magnify|dof|lumen on|off`. All of it eases off automatically when the frame governor is working hard, and on phones.
