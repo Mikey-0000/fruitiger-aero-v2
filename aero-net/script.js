@@ -279,6 +279,77 @@ function addEngineRow(query) {
 
     searchResults.appendChild(row);
 
+    renderGoogleInline(query, row);
+
+}
+
+// Google inside Aero Net: google.com itself refuses to be framed, so this uses a
+// Google Programmable Search Engine (free, you create it once and paste its ID).
+
+function renderGoogleInline(query, row) {
+
+    let cx = "";
+
+    try { cx = localStorage.getItem("aeroNetCseCx") || ""; } catch (e) {}
+
+    const box = document.createElement("div");
+
+    box.style.cssText = "margin:8px 0 24px";
+
+    if (!cx) {
+
+        const b = document.createElement("button");
+
+        b.type = "button";
+
+        b.textContent = "Set up Google inside Aero Net";
+
+        b.style.cssText = "padding:8px 16px;border-radius:99px;border:1px solid #5aaedc;background:linear-gradient(#fff,#cfeeff);color:#0b4a73;font-weight:600;cursor:pointer";
+
+        b.addEventListener("click", () => {
+
+            const v = prompt("Create a free Programmable Search Engine at programmablesearchengine.google.com (turn on 'Search the entire web'), then paste its Search engine ID (cx) here:");
+
+            if (v && v.trim()) {
+
+                try { localStorage.setItem("aeroNetCseCx", v.trim()); } catch (e) {}
+
+                searchInput.value = query;
+
+                searchWebsites();
+
+            }
+
+        });
+
+        box.appendChild(b);
+
+        searchResults.appendChild(box);
+
+        return;
+
+    }
+
+    box.innerHTML = '<div class="gcse-searchresults-only" data-queryParameterName="gq"></div>';
+
+    searchResults.appendChild(box);
+
+    const old = document.getElementById("gcse-script");
+
+    if (old) old.remove();
+
+    history.replaceState(null, "", "?gq=" + encodeURIComponent(query));
+
+    const sc = document.createElement("script");
+
+    sc.id = "gcse-script";
+
+    sc.async = true;
+
+    sc.src = "https://cse.google.com/cse.js?cx=" + encodeURIComponent(cx);
+
+    document.head.appendChild(sc);
+
 }
 
 // Return to homepage
