@@ -191,7 +191,9 @@ function searchWebsites(recordHistory = true) {
 
     if (results.length === 0) {
 
-        searchResults.innerHTML = "<p>No results found.</p>";
+        searchResults.innerHTML = "<p>No results on Aero Net.</p>";
+
+        addEngineRow(query);
 
         window.scrollTo(0, 0);
 
@@ -229,7 +231,53 @@ function searchWebsites(recordHistory = true) {
 
     });
 
+    addEngineRow(query);
+
     window.scrollTo(0, 0);
+
+}
+
+// Search the real web: these sites refuse to be framed, so they open in a new tab
+
+function addEngineRow(query) {
+
+    const q = encodeURIComponent(query);
+
+    const engines = [
+        ["Google", "https://www.google.com/search?q=" + q],
+        ["DuckDuckGo", "https://duckduckgo.com/?q=" + q],
+        ["Bing", "https://www.bing.com/search?q=" + q],
+        ["YouTube", "https://www.youtube.com/results?search_query=" + q],
+        ["Wikipedia", "https://en.wikipedia.org/w/index.php?search=" + q]
+    ];
+
+    const row = document.createElement("div");
+
+    row.className = "engine-row";
+
+    row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;align-items:center";
+
+    row.innerHTML = "<span style=\"color:#25618a\">Search the web:</span>";
+
+    engines.forEach(([name, url]) => {
+
+        const a = document.createElement("a");
+
+        a.href = url;
+
+        a.target = "_blank";
+
+        a.rel = "noopener";
+
+        a.textContent = name;
+
+        a.style.cssText = "padding:6px 14px;border-radius:99px;border:1px solid #5aaedc;background:linear-gradient(#fff,#cfeeff);color:#0b4a73;text-decoration:none;font-weight:600";
+
+        row.appendChild(a);
+
+    });
+
+    searchResults.appendChild(row);
 
 }
 
