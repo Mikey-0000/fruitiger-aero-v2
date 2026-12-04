@@ -244,3 +244,10 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 - Desktop glass cards (`cards on|off`): clock, calendar and now playing.
 - New login screen: rotating light, orbiting avatar rings, tilt-with-mouse panel and a bloom into the desktop.
 - Turn pieces off with `rays|genie|magnify|dof|lumen on|off`. All of it eases off automatically when the frame governor is working hard, and on phones.
+
+## v3.5 - Interactive welcome
+
+- Floating glass bubbles you can pop (click empty space to blow more); they drift away from the cursor, and the orb and light rays follow it.
+- Letter-by-letter greeting by time of day, plus tiles for your most-used apps. Click one to skip ahead and open it on arrival.
+- A progress bar fills while you wait (hover the tiles to pause it); Enter, Space, Esc or Continue skips.
+- Plain 1.8 s welcome is kept for reduced-motion and when the frame governor is busy.

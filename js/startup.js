@@ -381,7 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             welcome.classList.add("show");
 
-            await wait(1800);
+            await (window.aeroWelcome ? window.aeroWelcome.run(welcome) : wait(1800));
 
             welcome.classList.remove("show");
 

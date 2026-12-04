@@ -1,0 +1,33 @@
+/* AERO OS v3.5 welcome screen */
+#welcome-screen .wl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; cursor: pointer; }
+#welcome-screen > :not(.wl-canvas):not(.aurora) { position: relative; z-index: 1; pointer-events: none; }
+#welcome-screen > .wl-tiles:not(.x):not(.y), #welcome-screen > .wl-go:not(.x):not(.y) { pointer-events: auto; }
+#welcome-screen .welcome-rays { transform: translate(calc(var(--wx, 0) * -30px), calc(var(--wy, 0) * -22px)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+#welcome-screen .welcome-orb { transform: translate(calc(var(--wx, 0) * 26px), calc(var(--wy, 0) * 20px)); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.wl-ring { position: absolute; inset: -14px; border-radius: 50%; border: 2px solid transparent; pointer-events: none;
+    background: conic-gradient(from 0deg, rgba(255,255,255,0), #fff, rgba(120,220,255,0) 62%) border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: wlSpin 3.2s linear infinite; }
+.wl-ring.b { inset: -28px; opacity: .45; animation-duration: 6s; animation-direction: reverse; }
+@keyframes wlSpin { to { transform: rotate(360deg); } }
+#welcome-screen h1 { display: flex; justify-content: center; letter-spacing: 2px; animation: none; }
+.wl-ch { display: inline-block; opacity: 0; transform: translateY(18px) scale(.8); filter: blur(6px); }
+#welcome-screen.show .wl-ch { animation: wlCh .7s cubic-bezier(.22,1,.36,1) forwards; animation-delay: calc(var(--i) * 55ms + 250ms); }
+@keyframes wlCh { to { opacity: 1; transform: none; filter: blur(0); } }
+.wl-name { opacity: 0; } #welcome-screen.show .wl-name { animation: wlUp .8s .9s ease forwards; }
+@keyframes wlUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.wl-tiles { margin-top: 22px; text-align: center; opacity: 0; } #welcome-screen.show .wl-tiles { animation: wlUp .8s 1.2s ease forwards; }
+.wl-line { font-size: 13px; opacity: .85; letter-spacing: .5px; margin-bottom: 12px; text-shadow: 0 1px 8px rgba(0,40,90,.5); }
+.wl-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; max-width: 92vw; }
+.wl-tile { --tx: 0; --tx2: 0; display: grid; justify-items: center; gap: 6px; width: 104px; padding: 12px 8px; border-radius: 18px; color: #fff; font: inherit; font-size: 12px; cursor: pointer;
+    background: linear-gradient(150deg, rgba(255,255,255,.38), rgba(255,255,255,.1)); border: 1px solid rgba(255,255,255,.65); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 10px 26px rgba(0,40,100,.35);
+    backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    transform: perspective(500px) rotateY(calc(var(--tx, 0) * 16deg)) rotateX(calc(var(--ty, 0) * -16deg)); transition: transform .15s ease-out, box-shadow .2s; }
+.wl-tile:hover, .wl-tile:focus-visible { box-shadow: inset 0 1px 0 #fff, 0 14px 34px rgba(0,60,120,.5), 0 0 22px rgba(160,235,255,.7); outline: 0; }
+.wl-ic { display: grid; place-items: center; width: 44px; height: 44px; font-size: 28px; } .wl-ic img { width: 40px; height: 40px; object-fit: contain; }
+.wl-go { margin-top: 20px; display: grid; justify-items: center; gap: 8px; opacity: 0; } #welcome-screen.show .wl-go { animation: wlUp .8s 1.5s ease forwards; }
+.wl-bar { width: 220px; height: 5px; border-radius: 4px; background: rgba(255,255,255,.28); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,40,90,.4); }
+.wl-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #b9f0ff, #fff); box-shadow: 0 0 10px #fff; transition: width .08s linear; }
+.wl-skip { padding: 8px 20px; border-radius: 99px; color: #0b4a73; font-weight: 700; cursor: pointer; border: 1px solid #fff; background: linear-gradient(#fff, #bfeaff); box-shadow: 0 6px 18px rgba(0,50,110,.4); }
+.wl-skip kbd { font: inherit; font-size: 10px; opacity: .6; margin-left: 4px; }
+.wl-hint { font-size: 11px; opacity: .7; letter-spacing: 1px; }
+@media (max-width: 700px) { .wl-tile { width: 78px; } .wl-bar { width: 160px; } .wl-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .wl-ring { animation: none; } }
