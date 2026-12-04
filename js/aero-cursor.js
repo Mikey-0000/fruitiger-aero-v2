@@ -1,12 +1,14 @@
 /* AERO OS v4.4: the green orb cursor. A glossy round green dot that follows the mouse exactly, plus a soft glass ring that glides after it
    (smooth, eased), swells over clickable things, squeezes on press and sends out a ripple on click. Runs in the desktop and in every app page.
-   Text fields keep the normal I-beam. Off on touch screens. Run words: cursor on | cursor off. Cheap: transforms only, the frame loop sleeps when the ring has caught up. */
+   Text fields keep the normal I-beam. Off on touch screens. Run words: cursor orb | cursor orb off (the older packs: cursor glass | aqua | retro turn it off). Cheap: transforms only, the frame loop sleeps when the ring has caught up. */
 (() => {
     "use strict";
     if (window.__aeroCursor) return; window.__aeroCursor = true;
     const KEY = "aeroCursorV1", root = document.documentElement;
     const fine = matchMedia("(hover: hover) and (pointer: fine)");
-    const wanted = () => { try { return localStorage.getItem(KEY) !== "off"; } catch { return true; } };
+    const SK = "aeroSystemSettingsV1", OLD_PACKS = ["glass", "aqua", "retro"]; // choosing one of the older cursor packs turns the orb off
+    const pack = () => { try { return (JSON.parse(localStorage.getItem(SK)) || {}).cursorPack || "default"; } catch { return "default"; } };
+    const wanted = () => { try { return localStorage.getItem(KEY) !== "off" && !OLD_PACKS.includes(pack()); } catch { return true; } };
     if (!fine.matches) return;
 
     const css = document.createElement("style");
@@ -65,15 +67,16 @@ html.aero-gorb input:not([type=checkbox]):not([type=radio]):not([type=range]):no
     root.addEventListener("mouseleave", () => { shown = false; el.classList.remove("on"); });
     root.addEventListener("mouseenter", () => { /* the next mousemove shows it again */ });
     addEventListener("blur", () => { el.classList.remove("on", "dn"); shown = false; });
-    addEventListener("storage", e => { if (e.key === KEY) sync(); });
+    addEventListener("storage", e => { if (e.key === KEY || e.key === SK) sync(); });
 
-    window.aeroCursor = { on: () => root.classList.contains("aero-gorb"), set(v) { try { localStorage.setItem(KEY, v ? "on" : "off"); } catch { /* ignore */ } sync(); try { dispatchEvent(new StorageEvent("storage", { key: KEY })); } catch { /* ignore */ } } };
+    function setPackDefault() { try { const o = JSON.parse(localStorage.getItem(SK)) || {}; if (o.cursorPack && o.cursorPack !== "default") { o.cursorPack = "default"; localStorage.setItem(SK, JSON.stringify(o)); try { window.aeroCursor?.set?.("default"); } catch { /* ignore */ } } } catch { /* ignore */ } }
+    window.aeroOrb = { on: () => root.classList.contains("aero-gorb"), set(v) { try { localStorage.setItem(KEY, v ? "on" : "off"); } catch { /* ignore */ } if (v) setPackDefault(); sync(); try { dispatchEvent(new StorageEvent("storage", { key: KEY })); } catch { /* ignore */ } } };
     if (document.body) sync(); else addEventListener("DOMContentLoaded", sync);
 
     const prev = window.aeroRunExtra3;
     window.aeroRunExtra3 = l => {
         let m;
-        if ((m = l.match(/^(?:orb )?cursor(?: orb)?\s+(on|off)$/))) { window.aeroCursor.set(m[1] === "on"); return true; }
+        if ((m = l.match(/^cursor (?:orb|green)(?: (on|off))?$/) || l.match(/^(?:orb|green orb)(?: (on|off))?$/))) { window.aeroOrb.set(m[1] !== "off"); return true; }
         return prev ? prev(l) : false;
     };
 })();
