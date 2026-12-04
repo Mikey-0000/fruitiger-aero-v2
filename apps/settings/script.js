@@ -32,6 +32,7 @@ const defaults = {
     screensaver: true,
     screensaverMinutes: 1,
     screensaverStyle: "aquarium",
+    wall3d: "off",
     soundPack: "aero",
     parallax: true,
     highContrast: false,
@@ -1047,7 +1048,10 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
 
             del.addEventListener("click", () => { const list = read(); list.splice(index, 1); localStorage.setItem(KEY, JSON.stringify(list)); drawSaved(); });
 
-            row.append(swatch, name, apply, del);
+            const share = document.createElement("button");
+            share.textContent = "Share link";
+            share.addEventListener("click", async () => { const data = btoa(unescape(encodeURIComponent(JSON.stringify(theme)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); const url = `${parent.location.origin}${parent.location.pathname}#theme=${data}`; try { await navigator.clipboard.writeText(url); status.textContent = `Link for "${theme.name}" copied. Anyone who opens it can add the theme.`; } catch { status.textContent = url; } });
+            row.append(swatch, name, apply, share, del);
 
             holder.appendChild(row);
 
@@ -1074,6 +1078,23 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
         status.textContent = `Saved theme "${name}"`;
 
     });
+
+    (() => { const sel = $("wall3d"); if (!sel) return; sel.value = settings.wall3d || "off"; sel.addEventListener("change", () => { settings.wall3d = sel.value; saveSettings(); }); })();
+
+    /* colour wheel (hue around, saturation outward) */
+    (() => {
+        const holder = $("ed-wheel"); if (!holder) return;
+        const cv = document.createElement("canvas"); cv.width = cv.height = 132; cv.style.cssText = "border-radius:50%;cursor:crosshair;display:block;margin:6px auto;box-shadow:0 2px 8px rgba(0,60,100,.4)";
+        const g = cv.getContext("2d"), R = 66, img = g.createImageData(132, 132);
+        const hsl = (h, sat, l) => { const a = sat * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)].map(v => Math.round(v * 255)); };
+        const paintWheel = lum => { for (let y = 0; y < 132; y++) for (let x = 0; x < 132; x++) { const dx = x - R, dy = y - R, d = Math.hypot(dx, dy), i = (y * 132 + x) * 4; if (d > R) { img.data[i + 3] = 0; continue; } const [r, gg, b] = hsl((Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, d / R, lum); img.data[i] = r; img.data[i + 1] = gg; img.data[i + 2] = b; img.data[i + 3] = 255; } g.putImageData(img, 0, 0); };
+        const lum = document.createElement("input"); lum.type = "range"; lum.min = 25; lum.max = 80; lum.value = 62; lum.style.width = "100%"; lum.title = "Lightness";
+        paintWheel(.62);
+        const pick = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 132 - R, y = (e.clientY - r.top) / r.height * 132 - R, d = Math.min(R, Math.hypot(x, y)); const [rr, gg, b] = hsl((Math.atan2(y, x) * 180 / Math.PI + 360) % 360, d / R, lum.value / 100); const hex = "#" + [rr, gg, b].map(v => v.toString(16).padStart(2, "0")).join(""); $("ed-colour").value = hex; $("ed-colour").dispatchEvent(new Event("input", { bubbles: true })); };
+        let down = false; cv.addEventListener("pointerdown", e => { down = true; cv.setPointerCapture(e.pointerId); pick(e); }); cv.addEventListener("pointermove", e => { if (down) pick(e); }); cv.addEventListener("pointerup", () => { down = false; });
+        lum.addEventListener("input", () => paintWheel(lum.value / 100));
+        holder.append(cv, lum);
+    })();
 
     load();
 

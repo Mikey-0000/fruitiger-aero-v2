@@ -217,6 +217,49 @@
 
     function drawAlt(style, t, dt) {
 
+        if (style === "starfield") {
+            if (!drawAlt.stars) drawAlt.stars = Array.from({ length: 420 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() }));
+            ctx.fillStyle = "rgba(2, 8, 24, 0.35)"; ctx.fillRect(0, 0, width, height);
+            const cx = width / 2, cy = height / 2, sp = 0.35 + Math.sin(t * 0.25) * 0.15;
+            drawAlt.stars.forEach(st => {
+                const pz = st.z; st.z -= dt * sp; if (st.z <= 0.01) { st.x = Math.random() * 2 - 1; st.y = Math.random() * 2 - 1; st.z = 1; return; }
+                const x = cx + st.x / st.z * cx * 0.5, y = cy + st.y / st.z * cy * 0.5, px = cx + st.x / pz * cx * 0.5, py = cy + st.y / pz * cy * 0.5;
+                ctx.strokeStyle = `hsla(${200 + st.x * 40}, 90%, ${70 + (1 - st.z) * 25}%, ${Math.min(1, 1.2 - st.z)})`; ctx.lineWidth = 1 + (1 - st.z) * 2.2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+            });
+            return;
+        }
+
+        if (style === "matrix") {
+            const cw = 18;
+            if (!drawAlt.cols || drawAlt.cols.length !== Math.ceil(width / cw)) drawAlt.cols = Array.from({ length: Math.ceil(width / cw) }, () => ({ y: Math.random() * -50, v: 8 + Math.random() * 18 }));
+            ctx.fillStyle = "rgba(0, 12, 20, 0.14)"; ctx.fillRect(0, 0, width, height); ctx.font = "16px monospace";
+            drawAlt.cols.forEach((c, i) => {
+                c.y += c.v * dt; const ch = String.fromCharCode(0x30A0 + Math.floor(Math.random() * 90));
+                ctx.fillStyle = "#d8fff4"; ctx.fillText(ch, i * cw, c.y * cw / 2); ctx.fillStyle = "rgba(60, 255, 190, .85)"; ctx.fillText(String.fromCharCode(0x30A0 + Math.floor(Math.random() * 90)), i * cw, c.y * cw / 2 - cw);
+                if (c.y * cw / 2 > height + 60 && Math.random() > 0.97) { c.y = Math.random() * -20; c.v = 8 + Math.random() * 18; }
+            });
+            return;
+        }
+
+        if (style === "pipes") {
+            const cs = 34, cols = Math.floor(width / cs), rows = Math.floor(height / cs);
+            if (!drawAlt.pipes || t - (drawAlt.pt || 0) > 40) { drawAlt.pt = t; drawAlt.pipes = Array.from({ length: 5 }, (_, i) => ({ x: Math.floor(Math.random() * cols), y: Math.floor(Math.random() * rows), d: Math.floor(Math.random() * 4), h: 170 + i * 36, acc: 0 })); ctx.fillStyle = "#04122e"; ctx.fillRect(0, 0, width, height); }
+            ctx.fillStyle = "rgba(4, 18, 46, 0.015)"; ctx.fillRect(0, 0, width, height);
+            const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+            drawAlt.pipes.forEach(p => {
+                p.acc += dt * 9; while (p.acc >= 1) {
+                    p.acc--; if (Math.random() < 0.3) p.d = (p.d + (Math.random() < 0.5 ? 1 : 3)) % 4;
+                    const nx = p.x + DX[p.d], ny = p.y + DY[p.d]; if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) { p.d = (p.d + 1) % 4; continue; }
+                    const x1 = p.x * cs + cs / 2, y1 = p.y * cs + cs / 2, x2 = nx * cs + cs / 2, y2 = ny * cs + cs / 2;
+                    const g = ctx.createLinearGradient(x1 - 8, y1 - 8, x1 + 8, y1 + 8); g.addColorStop(0, `hsla(${p.h}, 90%, 80%, .9)`); g.addColorStop(1, `hsla(${p.h}, 90%, 45%, .8)`);
+                    ctx.strokeStyle = g; ctx.lineCap = "round"; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x1 - 2, y1 - 3); ctx.lineTo(x2 - 2, y2 - 3); ctx.stroke();
+                    ctx.fillStyle = `hsla(${p.h}, 90%, 70%, .9)`; ctx.beginPath(); ctx.arc(x2, y2, 8, 0, 7); ctx.fill(); p.x = nx; p.y = ny; p.h = (p.h + 0.4) % 360;
+                }
+            });
+            return;
+        }
+
         if (style === "ribbons") {
 
             ctx.fillStyle = "rgba(4, 18, 46, 0.22)";

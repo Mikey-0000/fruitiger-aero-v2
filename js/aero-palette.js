@@ -45,6 +45,7 @@
             read("aeroEventsV1", []).filter(e => e.title && e.title.toLowerCase().includes(ql)).slice(0, 4).forEach(e => out.push({ k: "Event", t: e.title, s: `${e.date || ""} ${e.time || ""}`, go: () => window.openApplication?.("calendar") }));
             read("aeroContactsV1", []).filter(p => `${p.name} ${p.email}`.toLowerCase().includes(ql)).slice(0, 4).forEach(p => out.push({ k: "Contact", t: p.name || p.email, s: p.email || "", go: () => window.openApplication?.("contacts") }));
         }
+        (window.aeroPaletteExtra || []).forEach(f => { try { out.push(...(f(q, ql, match) || [])); } catch { /* ignore */ } });
         return out.slice(0, 40);
     }
     const snippet = (t, q) => { t = String(t || "").replace(/\s+/g, " "); const i = t.toLowerCase().indexOf(q); return (i > 30 ? "…" : "") + t.slice(Math.max(0, i - 30), i + 60); };
@@ -116,7 +117,7 @@
     }
     function showTab(g, id) {
         const from = winOf(g.active), to = winOf(id); if (!to) return;
-        if (from && from !== to) { to.style.left = from.style.left; to.style.top = from.style.top; to.style.width = from.style.width; to.style.height = from.style.height; to.classList.toggle("is-maximised", from.classList.contains("is-maximised")); from.classList.add("tab-hidden"); }
+        if (from && from !== to) { to.style.left = from.style.left; to.style.top = from.style.top; to.style.width = from.style.width; to.style.height = from.style.height; to.classList.toggle("maximised", from.classList.contains("maximised")); from.classList.add("tab-hidden"); }
         to.classList.remove("tab-hidden"); to.style.display = to.style.display === "none" ? "flex" : to.style.display; g.active = id;
         const app = id.replace(/-window$/, ""); try { window.bringToFront?.(app); } catch { /* ignore */ } drawTabs();
     }

@@ -164,3 +164,14 @@ Not testable from the build environment: real YouTube playback and radio streams
 - **Shell:** Ctrl+K command palette (apps, files, notes, events, contacts, themes, calculations), drag a window onto another's title bar to tab them (double-click a tab to pull it out), clipboard history (Ctrl+Alt+V), dock icons magnify on hover, and Start search can search everything.
 - **Look:** Cyberpunk and Vaporwave themes with wallpapers, a more cinematic boot and shutdown.
 - **Gamepad:** D-pad or stick = arrow keys, A = Enter, X = Space, B = Escape, Y = Flip 3D, bumpers switch windows, Start = Start menu, Back = palette.
+
+## v2.7 - A living world
+
+- **Seasons from the real calendar:** falling leaves in autumn, petals in spring, fireflies in summer, snow in winter, a string of lights at Christmas, fireworks on New Year's Eve and bats at Halloween. Try `season autumn` in the Run box (`season auto` to go back).
+- **Water ripples:** the wallpaper shimmers where the pointer passes, and dragging a window sends ripples out.
+- **Pet that evolves:** your fish becomes a gamer, writer, artist, hacker, musician, builder, listener or night owl depending on what you open and when, and grows from Fry to Elder as you feed it.
+- **Aero Terrarium:** a sealed glass world where plants grow over days and fish breed. It catches up on elapsed time whenever you open it (a browser can't run it while closed, so it simulates the time you were away).
+- **New apps:** Aero Studio (timeline video editor with transitions, captions, soundtrack and WebM export), Aero Draw (vector shapes, layers, SVG/PNG export, "Make wallpaper"), Pixel Studio (animation frames, GIF export), Code Lab (live HTML/CSS/JS), Mind Map, Aero Maps (world map with day/night and live weather), Focus Timer (dims the desktop and mutes notifications), Password Vault (AES-GCM encrypted with a master password).
+- **Games:** Racing (pseudo-3D), Tower Defence, Falling Blocks, and an arcade scoreboard with medals and achievements that pop up as toasts.
+- **Shell:** the 1-2-3 desktop switcher now flips like a cube, saved window layouts (`layout save coding`, `layout load coding`), voice commands (Ctrl+Alt+M or `voice`), notification centre grouped by app with Open/Snooze/Dismiss, file sharing through a link with no server (Ctrl+K then `share name`), theme editor colour wheel and per-theme share links.
+- **Wow:** live 3D wallpapers rendered in a shader (ocean, forest, city) that follow the mouse, time of day and weather (`wall3d ocean` or Settings); Starfield, Matrix rain and Bubble pipes screensavers; a guided tour (`tour`); and some hidden things to find.

@@ -254,6 +254,7 @@
     let history = readJSON(NOTIF_KEY, []) || [];
 
     let unread = 0;
+    const collapsedGroups = new Set();
 
     let quiet = !!settings().doNotDisturb;
 
@@ -291,29 +292,39 @@
 
         }
 
-        history.forEach(item => {
-
-            const row = document.createElement("div");
-
-            row.className = "nc-item";
-
-            const when = new Date(item.t);
-
-            row.innerHTML = `<span class="nc-orb">A</span><div><b></b><p></p><small></small></div>`;
-
-            row.querySelector("b").textContent = item.title;
-            row.querySelector("p").textContent = item.text;
-            row.querySelector("small").textContent = `${p2(when.getHours())}:${p2(when.getMinutes())}`;
-
-            list.appendChild(row);
-
+        const groups = new Map();
+        history.forEach((item, idx) => { const k = item.title; if (!groups.has(k)) groups.set(k, []); groups.get(k).push({ item, idx }); });
+        groups.forEach((rows, title) => {
+            const grp = document.createElement("div"); grp.className = "nc-group";
+            const collapsed = collapsedGroups.has(title);
+            const head = document.createElement("button"); head.className = "nc-ghead"; head.dataset.group = title;
+            head.innerHTML = `<span class="nc-orb">${title.trim().charAt(0).toUpperCase() || "A"}</span><b></b><em>${rows.length}</em><i>${collapsed ? "▸" : "▾"}</i>`;
+            head.querySelector("b").textContent = title; grp.appendChild(head);
+            if (!collapsed) rows.forEach(({ item, idx }) => {
+                const row = document.createElement("div"); row.className = "nc-item";
+                const when = new Date(item.t);
+                row.innerHTML = `<div><p></p><small></small><div class="nc-actions"><button data-act="open" data-i="${idx}">Open</button><button data-act="snooze" data-i="${idx}">Snooze 5 min</button><button data-act="dismiss" data-i="${idx}">Dismiss</button></div></div>`;
+                row.querySelector("p").textContent = item.text;
+                row.querySelector("small").textContent = `${p2(when.getHours())}:${p2(when.getMinutes())}`;
+                grp.appendChild(row);
+            });
+            list.appendChild(grp);
         });
 
     }
 
     centre.addEventListener("click", event => {
 
-        if (event.target.closest(".nc-clear")) { history = []; writeJSON(NOTIF_KEY, history); renderCentre(); }
+        if (event.target.closest(".nc-clear")) { history = []; writeJSON(NOTIF_KEY, history); renderCentre(); return; }
+        const gh = event.target.closest(".nc-ghead");
+        if (gh) { const k = gh.dataset.group; collapsedGroups.has(k) ? collapsedGroups.delete(k) : collapsedGroups.add(k); renderCentre(); return; }
+        const ab = event.target.closest("[data-act]");
+        if (ab) {
+            const item = history[+ab.dataset.i]; if (!item) return;
+            if (ab.dataset.act === "dismiss") { history.splice(+ab.dataset.i, 1); writeJSON(NOTIF_KEY, history); renderCentre(); }
+            else if (ab.dataset.act === "snooze") { const { title, text } = item; history.splice(+ab.dataset.i, 1); writeJSON(NOTIF_KEY, history); renderCentre(); setTimeout(() => window.aeroNotify?.(title, text), 5 * 60 * 1000); window.aeroNotify?.("Snoozed", "I'll remind you again in 5 minutes."); }
+            else { const id = window.aeroApps?.resolve?.(item.title) || window.aeroApps?.resolve?.(String(item.title).split(" ")[0]); if (id) window.openApplication?.(id); centre.hidden = true; }
+        }
 
     });
 
@@ -371,7 +382,7 @@
 
             record(title, text);
 
-            if (!quiet) base(title, text);
+            if (!quiet && !window.__aeroFocusOn) base(title, text);
 
         };
 

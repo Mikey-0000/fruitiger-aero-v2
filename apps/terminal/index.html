@@ -211,6 +211,9 @@
         };
     }
     commands.adventure = adventure; commands.play = adventure;
+    commands.secret = () => { print("You found a secret! Now try the Konami code on the desktop (up up down down left right left right B A).", "ok"); try { parent.aeroEggs?.bubbleGame(); } catch {} };
+    commands.matrix = () => { try { parent.aeroRun.execute("screensaver matrix"); } catch {} };
+    commands.season = a => { try { parent.aeroRun.execute("season " + (a[0] || "")); } catch {} };
 
     commands.dir = commands.ls; commands.type = commands.cat; commands.cls = commands.clear; commands.md = commands.mkdir; commands.del = commands.rm; commands.start = commands.open;
 

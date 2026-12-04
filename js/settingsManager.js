@@ -34,6 +34,7 @@
         screensaver: true,
         screensaverMinutes: 1,
     screensaverStyle: "aquarium",
+    wall3d: "off",
     soundPack: "aero",
     parallax: true,
     highContrast: false,

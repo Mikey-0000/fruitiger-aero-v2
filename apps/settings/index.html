@@ -345,7 +345,12 @@
                         <option value="aquarium">Aquarium</option>
                         <option value="ribbons">Ribbons</option>
                         <option value="bubbles">Bubbles</option>
+                        <option value="starfield">Starfield</option>
+                        <option value="matrix">Matrix rain</option>
+                        <option value="pipes">Bubble pipes</option>
                     </select>
+                    <label for="wall3d">3D wallpaper (live scene)</label>
+                    <select id="wall3d"><option value="off">Off</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="city">City</option></select>
                     <label class="checkbox-label"><input type="checkbox" id="fx-parallax"> Parallax wallpaper (follows cursor or tilt)</label>
                 </div>
 
@@ -364,6 +369,7 @@
                 <div class="ed-preview" id="ed-preview"><div class="ed-bar"><span>Preview</span><i></i><i></i></div><div class="ed-body">Your glass looks like this.</div></div>
 
                 <div class="setting-group">
+                    <div id="ed-wheel" title="Click the wheel to choose a glass colour"></div>
                     <label>Glass colour <input type="color" id="ed-colour"></label>
                     <label>Glass opacity <span id="ed-opacity-v"></span></label>
                     <input type="range" id="ed-opacity" min="20" max="100" step="1">

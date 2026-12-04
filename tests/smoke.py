@@ -15,7 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = int(os.environ.get("PORT", "8123"))
 APPS = ["terminal", "taskmgr", "photos", "paint", "games", "clock", "mail", "calc", "todo", "recorder", "chat",
         "notepad", "explorer", "media-player", "aero-net", "settings",
-        "tube", "radio", "calendar", "contacts", "notes", "viewer", "weather", "synth", "blocks", "photolab"]
+        "tube", "radio", "calendar", "contacts", "notes", "viewer", "weather", "synth", "blocks", "photolab",
+        "terrarium", "pixel", "draw", "codelab", "mindmap", "maps", "focus", "vault", "studio"]
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -273,6 +274,62 @@ def main():
         page.evaluate("aeroRun.execute('theme vaporwave')")
         check("vaporwave theme applies", page.evaluate("document.documentElement.dataset.theme") == "vaporwave")
         page.evaluate("aeroRun.execute('theme aqua')")
+
+        # ---- v2.7: living world, shell, wow
+        check("a season is active", page.evaluate("typeof aeroSeason.current()") == "string" and page.evaluate("aeroSeason.current()") != "off")
+        page.evaluate("aeroSeason.set('autumn')")
+        page.wait_for_timeout(3000)
+        check("autumn leaves fall", page.evaluate("aeroSeason.count()") >= 1, page.evaluate("JSON.stringify([aeroSeason.count(), document.documentElement.className, document.documentElement.dataset.a11y, JSON.parse(localStorage.getItem('aeroSystemSettingsV1')||'{}').reduceGlass])"))
+        page.evaluate("aeroSeason.auto()")
+        page.evaluate("aeroRipples.ring(500, 300, true)")
+        check("water ripples spawn", page.evaluate("aeroRipples.count()") > 0)
+        check("pet has a persona", page.evaluate("aeroPet.persona()") in ["newcomer", "gamer", "writer", "artist", "hacker", "musician", "builder", "listener", "night owl"])
+        page.evaluate("aeroApps.open('terrarium')")
+        page.wait_for_timeout(900)
+        before = page.evaluate("document.getElementById('terrarium-browser').contentWindow.__terra.plants()")
+        page.evaluate("document.getElementById('terrarium-browser').contentWindow.__terra.simulate(9)")
+        after = page.evaluate("document.getElementById('terrarium-browser').contentWindow.__terra.plants()")
+        check("terrarium grows while time passes", after > before, f"{before}->{after}")
+        page.evaluate("aeroApps.open('pixel')")
+        page.wait_for_timeout(900)
+        check("pixel studio encodes a GIF", page.evaluate("document.getElementById('pixel-browser').contentWindow.__pixel.gif()") > 100)
+        page.evaluate("aeroApps.open('vault')")
+        page.wait_for_timeout(900)
+        v = page.frame_locator("#vault-browser")
+        v.locator("#pw").fill("smoke-secret"); v.locator("#pw2").fill("smoke-secret"); v.locator("#go").click()
+        page.wait_for_timeout(1500)
+        v.locator("#s").fill("site"); v.locator("#p").fill("hunter2-xyz"); v.locator("#add").click()
+        page.wait_for_timeout(700)
+        check("vault encrypts entries", page.evaluate("document.getElementById('vault-browser').contentWindow.__vault.count()") == 1 and "hunter2" not in page.evaluate("document.getElementById('vault-browser').contentWindow.__vault.stored()"))
+        page.evaluate("aeroApps.open('games')")
+        page.wait_for_timeout(700)
+        gg = page.frame_locator("#games-browser")
+        for tab, probe in [("rac", "__race.state().over===false"), ("tdf", "__td.state().life===10"), ("tet", "__tet.state().over===false"), ("tro", "__arcade.state()!=null")]:
+            gg.locator(f"[data-g={tab}]").click(); page.wait_for_timeout(500)
+            check(f"arcade game {tab} runs", page.evaluate(f"document.getElementById('games-browser').contentWindow.{probe}"))
+        page.evaluate("aeroNotify('Mail','one'); aeroNotify('Mail','two')")
+        page.evaluate("document.querySelector('#tray-bell, .tray-bell, .bell, [id*=bell]').click()")
+        page.wait_for_timeout(300)
+        check("notification centre groups by app", page.locator(".nc-group").count() >= 1)
+        page.keyboard.press("Escape")
+        check("voice command opens an app", "Opening" in page.evaluate("aeroVoice.handle('open the clock')"))
+        page.evaluate("aeroLayouts.save('smoke')")
+        check("layout saved", "smoke" in page.evaluate("aeroLayouts.list()"))
+        enc = page.evaluate("aeroShare.encode('hello share')")
+        check("share link round trip", page.evaluate(f"aeroShare.decode('{enc}')") == "hello share")
+        page.evaluate("aeroFocus.set(true)")
+        check("focus mode dims the desktop", page.evaluate("document.documentElement.classList.contains('focus-dim')"))
+        page.evaluate("aeroFocus.set(false)")
+        page.evaluate("aeroTour.start()")
+        check("guided tour opens", page.locator("#tour .tour-card").is_visible())
+        page.keyboard.press("Escape")
+        page.evaluate("aeroWall3D.set('ocean')")
+        page.wait_for_timeout(600)
+        check("3D wallpaper runs or reports no WebGL", page.evaluate("aeroWall3D.running() || aeroWall3D.failed()"))
+        page.evaluate("aeroWall3D.set('off')")
+        page.evaluate("aeroEggs.bubbleGame()")
+        page.wait_for_timeout(900)
+        check("easter egg bubbles appear", page.locator("#bubble-panic i").count() >= 1)
 
         # profiles are isolated
         page.evaluate("__aeroProfile.add('Guest')")

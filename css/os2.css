@@ -713,3 +713,39 @@ html[data-theme="vaporwave"] .aurora i:nth-child(2) { background: #6bf0ff; }
 #xmas-lights::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 14px; border-bottom: 2px solid rgba(30, 60, 30, .7); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
 #xmas-lights i { width: 9px; height: 13px; border-radius: 50% 50% 55% 55%; background: var(--c); margin-top: var(--y); box-shadow: 0 0 10px 2px var(--c); animation: xl 1.6s ease-in-out var(--d) infinite; }
 @keyframes xl { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ---------- Notification centre groups ---------- */
+.nc-group { margin: 4px 0 8px; border-radius: 12px; background: rgba(255,255,255,.35); border: 1px solid rgba(255,255,255,.6); overflow: hidden; }
+.nc-ghead { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; background: rgba(255,255,255,.35); font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.nc-ghead b { flex: 1; }
+.nc-ghead em { font-style: normal; font-size: 11px; padding: 0 7px; border-radius: 9px; background: rgba(40,120,180,.25); }
+.nc-group .nc-item { padding: 6px 12px 8px 12px; border-top: 1px solid rgba(255,255,255,.5); }
+.nc-actions { display: flex; gap: 6px; margin-top: 5px; }
+.nc-actions button { font: 11px "Segoe UI", sans-serif; padding: 2px 8px; border-radius: 7px; border: 1px solid rgba(60,130,180,.5); background: rgba(255,255,255,.7); color: #1d5b82; cursor: pointer; }
+.nc-actions button:hover { background: #fff; }
+/* Desktop cube */
+html.cube-spin #desktop { animation: cubeSpin .62s cubic-bezier(.3,.7,.2,1); transform-origin: 50% 50%; }
+@keyframes cubeSpin { 0% { transform: perspective(1500px) translateZ(-420px) rotateY(calc(var(--cube-dir, 1) * -80deg)); filter: brightness(.7); } 100% { transform: perspective(1500px) translateZ(0) rotateY(0); filter: none; } }
+html.focus-dim #wallpaper-layer, html.focus-dim #desktop-icons { filter: brightness(.45) saturate(.6); transition: filter .8s; }
+html.focus-dim #fish-tank, html.focus-dim .gadget-board, html.focus-dim #season-fx { opacity: .25; transition: opacity .8s; }
+#voice-pill { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 99985; padding: 8px 18px; border-radius: 22px; background: rgba(10, 40, 70, .88); color: #fff; font: 14px "Segoe UI", sans-serif; border: 1px solid #5aaedc; box-shadow: 0 0 24px rgba(80, 190, 255, .5); }
+#voice-pill[hidden] { display: none; }
+.nc-list { display: flex; flex-direction: column; }
+.nc-group { flex: none; }
+
+/* ---------- v2.7 wow: 3D wallpaper, party, tour ---------- */
+#wall3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: none; pointer-events: none; }
+html.has-maximised #wall3d-canvas { filter: blur(5px); }
+html.party { animation: partyHue 1.4s linear infinite; }
+@keyframes partyHue { to { filter: hue-rotate(360deg); } }
+#bubble-panic { position: fixed; inset: 0; z-index: 99970; overflow: hidden; pointer-events: none; }
+#bubble-panic .bp-hud { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 6px 18px; border-radius: 18px; background: rgba(10, 40, 70, .85); color: #fff; font: 600 15px "Segoe UI", sans-serif; border: 1px solid #5aaedc; }
+#bubble-panic i { position: absolute; bottom: -90px; border-radius: 50%; pointer-events: auto; cursor: pointer; background: radial-gradient(circle at 30% 28%, #fff, rgba(190, 235, 255, .5) 35%, rgba(90, 190, 240, .35) 70%); border: 1.5px solid rgba(255, 255, 255, .8); box-shadow: inset 0 0 12px rgba(255,255,255,.7), 0 0 14px rgba(120, 210, 255, .5); animation: bpUp linear forwards; }
+@keyframes bpUp { to { transform: translateY(-120vh) translateX(30px); } }
+#tour { position: fixed; inset: 0; z-index: 100050; }
+.tour-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(4, 22, 44, .62), 0 0 0 3px #7fd8ff, 0 0 26px 6px rgba(120, 210, 255, .8); transition: all .35s cubic-bezier(.3,.7,.2,1); pointer-events: none; }
+.tour-card { position: fixed; width: 320px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(180deg, rgba(240, 250, 255, .97), rgba(200, 232, 248, .95)); border: 1px solid #fff; box-shadow: 0 16px 50px rgba(0, 40, 80, .55); color: #123f5c; font: 13px "Segoe UI", sans-serif; transition: top .35s, left .35s; }
+.tour-card h3 { margin: 2px 0 4px; font-size: 17px; } .tour-card p { margin: 0 0 10px; line-height: 1.4; } .tour-card small { color: #5a8aa6; }
+.tour-btns { display: flex; gap: 6px; justify-content: flex-end; }
+.tour-btns button { padding: 5px 13px; border-radius: 8px; border: 1px solid #5d96b8; background: linear-gradient(#fff, #d4eefb); color: #123f5c; font: inherit; cursor: pointer; }
+.tour-btns button.go { background: linear-gradient(#bff4ff, #37c8ff); font-weight: 600; } .tour-btns button:disabled { opacity: .4; }
