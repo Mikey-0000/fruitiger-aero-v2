@@ -1,0 +1,23 @@
+name: Deploy to Cloudflare
+
+# Needs repository secrets CLOUDFLARE_API_TOKEN (Workers edit permission) and CLOUDFLARE_ACCOUNT_ID,
+# plus a repository variable CLOUDFLARE_DEPLOY=true. Without the variable the job only stages the site.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage site files
+        run: bash scripts/build-cf.sh
+      - name: Deploy
+        if: ${{ vars.CLOUDFLARE_DEPLOY == 'true' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

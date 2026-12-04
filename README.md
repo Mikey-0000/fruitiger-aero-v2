@@ -294,3 +294,12 @@ If you started AERO in the last 6 hours, it now skips the startup film, shortens
 ### v4.6: fluid startup film
 
 The intro was rebuilt as a continuous animatic: six light ribbons now draw as comet trails along one spiral that tightens and speeds up smoothly (no more sudden spin changes), with soft motion blur, drifting aero bubbles, a slow camera push-in, an orb that pops in with a small overshoot and gloss, two shockwaves, AERO letters that rise in one by one, and a camera rush through the light at the end. Same 6.2 s length and sound. Run `intro` to replay it.
+
+### Deploying to Cloudflare
+
+The site is a static Workers Assets project (`wrangler.jsonc`, worker name `aero-os`). `bash scripts/build-cf.sh` stages the site into `dist/`, then `npx wrangler deploy` publishes it. Two ways to automate it:
+
+1. **Workers Builds (no tokens):** Cloudflare dashboard, Workers & Pages, Create, import this GitHub repo. Build command `bash scripts/build-cf.sh`, deploy command `npx wrangler deploy`.
+2. **GitHub Action:** add repo secrets `CLOUDFLARE_API_TOKEN` (Workers edit) and `CLOUDFLARE_ACCOUNT_ID`, and a repo variable `CLOUDFLARE_DEPLOY=true`. `.github/workflows/cloudflare.yml` then deploys on every push to `main`.
+
+GitHub Pages keeps working in parallel.
