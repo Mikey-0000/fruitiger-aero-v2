@@ -112,15 +112,15 @@
     window.aeroFx = { open: () => toggle(true), toggle, level: l => { save({ fxLevel: l, fxOff: undefined }); apply(); sync(); }, off: () => offList(), groups: () => Object.keys(G), hud: setHud, diagnose, sample };
     document.addEventListener("keydown", e => { if (e.key === "F8") { e.preventDefault(); toggle(); } });
     const prev = window.aeroRunExtra3;
-    window.aeroRunExtra3 = l => {
-        let m;
-        if (/^(effects|fx|effects lab)$/.test(l)) { toggle(true); return true; }
+    window.aeroRunExtra3 = raw => {
+        const l = String(raw).toLowerCase().replace(/[\u2019']/g, "").replace(/[:?!.]/g, "").replace(/\s+/g, " ").trim(); let m;
+        if (/^(effects|fx|effects lab|performance|performance lab)$/.test(l)) { toggle(true); return true; }
         if ((m = l.match(/^effects\s+(low|medium|high)$/))) { window.aeroFx.level(m[1]); return true; }
         if ((m = l.match(/^(light|dark) apps$/))) { save({ lightApps: m[1] === "light" }); window.dispatchEvent(new StorageEvent("storage", { key: SK })); return true; }
-        if (l === "fps" || l === "fps on") { setHud(true); return true; }
-        if (l === "fps off") { setHud(false); return true; }
-        if (l === "diagnose" || l === "find lag") { diagnose(); return true; }
-        return prev ? prev(l) : false;
+        if (/^(fps|fps on|show fps|show frame rate|frame rate)$/.test(l)) { setHud(true); return true; }
+        if (/^(fps off|hide fps|hide frame rate)$/.test(l)) { setHud(false); return true; }
+        if (/^(diagnose|find lag|find whats slow|whats slow|why is it slow|why is it laggy|lag|laggy|slow|speed test|find slow)$/.test(l)) { diagnose(); return true; }
+        return prev ? prev(raw) : false;
     };
     (window.aeroPaletteExtra = window.aeroPaletteExtra || []).push((q, ql) => [["Effects Lab", "effects"], ["Find what's slow", "diagnose"], ["Effects: Low", "effects low"], ["Effects: Medium", "effects medium"], ["Effects: High", "effects high"], ["Show frame rate", "fps"]]
         .filter(r => ql.length > 1 && (r[0] + " " + r[1] + " lag fps performance").toLowerCase().includes(ql)).map(r => ({ k: "Performance", t: r[0], s: "Run: " + r[1], go: () => window.aeroRunExtra3(r[1]) })));
