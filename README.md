@@ -1,4 +1,8 @@
-# AERO OS v2
+# AERO OS
+
+[Live demo](https://mikey-0000.github.io/fruitiger-aero-v2/) · MIT licensed · [Contributing](CONTRIBUTING.md)
+
+Free and open source. Fork it, theme it, add apps. No build step, no dependencies.
 
 A Frutiger Aero desktop that runs entirely in your browser: glass windows, glossy taskbar, a Start orb, gadgets, Flip 3D, a media player, notepad, file explorer, a mini web (Aero Net) with games and music, and soap bubbles you can pop.
 
@@ -214,3 +218,9 @@ The "refractive edge" is a lit lens rim, not true optical distortion.
 - **Adaptive governor** (`js/aero-governor.js`): watches real frame pacing and trims effects in steps if frames drop (ambient canvases first, then lighter blur, then performance mode). Run `smooth status`, `smooth off`, `smooth 2` or `smooth reset`, or use Settings.
 - **Quiet while moving**: ambient full-screen layers fade out while you drag or resize a window, so the blurred glass isn't re-rendered over moving effects.
 - Light leaks no longer use a blend mode, and the taskbar fog and pet cost less per frame.
+
+## v3.2 - Open anything, open source
+
+- **Open anything**: the palette and Run box open files (text and code in Notepad, images in Photos, audio, PDF, video and everything else in Quick Look), folders and web addresses (in Aero Browser 2). Drop a file from your computer on the desktop, paste one, or use `open file` to import it. Files too big for browser storage open for the session only.
+- **Open source**: MIT licence, contributing guide and issue templates.
+- **Discoverable**: description, canonical, social cards, structured data, sitemap and robots.txt.

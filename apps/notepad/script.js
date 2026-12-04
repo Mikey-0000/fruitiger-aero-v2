@@ -771,3 +771,10 @@ window.addEventListener("beforeunload", event => {
 updateTitle();
 
 updateCounters();
+
+// v3.2: the shell can ask Notepad to open a specific file
+window.addEventListener("message", event => {
+    if (event.origin !== location.origin || event.data?.aero !== "open") return;
+    const id = event.data.detail?.fileId;
+    if (id) { try { openDocument(id); } catch { /* ignore */ } }
+});

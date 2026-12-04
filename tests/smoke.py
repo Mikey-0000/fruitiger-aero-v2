@@ -469,6 +469,17 @@ def main():
         check("ambient layers quiet while dragging", page.evaluate("document.documentElement.classList.contains('g-moving')"))
         page.evaluate("document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))")
 
+        # v3.2 open anything
+        check("file kinds are recognised", page.evaluate("[aeroOpen.kind({name:'a.py',content:'x'}), aeroOpen.kind({name:'a.mp4',content:'data:video/mp4;base64,AA'}), aeroOpen.kind({name:'a.pdf',content:'data:application/pdf;base64,AA'})].join()") == "text,video,pdf")
+        check("url detection", page.evaluate("[aeroOpen.isUrl('github.com'), aeroOpen.isUrl('hello world'), aeroOpen.isUrl('notes.md')].join()") == "true,false,false")
+        check("real file imports and opens in Notepad", page.evaluate("(async () => { const o = await aeroOpen.real(new File(['hi there'], 'smoke-open.txt', {type: 'text/plain'})); return !!o && o.name === 'smoke-open.txt'; })()"))
+        page.wait_for_timeout(1200)
+        check("imported text shows in Notepad", "hi there" in (page.evaluate("(() => { const d = document.getElementById('notepad-browser').contentDocument; const e = d.querySelector('textarea, #editor, [contenteditable]'); return e ? (e.value || e.innerText || '') : ''; })()") or ""))
+        check("palette offers to open a url", any("Open" in r for r in page.evaluate("aeroPalette.search('example.com').map(x => x.t)")))
+        check("url opens in Aero Browser 2", page.evaluate("aeroOpen.url('example.com')"))
+        page.wait_for_timeout(1500)
+        check("browser tab holds the url", page.evaluate("document.getElementById('aeroweb-browser').contentWindow.__web.get().url") == "https://example.com")
+
         # profiles are isolated
         page.evaluate("__aeroProfile.add('Guest')")
         check("profile registry", "Guest" in page.evaluate("__aeroProfile.list()"))
