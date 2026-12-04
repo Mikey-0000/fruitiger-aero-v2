@@ -123,6 +123,7 @@
     window.aeroRunExtra3 = l => {
         let m;
         if (l === "intro" || l === "startup film" || l === "boot film") { play(true); return true; }
+        if ((m = l.match(/^quick start\s+(on|off)$/))) { const s = settings(); s.quickStart = m[1] === "on"; try { localStorage.setItem(SK, JSON.stringify(s)); } catch {} return true; }
         if ((m = l.match(/^(?:intro|boot intro|startup film)\s+(on|off)$/))) { const s = settings(); s.bootIntro = m[1] === "on"; try { localStorage.setItem(SK, JSON.stringify(s)); } catch {} return true; }
         return prev ? prev(l) : false;
     };

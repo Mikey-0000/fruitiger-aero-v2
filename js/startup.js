@@ -249,9 +249,27 @@ document.addEventListener("DOMContentLoaded", () => {
        BOOT SEQUENCE
        ==================================== */
 
+    /* Quick start: if you booted AERO in the last 6 hours, skip the startup film, the long boot bar and the welcome screen.
+       A click, Enter or Esc also skips the boot bar. Turn it off with the Run word "quick start off". */
+    let quickStart = false;
+    function isQuickStart() {
+        try {
+            const st = JSON.parse(localStorage.getItem("aeroSystemSettingsV1") || "{}") || {};
+            if (st.quickStart === false) return false;
+            const t = +localStorage.getItem("aeroLastBootV1");
+            return !!t && Date.now() - t < 6 * 3600 * 1000;
+        } catch { return false; }
+    }
+
     async function bootSystem() {
 
         currentState = "booting";
+
+        quickStart = isQuickStart();
+        let skipBoot = quickStart;
+        const onSkip = () => { skipBoot = true; };
+        bootScreen.addEventListener("pointerdown", onSkip);
+        addEventListener("keydown", onSkip, true);
 
         saveSession("booting");
 
@@ -259,7 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         showScreen(bootScreen);
 
-        if (window.aeroIntro) await window.aeroIntro.play();
+        if (window.aeroIntro && !quickStart) await window.aeroIntro.play();
 
         progressFill.style.width = "0%";
 
@@ -307,7 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         for (const stage of bootStages) {
 
-            await wait(stage.delay);
+            await wait(skipBoot ? 60 : stage.delay);
 
             progressFill.style.width =
                 `${stage.progress}%`;
@@ -317,7 +335,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
-        await wait(500);
+        await wait(skipBoot ? 60 : 500);
+
+        bootScreen.removeEventListener("pointerdown", onSkip);
+        removeEventListener("keydown", onSkip, true);
+        try { localStorage.setItem("aeroLastBootV1", String(Date.now())); } catch { /* ignore */ }
 
         showLogin();
 
@@ -375,7 +397,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const welcome = document.getElementById("welcome-screen");
 
-        if (welcome) {
+        if (welcome && !quickStart) {
 
             welcome.hidden = false;
 

@@ -3,8 +3,7 @@
 <html lang="en">
 
 <head>
-    <script src="js/pod-store.js"></script>
-    <script>try{var _s=JSON.parse(localStorage.getItem("aeroSystemSettingsV1"));if(_s&&_s.podMode){delete _s.podMode;localStorage.setItem("aeroSystemSettingsV1",JSON.stringify(_s))}}catch(e){}</script><script src="js/profile.js"></script>
+        <script>if(/[?&]inpod=1\b/.test(location.search)&&top!==window){document.write('<script src="js/pod-store.js"><\/script><link rel="stylesheet" href="css/pod.css">')}</script><script src="js/profile.js"></script>
 
     <meta charset="UTF-8">
 
@@ -54,12 +53,11 @@
     <link rel="stylesheet" href="css/v3.css">
     <link rel="stylesheet" href="css/gov.css">
     <link rel="stylesheet" href="css/mobile.css">
-    <link rel="stylesheet" href="css/pod.css">
     <link rel="stylesheet" href="css/lumen.css">
-    <link rel="stylesheet" href="css/welcome.css">
-    <link rel="stylesheet" href="css/intro.css">
-    <link rel="stylesheet" href="css/fxlab.css">
-    <link rel="stylesheet" href="css/banner.css">
+    <link rel="stylesheet" href="css/welcome.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/intro.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/fxlab.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/banner.css" media="print" onload="this.media='all'">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="assets/icons/pwa-192.png">
 

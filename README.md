@@ -286,3 +286,7 @@ The pod now boots to a Now Playing screen (big cover, title, artist, progress). 
 
 The pod and the desktop share content (files, notes, music, apps, theme, wallpaper) but each keeps its own layout: icon positions, window layout, tiling, pinned and recent apps, gadgets, workspaces, and the phone/startup settings. Inside the pod these are stored under `<key>:pod` (see `js/pod-store.js`); the first time the pod reads one it starts from a copy of the desktop's, then the two drift apart independently.
 
+
+### v4.5: faster start
+
+If you started AERO in the last 6 hours, it now skips the startup film, shortens the boot bar and skips the welcome screen (login appears in about 1 second and the desktop about 1 second after that). Your first visit, and any visit after 6 hours away, still gets the full sequence. A click, Enter or Esc also skips the boot bar. Run word: `quick start off` keeps the full sequence every time. The pod's own files (`pod.css`, `pod-store.js`) now only load inside the pod, and four styles that are only needed after login (`welcome`, `intro`, `fxlab`, `banner`) load without blocking the first paint.
