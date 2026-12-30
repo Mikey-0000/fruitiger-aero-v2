@@ -324,3 +324,7 @@ New `js/aero-motion.js`:
 - **Shutdown:** the desktop is pulled into the start orb before the shutdown screen.
 
 Turn them off in Settings > Animations, or with the Run words `motion off` / `motion on`. They also switch off for reduced-motion systems, flat accessibility mode and performance mode, and are skipped inside the pod.
+
+### v4.7.1: desktop icons no longer collapse into one spot
+
+The icon grid was re-measured whenever the desktop resized, including while it was hidden at zero size. That read as a 1-cell grid, pulled every icon into the top-left cell and saved it. The grid now ignores a collapsed desktop, and a layout that was already saved with icons sharing a cell is spread back out on load.

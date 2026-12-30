@@ -58,7 +58,8 @@
         const cols = Math.max(1, Math.floor((desktop.clientWidth - MARGIN) / CELL));
         const rows = Math.max(1, Math.floor((desktop.clientHeight - (taskbar?.offsetHeight || 64) - MARGIN) / CELL));
 
-        return { cols, rows };
+        /* a hidden or collapsed desktop measures ~0: that must never be treated as a real 1-cell grid */
+        return { cols, rows, ok: desktop.clientWidth >= 240 && desktop.clientHeight >= 240 };
 
     }
 
@@ -171,9 +172,27 @@
 
         iconBox.classList.add("grid-mode");
 
-        // Pull anything now off-screen back inside
+        const { cols, rows, ok } = gridSize();
 
-        const { cols, rows } = gridSize();
+        if (!ok) return; // measured while hidden: wait for the next resize instead of collapsing every icon into one cell
+
+        // Heal layouts saved while the grid was collapsed: icons sharing a cell are spread back out
+
+        const seen = new Set();
+
+        allIcons().forEach(el => {
+
+            const cell = layout[iconId(el)];
+
+            if (!cell) return;
+
+            const key = `${cell.c},${cell.r}`;
+
+            if (seen.has(key)) delete layout[iconId(el)]; else seen.add(key);
+
+        });
+
+        // Pull anything now off-screen back inside
 
         allIcons().forEach(el => {
 
