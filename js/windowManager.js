@@ -183,6 +183,8 @@ function openApplication(appID) {
 
     app.isOpen = true;
 
+    if (!wasVisible) cascadeWindow(app);
+
     if (app.task) {
 
         app.task.style.display = "flex";
@@ -196,6 +198,42 @@ function openApplication(appID) {
         window.dispatchEvent(new CustomEvent("aero:window-open", { detail: appID }));
 
     }
+
+}
+
+// ========================================
+// CASCADE: a newly opened window steps down-right until it no longer sits on top of another one
+// ========================================
+
+function cascadeWindow(app) {
+
+    const win = app.window;
+
+    if (win.classList.contains("maximised") || document.documentElement.dataset.phone === "on") return;
+
+    const others = Object.values(applications).filter(o => o !== app && o.isOpen && o.window.style.display === "flex" && !o.window.classList.contains("maximised")).map(o => o.window.getBoundingClientRect());
+
+    let left = parseFloat(win.style.left), top = parseFloat(win.style.top);
+
+    if (!isFinite(left)) left = parseFloat(getComputedStyle(win).left) || 130;
+
+    if (!isFinite(top)) top = parseFloat(getComputedStyle(win).top) || 100;
+
+    const w = win.offsetWidth || 640, h = win.offsetHeight || 420, maxL = Math.max(20, window.innerWidth - w - 12), maxT = Math.max(20, window.innerHeight - h - 60);
+
+    for (let i = 0; i < 24 && others.some(r => Math.abs(r.left - left) < 14 && Math.abs(r.top - top) < 14); i++) {
+
+        left += 34;
+
+        top += 30;
+
+        if (left > maxL || top > maxT) { left = 50 + (i % 5) * 12; top = 40 + (i % 5) * 12; }
+
+    }
+
+    win.style.left = `${Math.round(Math.max(0, Math.min(left, maxL)))}px`;
+
+    win.style.top = `${Math.round(Math.max(0, Math.min(top, maxT)))}px`;
 
 }
 

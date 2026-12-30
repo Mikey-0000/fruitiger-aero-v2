@@ -1020,6 +1020,8 @@
 
         try { layout = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "[]") || []; } catch { layout = []; }
 
+        const placed = [];
+
         layout.sort((a, b) => a.z - b.z).forEach(item => {
 
             const app = applications[item.id];
@@ -1028,9 +1030,14 @@
 
             openApplication(item.id);
 
-            if (item.left) app.window.style.left = item.left;
+            /* layouts saved while windows were stacked on one spot keep the cascade instead */
+            const L = parseFloat(item.left), T = parseFloat(item.top), taken = placed.some(q => Math.abs(q[0] - L) < 14 && Math.abs(q[1] - T) < 14);
 
-            if (item.top) app.window.style.top = item.top;
+            if (item.left && !taken) app.window.style.left = item.left;
+
+            if (item.top && !taken) app.window.style.top = item.top;
+
+            if (!item.maximised) placed.push([parseFloat(app.window.style.left), parseFloat(app.window.style.top)]);
 
             if (item.maximised) maximiseApplication(item.id);
             else if (item.snap) snapWindow(app, item.snap);
