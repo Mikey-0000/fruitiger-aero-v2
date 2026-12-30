@@ -313,3 +313,14 @@ The install dialog now closes itself: right after you press Install app, after a
 ### v4.6.3: windows no longer stack
 
 Built-in apps all shared one default spot (130, 100), so opening several together, or restoring them after a reload or via startup apps, piled them on top of each other. A newly opened window now steps down-right until it clears the others, and a saved layout that was stacked restores as a cascade. Phone mode is unchanged.
+
+### v4.7: motion batch
+
+New `js/aero-motion.js`:
+- **Glass pop-in:** windows grow out of the icon or taskbar button you used, with a blur-to-sharp and a light sweep across the title bar. Closing sends a few bubbles up from the taskbar.
+- **Icon wave:** desktop icons swell and lift toward the pointer like a dock, and bounce when their app opens.
+- **Startup cascade:** icons and pinned apps float up one after another after login.
+- **Water drops:** clicking bare wallpaper sends out three ripples and a few droplets.
+- **Shutdown:** the desktop is pulled into the start orb before the shutdown screen.
+
+Turn them off in Settings > Animations, or with the Run words `motion off` / `motion on`. They also switch off for reduced-motion systems, flat accessibility mode and performance mode, and are skipped inside the pod.

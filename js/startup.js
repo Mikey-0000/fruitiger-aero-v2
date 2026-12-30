@@ -479,6 +479,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         closeStartMenu();
 
+        try { await window.aeroMotion?.shutdown?.(); } catch { /* motion is optional */ }
+
         showScreen(shutdownScreen);
 
         powerOnButton.hidden = true;

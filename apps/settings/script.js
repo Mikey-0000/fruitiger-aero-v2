@@ -897,6 +897,7 @@ document.querySelectorAll("[data-theme-pick]").forEach(card => {
 [
     ["lang-select", "language"],
     ["perf-mode", "perfMode"],
+    ["motion-style", "motionStyle"],
     ["glass-quality", "glassQuality"],
     ["sound-theme", "soundTheme"],
     ["cursor-pack", "cursorPack"],
